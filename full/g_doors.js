@@ -131,7 +131,8 @@ function findNearDoor(f){
     var cy = d.y + (d.axis==='h' ? 0.5 : d.len/2);
     var dd = Math.sqrt(Math.pow(cx-S.px,2)+Math.pow(cy-S.py,2));
     /* 门宽的 1/2 + 1.2 米的交互距离 */
-    var reach = 0.5 + d.len*0.5 + 1.2;
+    /* 交互距离：站在门外一格 + 门半宽，再留 1.4 米容差（斜站、侧站都够） */
+    var reach = 0.5 + d.len*0.5 + 1.4;
     if(dd <= reach && dd < bd){ bd = dd; best = d; }
   }
   return best;

@@ -26,38 +26,50 @@ const GFX_KEY = 'efs.gfx.v1';
    像素预算参考 —— 750k 大约能救 H60 级别的老机器到 35~45fps，
    1.4M 是近年中端机的甜点，2.3M 给旗舰开满。 */
 const GFX_LEVELS = {
+  /* 【低档为什么这么狠】第一版低档只把分辨率降到 750k、关阴影、少点光，
+     玩家反馈「调了跟没调一样，画质还是很高」。原因是这三项里只有分辨率
+     影响观感，而 750k 在 1080p 屏上仍有 0.54 倍像素 —— 看着就是「稍糊一点」。
+     几何量、贴图精细度、模型细节全都没变，所以整体依然「很精致」。
+     这版把三样真正肉眼看得到的东西一起砍掉：
+       ① 像素预算 750k → 420k（1080p 上只有 0.20 倍，明显糊）
+       ② 贴图整个换成纯色（plain 材质），最省也最显眼
+       ③ 隐藏阀值 0.45 → 1.1（连椅子、小柜子、书堆都藏掉）
+     这档的目标是「能跑」，不是「好看」。 */
   low: {
-    id:'low', name:'低', tag:'老设备 / 保帧率',
-    pixelBudget: 750000,
+    id:'low', name:T('低'), tag:T('老设备 / 保帧率'),
+    pixelBudget: 420000,
     shadows: false, shadowMap: 1024,
     lights: 2,                 /* 只留校门口两盏，地下层靠自发光 */
     texSize: 256, anisotropy: 1,
     antialias: false,
-    hideSmall: 0.45,           /* 阀值 0.45：只藏书脊/车灯/草叶这一级 */
-    fogFar: 150, detail: 0,
-    desc:'分辨率大幅降下来、阴影全关、只留关键点光、隐藏掉桌椅腿这类小件。字能看、楼能走，优先保帧率。'
+    plain: true,               /* 材质走纯色，不贴任何纹理 */
+    hideSmall: 1.1,
+    fogFar: 120, detail: 0,
+    desc:T('分辨率降到 20%、贴图换成纯色、阴影全关、只留关键点光、藏掉所有小家具。明显变糊、明显变省。')
   },
   mid: {
-    id:'mid', name:'中', tag:'大多数手机',
+    id:'mid', name:T('中'), tag:T('大多数手机'),
     pixelBudget: 1400000,
     shadows: true, shadowMap: 1024,
     lights: 4,
     texSize: 384, anisotropy: 2,
     antialias: true,
-    hideSmall: 0.16,
-    fogFar: 220, detail: 1,
-    desc:'阴影保留但降到 1024，点光留一半，隐藏极小装饰。画质和帧率折中。'
+    plain: false,
+    hideSmall: 0.45,
+    fogFar: 200, detail: 1,
+    desc:T('贴图保留，阴影降到 1024，点光留一半，藏掉书脊/抽屉这类小件。画质和帧率折中。')
   },
   high: {
-    id:'high', name:'高', tag:'旗舰 / 截图',
+    id:'high', name:T('高'), tag:T('旗舰 / 截图'),
     pixelBudget: 2300000,
     shadows: true, shadowMap: 3072,
     lights: 99,                 /* 全开 */
     texSize: 512, anisotropy: 4,
     antialias: true,
+    plain: false,
     hideSmall: 0,               /* 一个都别隐藏 */
     fogFar: 600, detail: 2,
-    desc:'满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。'
+    desc:T('满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。')
   }
 };
 
@@ -211,6 +223,62 @@ function gfxApply(){
     }
   }catch(e){}
 
+  /* 3.5) 【低档：把贴图整个摘掉换纯色】
+        【为什么这一条才是「看得出区别」的关键】
+        分辨率和点光只是让画面变小变暗，墙上的砖、地上的草还是那么细，
+        所以看起来仍然「很精致」。真正让低画质一眼可辨的是去掉纹理。
+        做法不是重建材质（那要重新编译 shader，会卡一大下），而是：
+          · 把 material.map / normalMap / roughnessMap / metalnessMap 置空
+          · 用 blocked 时记下的原色还原 color（贴图材质本来是白色，
+            不还原的话所有东西会变成一片白）
+          · 关掉的那份贴图引用存在 userData 里，切回高档原样挂回去
+        每个材质只做一次，并且记 __gfxPlain 标记防止重复处理。 */
+  try{
+    if(typeof scene!=='undefined' && scene){
+      const wantPlain = !!L.plain;
+      const mats = [];
+      scene.traverse(function(o){
+        if(!o.isMesh || !o.material) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for(const m of ms) if(m && mats.indexOf(m)<0) mats.push(m);
+      });
+      for(const m of mats){
+        if(!m) continue;
+        if(wantPlain){
+          if(m.__gfxPlain) continue;
+          /* 备份原始颜色与贴图 */
+          m.userData = m.userData || {};
+          m.userData.__gfxBackup = {
+            map:m.map||null, normalMap:m.normalMap||null,
+            roughnessMap:m.roughnessMap||null, metalnessMap:m.metalnessMap||null,
+            aoMap:m.aoMap||null, color:(m.color?m.color.getHex():0xffffff)
+          };
+          m.map=null; m.normalMap=null; m.roughnessMap=null; m.metalnessMap=null; m.aoMap=null;
+          /* 纯色：拿材质名的 key 里的颜色（matGet 用 color 拼的 name），
+             拿不到就用中性灰，绝不返回白色 */
+          let col = 0xa8a096;
+          const mm = /\|(\d+)\|/.exec(m.name||'');
+          if(mm) col = parseInt(mm[1],10) || col;
+          if(!m.color) m.color = new THREE.Color(col);
+          else m.color.setHex(col);
+          m.__gfxPlain = true;
+          m.needsUpdate = true;
+        }else{
+          if(!m.__gfxPlain) continue;
+          const b = m.userData && m.userData.__gfxBackup;
+          if(b){
+            m.map=b.map; m.normalMap=b.normalMap;
+            m.roughnessMap=b.roughnessMap; m.metalnessMap=b.metalnessMap; m.aoMap=b.aoMap;
+            if(m.color) m.color.setHex(b.color);
+            m.userData.__gfxBackup = null;
+          }
+          m.__gfxPlain = false;
+          m.needsUpdate = true;
+        }
+      }
+    }
+  }catch(e){ console.error('gfx plain', e); }
+
   /* 4) 雾的远端：低档把远处调近，远景直接落进雾里，
         视觉上比「看得清但卡」更容易接受。 */
   try{
@@ -251,8 +319,8 @@ function gfxSet(id){
   const needReload = [];
   const prev = gfxLevel();
   const nextL = GFX_LEVELS[id===GFX_AUTO ? gfxAutoPick() : id];
-  if(prev.texSize !== nextL.texSize) needReload.push('纹理尺寸');
-  if(prev.antialias !== nextL.antialias) needReload.push('抗锯齿');
+  if(prev.texSize !== nextL.texSize) needReload.push(T('纹理尺寸'));
+  if(prev.antialias !== nextL.antialias) needReload.push(T('抗锯齿'));
   gfxCur = id;
   try{ localStorage.setItem(GFX_KEY, id); }catch(e){}
   /* 换档后小物件阀值变了，缓存必须作废重扫 */

@@ -63,12 +63,12 @@ function i18nPaintMenu(){
      【必须按下标而不是按内容匹配】—— 一旦英文生效内容就变了，
      按内容找第二次就找不到。 */
   const ACTIONS=[
-    '移动', '转视角', '射击', '换弹', '奔跑',
-    '跳跃', '拾取/互动', '商店', '菜单'
+    T('移动'), T('转视角'), T('射击'), T('换弹'), T('奔跑'),
+    T('跳跃'), T('拾取/互动'), T('商店'), T('菜单')
   ];
   const KKATTR=[
-    '移动', '转视角', '射击', '换弹', '奔跑',
-    '跳跃', '拾取/互动', '商店', '菜单'
+    T('移动'), T('转视角'), T('射击'), T('换弹'), T('奔跑'),
+    T('跳跃'), T('拾取/互动'), T('商店'), T('菜单')
   ];
   const kks=box.querySelectorAll('.keysgrid .kk');
   for(let i=0;i<kks.length;i++){
@@ -87,7 +87,7 @@ function i18nPaintMenu(){
   const ks=box.querySelectorAll('.stat .k');
   for(let i=0;i<ks.length;i++){
     if(!ks[i].getAttribute('data-i18n-key')){
-      ks[i].setAttribute('data-i18n-key', ['当前货币','撤离次数','击杀数'][i] || ks[i].textContent);
+      ks[i].setAttribute('data-i18n-key', [T('当前货币'),T('撤离次数'),T('击杀数')][i] || ks[i].textContent);
     }
     ks[i].textContent=T(ks[i].getAttribute('data-i18n-key'));
   }
@@ -111,7 +111,7 @@ function i18nPaintMenu(){
   if(bp){
     bp.textContent = I18N_LANG==='en'
       ? '▶ '+T('开始游戏')
-      : '▶ 开始（进入游戏）';
+      : T('▶ 开始（进入游戏）');
   }
 
   /* 死亡界面 */
@@ -143,7 +143,7 @@ function i18nPaintHUD(){
     sndTxt.setAttribute('data-i18n-key', raw);
     /* 音效开关的「开/关」是状态量，按当前显示值翻。
        raw 只会是「开」或「关」两种之一。 */
-    sndTxt.textContent=T(raw==='开'?'开':(raw==='关'?'关':raw));
+    sndTxt.textContent=T(raw===T('开')?T('开'):(raw===T('关')?T('关'):raw));
   }
   /* 常驻操作提示条 */
   if(typeof refreshHtip==='function') refreshHtip();
@@ -219,7 +219,7 @@ function i18nMountMenuButton(){
    这是国际化按钮的惯例（当前是中文就显示 English）。 */
 function i18nPaintLangBtn(btn){
   if(!btn) return;
-  btn.textContent = I18N_LANG==='zh' ? '🌐 English' : '🌐 中文';
+  btn.textContent = I18N_LANG==='zh' ? '🌐 English' : T('🌐 中文');
   btn.setAttribute('title', T('切换语言'));
   btn.setAttribute('aria-label', T('切换语言'));
 }

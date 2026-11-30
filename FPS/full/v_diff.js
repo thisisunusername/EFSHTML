@@ -25,7 +25,7 @@
 /* ---- 难度表 ---- */
 const DIFFS = {
   pu: {
-    id:'pu', name:'普通', tag:'EASY',
+    id:'pu', name:T('普通'), tag:'EASY',
     /* 对应 2D easy */
     guards:0,                  // 保安数量（2D guards:0）
     teachers:2,                // 老师/班主任数量（室内巡逻）
@@ -39,31 +39,31 @@ const DIFFS = {
     basementEnd:false,         // 地下室结局（对应 2D 地狱限定电话结局）
     lootRich:1.0,              // 物资刷新密度倍率
     color:'#22c55e',
-    desc:'保安不巡逻，老师慢。三个撤离点全开，适合熟悉地图。'
+    desc:T('保安不巡逻，老师慢。三个撤离点全开，适合熟悉地图。')
   },
   ji: {
-    id:'ji', name:'机密', tag:'NORMAL',
+    id:'ji', name:T('机密'), tag:'NORMAL',
     guards:1, teachers:3, speedMul:0.62, sight:5.6, seeTime:3.0, lives:2,
     raidTime:480, exfils:2, blackKey:true, basementEnd:false, lootRich:1.0,
     color:'#3b82f6',
-    desc:'1 名保安巡逻。两个撤离点，其中一个在楼内。'
+    desc:T('1 名保安巡逻。两个撤离点，其中一个在楼内。')
   },
   jue: {
-    id:'jue', name:'绝密', tag:'HARD',
+    id:'jue', name:T('绝密'), tag:'HARD',
     guards:2, teachers:5, speedMul:0.78, sight:6.2, seeTime:1.0, lives:2,
     raidTime:420, exfils:1, blackKey:true, basementEnd:false, lootRich:1.15,
     color:'#f59e0b',
-    desc:'2 名保安 + 5 名老师。只剩校门一个撤离点，物资更肥。'
+    desc:T('2 名保安 + 5 名老师。只剩校门一个撤离点，物资更肥。')
   },
   chao: {
-    id:'chao', name:'超星', tag:'HELL',
+    id:'chao', name:T('超星'), tag:'HELL',
     guards:3, teachers:7, speedMul:0.95, sight:6.8, seeTime:0, lives:1,
     /* 2D hell 的 see:0 意味着「看见的瞬间就算被发现」，
        这里用 seeTime:0 + instant:true 表达同一件事。 */
     instant:true,
     raidTime:360, exfils:1, blackKey:true, basementEnd:true, lootRich:1.35,
     color:'#ef4444',
-    desc:'保安 3 人、老师 7 人，被看见即死，只有一条命。地下室结局解锁。'
+    desc:T('保安 3 人、老师 7 人，被看见即死，只有一条命。地下室结局解锁。')
   }
 };
 const DIFF_ORDER = ['pu','ji','jue','chao'];
@@ -126,14 +126,14 @@ function diffApply(){
    难度越高，越靠后的点被关掉 —— 也就是越「难走」的撤离点才留给高难度，
    这跟 2D「限制结局」的用意一致：给的东西越少，越要逼玩家走险路。 */
 const EXFIL_SPOTS = [
-  { x:0,   z:-36, name:'校门',       indoor:false },
-  { x:52,  z:20,  name:'体育馆侧门', indoor:true  },
-  { x:-46, z:-6,  name:'西楼后门',   indoor:false },
+  { x:0,   z:-36, name:T('校门'),       indoor:false },
+  { x:52,  z:20,  name:T('体育馆侧门'), indoor:true  },
+  { x:-46, z:-6,  name:T('西楼后门'),   indoor:false },
   /* 校园扩建后的新撤离点：
      图书馆东侧围墙边（要从东楼后面绕过去，路线长且开阔）、
      食堂后门通垃圾站（室内出发，适合拿了东西就跑）。 */
-  { x:74,  z:-36, name:'图书馆后院', indoor:true  },
-  { x:-44, z:52,  name:'食堂后门',   indoor:true  }
+  { x:74,  z:-36, name:T('图书馆后院'), indoor:true  },
+  { x:-44, z:52,  name:T('食堂后门'),   indoor:true  }
 ];
 const exfilList = [];       // 本局实际启用的撤离点
 
@@ -146,7 +146,7 @@ function exfilBuild(){
   const n = Math.max(1, Math.min(EXFIL_SPOTS.length, d.exfils));
   for(let i=0;i<n;i++) exfilList.push(Object.assign({}, EXFIL_SPOTS[i]));
   if(d.basementEnd){
-    exfilList.push({ x:2.5, z:-22, name:'地下室 EXIT', indoor:true, basement:true });
+    exfilList.push({ x:2.5, z:-22, name:T('地下室 EXIT'), indoor:true, basement:true });
   }
   /* 每局重建光环：旧的先拆掉，避免叠出一堆绿圈 */
   try{
@@ -201,7 +201,7 @@ function renderDiffPicker(){
     h += '<button class="diffcell'+(on?' on':'')+'" data-diff="'+id+'">'
       +  '<div class="dk" style="color:'+d.color+'">'+d.name+'</div>'
       +  '<div class="dt">'+d.tag+'</div>'
-      +  '<div class="dn">保安 '+d.guards+' · 老师 '+d.teachers+' · 撤离点 '+d.exfils+' · '+'命 '+d.lives+'</div>'
+      +  '<div class="dn">保安 '+d.guards+T(' · 老师 ')+d.teachers+T(' · 撤离点 ')+d.exfils+' · '+T('命 ')+d.lives+'</div>'
       + '</button>';
   }
   h += '</div>';

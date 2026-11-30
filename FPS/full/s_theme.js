@@ -296,21 +296,21 @@ function accentSet(idx){
 const FONT_KEY = 'efs_font_v1';
 
 const FONT_FAMILY = {
-  system: { name:'系统默认', css:'-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif' },
-  mono:   { name:'等宽',     css:'"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans Mono",monospace' },
-  serif:  { name:'衬线',     css:'Georgia,"Songti SC","SimSun","Noto Serif SC",serif' },
-  round:  { name:'圆体',     css:'"Yuanti SC","Hiragino Sans GB","Microsoft YaHei",sans-serif' },
-  hand:   { name:'手写',     css:'"Kaiti SC","STKaiti",KaiTi,"Noto Serif SC",cursive' },
-  zw:     { name:'站酷小薇', css:'"ZCOOLXiaoWei","PingFang SC",sans-serif' },
-  ms:     { name:'马善政楷', css:'"MaShanZheng","PingFang SC",cursive' },
-  zk:     { name:'站酷快乐', css:'"ZCOOLKuaiLe","PingFang SC",sans-serif' },
-  lc:     { name:'龙藏体',   css:'"LongCang","PingFang SC",cursive' }
+  system: { name:T('系统默认'), css:'-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif' },
+  mono:   { name:T('等宽'),     css:'"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans Mono",monospace' },
+  serif:  { name:T('衬线'),     css:'Georgia,"Songti SC","SimSun","Noto Serif SC",serif' },
+  round:  { name:T('圆体'),     css:'"Yuanti SC","Hiragino Sans GB","Microsoft YaHei",sans-serif' },
+  hand:   { name:T('手写'),     css:'"Kaiti SC","STKaiti",KaiTi,"Noto Serif SC",cursive' },
+  zw:     { name:T('站酷小薇'), css:'"ZCOOLXiaoWei","PingFang SC",sans-serif' },
+  ms:     { name:T('马善政楷'), css:'"MaShanZheng","PingFang SC",cursive' },
+  zk:     { name:T('站酷快乐'), css:'"ZCOOLKuaiLe","PingFang SC",sans-serif' },
+  lc:     { name:T('龙藏体'),   css:'"LongCang","PingFang SC",cursive' }
 };
 /* 字号：和 2D 版完全相同的上下限与默认值 */
 const FONT_LIMITS = {
-  title: { min:14, max:48, step:1, def:28, n:'标题字号' },
-  body:  { min:9,  max:24, step:1, def:13, n:'正文字号' },
-  btn:   { min:10, max:26, step:1, def:14, n:'按钮字号' }
+  title: { min:14, max:48, step:1, def:28, n:T('标题字号') },
+  body:  { min:9,  max:24, step:1, def:13, n:T('正文字号') },
+  btn:   { min:10, max:26, step:1, def:14, n:T('按钮字号') }
 };
 /* 3D 版的字体缩放基准：
    上面这三档是照着 2D 版的绝对像素设计的（2D 的标题 28px、正文 13px）。
@@ -411,7 +411,7 @@ function fontSetFamily(v){
   try{
     const ok = fontFaceLoaded(fontSel.family);
     if(ok === false && typeof toast==='function'){
-      toast('字体文件没能加载（fonts/ 要和 index.html 放在一起）');
+      toast(T('字体文件没能加载（fonts/ 要和 index.html 放在一起）'));
     }
   }catch(e){}
   return fontSel.family;
@@ -490,12 +490,12 @@ function logHookConsole(){
     window.addEventListener('error', function(e){
       try{
         if(e && e.target && e.target.tagName==='SCRIPT') return;
-        logPush('error', [(e&&e.message)||'未知错误','@'+((e&&e.filename)||'')+':'+((e&&e.lineno)||'')]);
+        logPush('error', [(e&&e.message)||T('未知错误'),'@'+((e&&e.filename)||'')+':'+((e&&e.lineno)||'')]);
       }catch(x){}
     }, true);
     window.addEventListener('unhandledrejection', function(e){
       const r=e && e.reason;
-      logPush('error', ['Promise 未捕获：'+((r&&(r.stack||r.message))||String(r))]);
+      logPush('error', [T('Promise 未捕获：')+((r&&(r.stack||r.message))||String(r))]);
     });
   }catch(e){}
 }

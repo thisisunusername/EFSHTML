@@ -266,7 +266,7 @@ function updReload(dt){
          新手不会卡死，因为出生就有一把小刀（永不耗弹）。 */
       P.reload=false;
       try{ sfxEmpty(); }catch(e){}
-      try{ toast('没有备弹了 — 去买或搜刮子弹'); }catch(e){}
+      try{ toast(T('没有备弹了 — 去买或搜刮子弹')); }catch(e){}
       refreshHUD();
       return;
     }
@@ -296,10 +296,10 @@ function damageP(n){
   if(P.equip){
     if(P.equip.armorVest && P.vestDur>0){
       P.vestDur=Math.max(0,P.vestDur-n*0.5);
-      if(P.vestDur<=0){ P.equip.armorVest=null; toast('护甲已损坏'); }
+      if(P.vestDur<=0){ P.equip.armorVest=null; toast(T('护甲已损坏')); }
     } else if(P.equip.helmet && P.helmetDur>0){
       P.helmetDur=Math.max(0,P.helmetDur-n*0.5);
-      if(P.helmetDur<=0){ P.equip.helmet=null; toast('头盔已损坏'); }
+      if(P.helmetDur<=0){ P.equip.helmet=null; toast(T('头盔已损坏')); }
     }
   }
 
@@ -315,8 +315,8 @@ function onDeath(){
      仓库里的东西不受影响（那是安全区）。 */
   const lost = (typeof settleDeath==='function') ? settleDeath() : 0;
   const info=$('deathInfo');
-  if(info) info.textContent='击杀 '+(enemies.filter(e=>!e.alive).length)+' 名敌人 · 现金 ¥'+P.ammo.cash
-    +' · 丢失背包物品 '+lost+' 种、装备全部掉光';
+  if(info) info.textContent=T('击杀 ')+(enemies.filter(e=>!e.alive).length)+T(' 名敌人 · 现金 ¥')+P.ammo.cash
+    +T(' · 丢失背包物品 ')+lost+T(' 种、装备全部掉光');
   const d=$('death'); if(d) d.style.display='flex';
 }
 
@@ -398,10 +398,10 @@ function updLoot(dt){
         if(!P.looted[id]) P.looted[id]=0;
         P.looted[id]+=cnt;
         const it=SHOP_ITEMS[id];
-        sfxPickup(); toast('拾取 '+(it?it.name:id)+' ×'+cnt);
+        sfxPickup(); toast(T('拾取 ')+(it?it.name:id)+' ×'+cnt);
         refreshHUD();
       } else {
-        toast('背包满了 · 先清点东西');
+        toast(T('背包满了 · 先清点东西'));
       }
     }
   }
@@ -591,14 +591,14 @@ function checkExfil(){
   try{ if(typeof exfilNear==='function') hit=exfilNear(); }catch(e){}
   if(!hit && exfil){
     const d=Math.hypot(P.pos.x-exfil.x,P.pos.z-exfil.z);
-    if(d<3) hit={x:exfil.x, z:exfil.z, name:'校门'};
+    if(d<3) hit={x:exfil.x, z:exfil.z, name:T('校门')};
   }
   if(hit){
     exfiled=true;
     sfxExfil();
     /* 【撤离统计】主菜单要显示生涯撤离次数 */
     try{ if(P.stats) P.stats.exfils=(P.stats.exfils|0)+1; }catch(_e){}
-    const spotName = hit.name || '撤离点';
+    const spotName = hit.name || T('撤离点');
     /* 【撤离结算】局内背包里的所有东西并回仓库，
        身上的头盔/护甲/背包继续保留可以用。 */
     const before={};
@@ -609,12 +609,12 @@ function checkExfil(){
       const it=(typeof SHOP_ITEMS==='object')?SHOP_ITEMS[k]:null;
       msg+=(it?it.icon+' '+it.name+' ×'+before[k]+'　':'');
     }
-toast('✅ 成功撤离！');
+toast(T('✅ 成功撤离！'));
     // 用死亡面板显示撤离结算
     const info=$('deathInfo');
-    if(info) info.textContent='✅ 撤离成功（'+spotName+'） · 现金 ¥'+P.ammo.cash
-      +(msg?' · 带回：'+msg:' · 背包是空的');
+    if(info) info.textContent=T('✅ 撤离成功（')+spotName+T('） · 现金 ¥')+P.ammo.cash
+      +(msg?T(' · 带回：')+msg:T(' · 背包是空的'));
     const h=$('death'); if(h) h.style.display='flex';
-    const h2=h&&h.querySelector('h2'); if(h2) h2.textContent='✅ 撤离成功';
+    const h2=h&&h.querySelector('h2'); if(h2) h2.textContent=T('✅ 撤离成功');
   }
 }

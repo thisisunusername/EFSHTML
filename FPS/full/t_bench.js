@@ -23,34 +23,34 @@
 /* 路点：顺序走完整个场景 → 进楼主楼梯上楼 → 下到 B3 → 出门。
    { name, x, y(地面标高，可选), z, yaw(水平朝向), pitch, f(目标楼层 id), dwell(停留秒) } */
 const BENCH_ROUTE = [
-  { name:'操场南 · 出发点', x:0,   z:5,   yaw:0,      pitch:0 },
-  { name:'教学楼门前',      x:0,   z:-8,  yaw:0,      pitch:0 },
-  { name:'进门 · 大厅',     x:0,   z:-18, yaw:0,      pitch:0, f:'1F' },
-  { name:'1F 走廊东端',     x:24,  z:-20, yaw:-1.57,  pitch:0, f:'1F' },
-  { name:'1F 楼梯间',       x:20,  z:-26, yaw:0,      pitch:0, f:'1F' },
-  { name:'2F 走廊西端',     x:-24, z:-20, yaw:1.57,   pitch:0, f:'2F' },
-  { name:'2F 教室扫视',     x:-10, z:-24, yaw:0.7,    pitch:-0.05, f:'2F' },
-  { name:'1F 回到楼下',     x:0,   z:-20, yaw:0,      pitch:0, f:'1F' },
-  { name:'B1 车库',         x:-20, z:-22, yaw:1.2,    pitch:0, f:'B1' },
-  { name:'B2 工具层',       x:20,  z:-22, yaw:-1.2,   pitch:0, f:'B2' },
-  { name:'B3 地下室',       x:0,   z:-24, yaw:0,      pitch:0, f:'B3' },
-  { name:'出楼 · 广场',     x:0,   z:-6,  yaw:0,      pitch:0, f:'1F' },
-  { name:'篮球场',          x:-14, z:50,  yaw:0.8,    pitch:0 },
-  { name:'体育馆',          x:30,  z:54,  yaw:-0.9,   pitch:0 },
-  { name:'东楼',            x:58,  z:10,  yaw:1.57,   pitch:0 },
+  { name:T('操场南 · 出发点'), x:0,   z:5,   yaw:0,      pitch:0 },
+  { name:T('教学楼门前'),      x:0,   z:-8,  yaw:0,      pitch:0 },
+  { name:T('进门 · 大厅'),     x:0,   z:-18, yaw:0,      pitch:0, f:'1F' },
+  { name:T('1F 走廊东端'),     x:24,  z:-20, yaw:-1.57,  pitch:0, f:'1F' },
+  { name:T('1F 楼梯间'),       x:20,  z:-26, yaw:0,      pitch:0, f:'1F' },
+  { name:T('2F 走廊西端'),     x:-24, z:-20, yaw:1.57,   pitch:0, f:'2F' },
+  { name:T('2F 教室扫视'),     x:-10, z:-24, yaw:0.7,    pitch:-0.05, f:'2F' },
+  { name:T('1F 回到楼下'),     x:0,   z:-20, yaw:0,      pitch:0, f:'1F' },
+  { name:T('B1 车库'),         x:-20, z:-22, yaw:1.2,    pitch:0, f:'B1' },
+  { name:T('B2 工具层'),       x:20,  z:-22, yaw:-1.2,   pitch:0, f:'B2' },
+  { name:T('B3 地下室'),       x:0,   z:-24, yaw:0,      pitch:0, f:'B3' },
+  { name:T('出楼 · 广场'),     x:0,   z:-6,  yaw:0,      pitch:0, f:'1F' },
+  { name:T('篮球场'),          x:-14, z:50,  yaw:0.8,    pitch:0 },
+  { name:T('体育馆'),          x:30,  z:54,  yaw:-0.9,   pitch:0 },
+  { name:T('东楼'),            x:58,  z:10,  yaw:1.57,   pitch:0 },
   /* 校园扩建后的新路线：从校门往回走，串一遍新建筑。
      顺序按「从校门出发的动线」排：传达室 → 停车场 → 宿舍 A → 宿舍 B
      → 主楼门前 → 食堂 → 垃圾站 → 图书馆。
      这一段接在原来的「校门 · 终点」之前，终点仍然回到校门。 */
-  { name:'传达室',          x:12,  z:-42, yaw:-1.2,   pitch:0 },
-  { name:'停车场',          x:-30, z:-38, yaw:1.57,   pitch:0 },
-  { name:'宿舍 A',          x:-44, z:-35, yaw:0,      pitch:0 },
-  { name:'宿舍 B',          x:-44, z:-6,  yaw:0,      pitch:0 },
-  { name:'食堂',            x:-44, z:46,  yaw:0,      pitch:0 },
-  { name:'垃圾站',          x:-52, z:56,  yaw:0.9,    pitch:0 },
-  { name:'图书馆',          x:64,  z:-20, yaw:1.57,   pitch:0 },
-  { name:'车棚',            x:46,  z:-38, yaw:-1.4,   pitch:0 },
-  { name:'校门 · 终点',     x:0,   z:-36, yaw:0,      pitch:0 }
+  { name:T('传达室'),          x:12,  z:-42, yaw:-1.2,   pitch:0 },
+  { name:T('停车场'),          x:-30, z:-38, yaw:1.57,   pitch:0 },
+  { name:T('宿舍 A'),          x:-44, z:-35, yaw:0,      pitch:0 },
+  { name:T('宿舍 B'),          x:-44, z:-6,  yaw:0,      pitch:0 },
+  { name:T('食堂'),            x:-44, z:46,  yaw:0,      pitch:0 },
+  { name:T('垃圾站'),          x:-52, z:56,  yaw:0.9,    pitch:0 },
+  { name:T('图书馆'),          x:64,  z:-20, yaw:1.57,   pitch:0 },
+  { name:T('车棚'),            x:46,  z:-38, yaw:-1.4,   pitch:0 },
+  { name:T('校门 · 终点'),     x:0,   z:-36, yaw:0,      pitch:0 }
 ];
 
 let benchOn = false;
@@ -104,7 +104,7 @@ function benchStart(){
   if(hud){ hud.style.display = 'block'; }
   /* 从第一个路点开始：直接摆过去，并标记本段起点 */
   benchGoto(0);
-  try{ toast('性能测试开始'); }catch(e){}
+  try{ toast(T('性能测试开始')); }catch(e){}
 }
 function benchStop(showResult){
   if(!benchOn) return;
@@ -241,11 +241,11 @@ function benchScore(){
 }
 function benchRating(){
   const a = benchAvgFps();
-  if(a >= 58) return 'S · 满帧流畅';
-  if(a >= 45) return 'A · 很流畅';
-  if(a >= 30) return 'B · 能玩';
-  if(a >= 20) return 'C · 有点卡';
-  return 'D · 建议降画质';
+  if(a >= 58) return T('S · 满帧流畅');
+  if(a >= 45) return T('A · 很流畅');
+  if(a >= 30) return T('B · 能玩');
+  if(a >= 20) return T('C · 有点卡');
+  return T('D · 建议降画质');
 }
 
 function benchUpdateHud(fps){
@@ -298,8 +298,8 @@ function benchShowResult(){
      + '<div class="bh-big">' + benchScore() + '</div>'
      + '<div class="bh-side"><div class="bh-k">平均 ' + avg.toFixed(1) + ' FPS</div>'
      + '<div class="bh-k">评级 ' + benchRating() + '</div>'
-     + '<div class="bh-k bh-dim">总帧 ' + bench.totalFrames + ' · 总时长 ' + bench.totalTime.toFixed(1) + 's</div>'
-     + '<div class="bh-k bh-dim">最快 ' + hi + ' FPS · 最慢 ' + low + ' FPS</div>'
+     + '<div class="bh-k bh-dim">总帧 ' + bench.totalFrames + T(' · 总时长 ') + bench.totalTime.toFixed(1) + 's</div>'
+     + '<div class="bh-k bh-dim">最快 ' + hi + T(' FPS · 最慢 ') + low + ' FPS</div>'
      + '</div></div>';
   if(bench.samples.length){
     h += '<div class="bh-tb"><div class="bh-th"><span>场景段</span><span>FPS</span><span>坐标</span></div>';
@@ -332,8 +332,8 @@ function benchShowResult(){
 /* 纯文本成绩，方便发给别人对比 */
 function benchText(){
   let s = 'EFS 3D 性能测试\n';
-  s += '平均 ' + benchAvgFps().toFixed(1) + ' FPS · 分数 ' + benchScore() + ' · ' + benchRating() + '\n';
-  s += '分辨率 ' + window.innerWidth + 'x' + window.innerHeight +
+  s += T('平均 ') + benchAvgFps().toFixed(1) + T(' FPS · 分数 ') + benchScore() + ' · ' + benchRating() + '\n';
+  s += T('分辨率 ') + window.innerWidth + 'x' + window.innerHeight +
        ' DPR ' + (window.devicePixelRatio||1) + '\n';
   for(const x of bench.samples)
     s += x.name + '\t' + x.fps.toFixed(1) + ' FPS\t' + x.x + ', ' + x.y + ', ' + x.z + '\n';

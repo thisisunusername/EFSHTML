@@ -29,15 +29,15 @@
 const TLAYOUT_KEY = 'efs.touchlayout.v1';
 const TLAYOUT_ITEMS = [
   /* 摇杆容器本身也是可拖的（它比底板大，是触摸余量） */
-  { id:'joyZone', name:'摇杆',           def:{ x:  14, y: 578 }, w:210, h:210 },
-  { id:'btnFire', name:'开火',           def:{ x: 300, y: 620 }, w:82,  h:82  },
-  { id:'btnAim',  name:'开镜',           def:{ x: 300, y: 530 }, w:58,  h:58  },
-  { id:'btnInspect', name:'检视',        def:{ x: 366, y: 530 }, w:58,  h:58  },
-  { id:'btnInteract', name:'交互 / 开门', def:{ x: 234, y: 530 }, w:58,  h:58  },
-  { id:'btnSprint', name:'奔跑',         def:{ x: 234, y: 596 }, w:58,  h:58  },
-  { id:'btnJump',   name:'跳跃',         def:{ x: 300, y: 596 }, w:58,  h:58  },
-  { id:'btnReload', name:'换弹',         def:{ x: 366, y: 596 }, w:58,  h:58  },
-  { id:'btnProne',  name:'趴下',         def:{ x: 366, y: 662 }, w:58,  h:58  }
+  { id:'joyZone', name:T('摇杆'),           def:{ x:  14, y: 578 }, w:210, h:210 },
+  { id:'btnFire', name:T('开火'),           def:{ x: 300, y: 620 }, w:82,  h:82  },
+  { id:'btnAim',  name:T('开镜'),           def:{ x: 300, y: 530 }, w:58,  h:58  },
+  { id:'btnInspect', name:T('检视'),        def:{ x: 366, y: 530 }, w:58,  h:58  },
+  { id:'btnInteract', name:T('交互 / 开门'), def:{ x: 234, y: 530 }, w:58,  h:58  },
+  { id:'btnSprint', name:T('奔跑'),         def:{ x: 234, y: 596 }, w:58,  h:58  },
+  { id:'btnJump',   name:T('跳跃'),         def:{ x: 300, y: 596 }, w:58,  h:58  },
+  { id:'btnReload', name:T('换弹'),         def:{ x: 366, y: 596 }, w:58,  h:58  },
+  { id:'btnProne',  name:T('趴下'),         def:{ x: 366, y: 662 }, w:58,  h:58  }
 ];
 /* 摇杆底板相对摇杆容器的偏移（默认居中，和原 CSS 一致） */
 const TLAYOUT_JOYBASE_DEF = { x:105, y:105 };
@@ -478,7 +478,7 @@ function tlayShowPickedName(id){
   const el = document.getElementById('tlName');
   if(!el) return;
   const it = TLAYOUT_ITEMS.find(v => v.id === id);
-  el.textContent = it ? ('正在调整：' + it.name) : '';
+  el.textContent = it ? (T('正在调整：') + it.name) : '';
 }
 
 /* ---------- 给 f_ui 用的锁定判断 ---------- */
@@ -521,7 +521,7 @@ function joyLocked(){
 /* ---------- 设置面板的「触屏布局」页 ---------- */
 function tlayTabHtml(){
   let h = '<div class="d" style="margin:10px 0 6px">'
-    + '拖动屏幕上的摇杆和按键，摆到自己顺手的为止。退出编辑后位置固定不动。'
+    + T('拖动屏幕上的摇杆和按键，摆到自己顺手的为止。退出编辑后位置固定不动。')
     + '</div>';
   h += '<div class="row" style="gap:8px;flex-wrap:wrap">'
     +  '<button class="btn small" id="tlStart">进入拖动编辑</button>'
@@ -591,7 +591,7 @@ function tlayBindPanel(){
     rst.__b = true;
     const f = e => { stop(e); if(e && e.preventDefault) e.preventDefault();
       tlayReset(); tlayDrawMarks(); tlayShowPickedName('');
-      try{ toast('已恢复默认布局'); }catch(err){} };
+      try{ toast(T('已恢复默认布局')); }catch(err){} };
     rst.addEventListener('touchstart', f, {passive:false});
     rst.addEventListener('click', f);
   }
@@ -684,10 +684,10 @@ try{ tlayLastW = window.innerWidth||390; tlayLastH = window.innerHeight||844; }c
    读取用 FileReader，不用 file.text()（老 WebView 没有）。 */
 function tlayPickFile(){
   const f = document.getElementById('tlFile');
-  if(!f){ tlayIoHint('文件选择器未找到', true); return; }
+  if(!f){ tlayIoHint(T('文件选择器未找到'), true); return; }
   /* 每次都要清 value，否则选同一个文件第二次不触发 change */
   try{ f.value = ''; }catch(e){}
-  try{ f.click(); }catch(e){ tlayIoHint('这个浏览器不支持选文件，请手动粘贴', true); }
+  try{ f.click(); }catch(e){ tlayIoHint(T('这个浏览器不支持选文件，请手动粘贴'), true); }
 }
 function tlayBindFile(){
   const f = document.getElementById('tlFile');
@@ -697,17 +697,17 @@ function tlayBindFile(){
     const file = f.files && f.files[0];
     if(!file) return;
     if(typeof FileReader !== 'function'){
-      tlayIoHint('这个浏览器读不了文件，请手动粘贴内容', true); return;
+      tlayIoHint(T('这个浏览器读不了文件，请手动粘贴内容'), true); return;
     }
-    tlayIoHint('正在读取 ' + (file.name || '文件') + ' …');
+    tlayIoHint(T('正在读取 ') + (file.name || T('文件')) + ' …');
     const rd = new FileReader();
     rd.onload = () => {
       const box = tlayIoBox();
       if(box) box.value = String(rd.result || '');
       tlayImport();
     };
-    rd.onerror = () => tlayIoHint('读取失败：' + (rd.error && rd.error.message || '未知错误'), true);
-    try{ rd.readAsText(file, 'utf-8'); }catch(e){ tlayIoHint('读取失败：' + e.message, true); }
+    rd.onerror = () => tlayIoHint(T('读取失败：') + (rd.error && rd.error.message || T('未知错误')), true);
+    try{ rd.readAsText(file, 'utf-8'); }catch(e){ tlayIoHint(T('读取失败：') + e.message, true); }
   });
 }
 const TLAYOUT_FILE_KIND = 'efs-touchlayout';
@@ -767,10 +767,10 @@ function tlayIoBox(){
 function tlayExport(){
   let text;
   try{ text = tlayExportText(); }
-  catch(e){ tlayIoHint('导出失败：' + e.message, true); return; }
+  catch(e){ tlayIoHint(T('导出失败：') + e.message, true); return; }
   const fn = 'efs-keymap-' + Date.now() + '.json';
   if(tlayDownload(fn, text)){
-    tlayIoHint('已导出 ' + fn + '（明文 JSON，可直接改）');
+    tlayIoHint(T('已导出 ') + fn + T('（明文 JSON，可直接改）'));
     try{ if(typeof sfxUI==='function') sfxUI(); }catch(e){}
   }else{
     /* 老 WebView 不给下载：把内容摊在文本框里 */
@@ -779,9 +779,9 @@ function tlayExport(){
       box.value = text;
       box.readOnly = false;
       try{ box.select(); }catch(e){}
-      tlayIoHint('这个浏览器不支持直接下载，内容已放在上面的框里，长按全选复制', true);
+      tlayIoHint(T('这个浏览器不支持直接下载，内容已放在上面的框里，长按全选复制'), true);
     }else{
-      tlayIoHint('导出失败：浏览器不支持文件下载', true);
+      tlayIoHint(T('导出失败：浏览器不支持文件下载'), true);
     }
   }
 }
@@ -793,15 +793,15 @@ function tlayParseImport(raw){
   if(raw && typeof raw === 'object') obj = raw;
   else{
     const t = String(raw || '').trim();
-    if(!t) throw new Error('内容为空');
+    if(!t) throw new Error(T('内容为空'));
     try{ obj = JSON.parse(t); }
-    catch(e){ throw new Error('不是合法的 JSON'); }
+    catch(e){ throw new Error(T('不是合法的 JSON')); }
   }
-  if(!obj || typeof obj !== 'object') throw new Error('内容不是对象');
+  if(!obj || typeof obj !== 'object') throw new Error(T('内容不是对象'));
   /* 认一下是不是别人的东西（存档 / 2D 的档）
      不是必须，但报错能说得更清楚 */
   if(obj.kind && obj.kind !== TLAYOUT_FILE_KIND){
-    throw new Error('这不是键位文件（kind=' + obj.kind + '）');
+    throw new Error(T('这不是键位文件（kind=') + obj.kind + '）');
   }
   const srcItems = obj.items || obj;
   const def = tlayDefaults();
@@ -868,14 +868,14 @@ function tlayParseImport(raw){
      见到了但坐标全坏的情况不抛错 —— 按「脏值只回退它自己」的总原则，
      照样把默认布局应用上去，并在提示里说清楚有几个坐标读不懂。
      否则玩家手改错一个字符，整个文件就被拒，比不处理还困惑。 */
-  if(seen === 0) throw new Error('没有找到任何按键坐标');
+  if(seen === 0) throw new Error(T('没有找到任何按键坐标'));
   return { layout: out, count: got, bad: bad, scaled: (kx !== 1 || ky !== 1) };
 }
 
 /* 导入按钮：先让框可见。框里有内容就立即导入；没有就提示粘贴。 */
 function tlayImport(){
   const box = tlayIoBox();
-  if(!box){ tlayIoHint('导入框未找到', true); return; }
+  if(!box){ tlayIoHint(T('导入框未找到'), true); return; }
   const txt = (box.value || '').trim();
   if(!txt){
     /* 【空框时先自己读剪贴板】手机上从聊天窗口复制了 JSON 过来，
@@ -883,7 +883,7 @@ function tlayImport(){
        部分 WebView 里需要用户手势或用权限，失败就不弹错，退回手贴。 */
     const afterRead = (t) => {
       const s2 = (t || '').trim();
-      if(!s2){ tlayIoHint('把键位 JSON 粘到上面的框里，或点「选文件」导入')
+      if(!s2){ tlayIoHint(T('把键位 JSON 粘到上面的框里，或点「选文件」导入'))
                ;try{ box.focus(); }catch(e){} return; }
       box.value = s2;
       tlayImport();
@@ -899,7 +899,7 @@ function tlayImport(){
   }
   let res;
   try{ res = tlayParseImport(txt); }
-  catch(e){ tlayIoHint('导入失败：' + e.message, true); return; }
+  catch(e){ tlayIoHint(T('导入失败：') + e.message, true); return; }
   tlay = res.layout;
   tlaySave();
   tlayApply();
@@ -907,10 +907,10 @@ function tlayImport(){
   if(box) box.value = '';
   /* 全坏的时候也照样应用（全是默认值），只把语气变告警色。 */
   tlayIoHint(res.count
-             ? ('已导入 ' + res.count + ' 个控件位置' +
-                (res.bad ? ('，' + res.bad + ' 个坐标损坏已用默认值') : '') +
-                (res.scaled ? '（已按屏幕尺寸换算）' : ''))
-             : ('没有可用的坐标（' + res.bad + ' 个都读不懂），已恢复默认布局'),
+             ? (T('已导入 ') + res.count + T(' 个控件位置') +
+                (res.bad ? ('，' + res.bad + T(' 个坐标损坏已用默认值')) : '') +
+                (res.scaled ? T('（已按屏幕尺寸换算）') : ''))
+             : (T('没有可用的坐标（') + res.bad + T(' 个都读不懂），已恢复默认布局')),
              !res.count);
   try{ if(typeof sfxUI==='function') sfxUI(); }catch(e){}
   /* 导入后重建面板，让上面那串坐标读数跟着刷新 */

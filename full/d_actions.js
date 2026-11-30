@@ -182,30 +182,29 @@ function interact(){
   if(S.inv.knife && nearestNpc(1.4)){
     knifeStab(); return;
   }
-  var o=nearObj(1.15);
-  /* 【普通房门优先于「没有东西」】玩家站在门口按 E，
-     如果先判 nearObj 返回 null，会直接提示「这里没有可以互动的东西」——
-     明明面前有一扇门。所以在 nearObj 为空时再查一次门；
-     有剧情门（gate）时仍然走剧情门的逻辑，两套不冲突。 */
+  /* ============ 【房门优先，放在 nearObj 之前】============
+     上一版是「先算 nearObj，空了才查门」，实测开关不了。
+     原因不是判定错，是【被抢】：走廊上几乎每隔一格就有一个 obj
+     （gate / switch / item / stairs），nearObj(1.15) 一命中就直接走那些分支，
+     门口那扇门永远轮不到 —— 玩家看到的就是「按 E 没反应/在开别的东西」。
+     现在把门提到最前面：只要 1.9 格内有门，按 E 就是开关这扇门。
+     【排斥关系】附近有剧情门（gate）或楼梯时仍然走剧情对象 ——
+     那些地方本来就要按 E 开门/上楼，不能让地板门抢掉。 */
   var _f0 = fl();
+  var _oNear = nearObj(1.15);
   var _gd = (typeof findNearDoor==='function') ? findNearDoor(_f0) : null;
-  if(!o){
-    if(_gd){
-      var _nowOpen = toggleDoorState(_gd);
-      try{ sfxUI(); }catch(e){}
-      toast(_nowOpen ? '门已打开' : '门已关上');
-      return;
-    }
-    toast('这里没有可以互动的东西'); return;
-  }
-  /* 站在门边、但那个门不是剧情门时，也让门优先 ——
-     否则「厕所入口那扇门」会被附近某个 switch/item 抢掉操作。 */
-  if(_gd && o.t!=='gate' && o.t!=='stairs' && o.t!=='stairWin'){
-    var _nowOpen2 = toggleDoorState(_gd);
+  if(_gd && !(_oNear && (_oNear.t==='gate' || _oNear.t==='stairs' || _oNear.t==='stairWin'))){
+    var _nowOpen = toggleDoorState(_gd);
     try{ sfxUI(); }catch(e){}
-    toast(_nowOpen2 ? '门已打开' : '门已关上');
+    toast(_nowOpen ? '门已打开' : '门已关上');
     return;
   }
+  var o=_oNear;
+  /* 【远端空手要早退】把门判定提到前面之后，o 可能是 null，
+     而下面直接就是 `if(o.t==='item')` —— 站在空地上按 E 会抛
+     "Cannot read properties of null"，整个 interact 挂掉。
+     这一行是必须的兜底。 */
+  if(!o){ toast('这里没有可以互动的东西'); return; }
   var f=fl();
 
   if(o.t==='item'){

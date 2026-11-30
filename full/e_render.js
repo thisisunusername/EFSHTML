@@ -92,13 +92,21 @@ function computeView(){
   padBot = (CH>620) ? 190 : 172;
   viewH = Math.max(140, CH-padTop-padBot);
 
-  /* 视口大约显示多少格：回合制下要能看清敌人的走位
-     回合制把视野放宽到 24 格，地图看起来更大、能提前看到远处的巡逻路线 */
-  var tiles = 24;
-  /* 经典模式：格子保持看得清（13 格视野），相机跟随玩家 */
+  /* 视口大约显示多少格（tiles 越大 = 格子越小 = 地图看起来越小）。
+     【回合制要「地图再小点」】需求：「回合制的地图再小点」。
+     原来回合制 tiles=24（一屏 24 格），格子只有十几像素，
+     人在屏幕里是一个小点，房间和门的细节全糊在一起。
+     现在收到 15：格子变大将近一倍，一屏看到 15 格，
+     看得出门、看得出桌椅、看得出老师在哪一格 —— 这才是回合制要的。
+     视野变小不影响判断：回合制的巡逻路线本来就靠「已经看过」记在心里，
+     不是靠一屏看全图。
+     经典模式保持 13（连续移动需要更大的周边视野）。 */
+  var tiles = 15;
   if(S.mode2==='classic'){ tiles = 13; }
   scale = Math.min(CW/tiles, viewH/tiles);
-  scale = Math.max(10, Math.min(scale, 34));
+  /* 上限从 34 抬到 56：tiles 收到 15 之后需要更大的格子尺寸，
+     否则 scale 被 34 卡住，tiles 改了等于没改（这正是「地图看起来没变小」的原因之一）。 */
+  scale = Math.max(10, Math.min(scale, 56));
   S._scale = scale;
   return f;
 }
@@ -351,7 +359,15 @@ function drawObj(o){
       ctx.beginPath();
       ctx.moveTo(x,y);
       var camRad = Math.round((typeof camRange==='function' ? camRange(o) : (o.range||5)) * scale);
-      ctx.arc(x, y, camRad, o.dir-(o.cone||0.5), o.dir+(o.cone||0.5));
+      /* 【摇杆模式画整圆】需求：「摇杆模式的监控要一个全圆」。
+         判定层（cameraSees）已经不判角度了，画的时候也必须画满 360°，
+         否则玩家看到的扇形和实际判定对不上 —— 站在「扇形外」却被抓，
+         那是最难理解的 bug。回合制保持锥形。 */
+      if(classicMode){
+        ctx.arc(x, y, camRad, 0, Math.PI*2);
+      }else{
+        ctx.arc(x, y, camRad, o.dir-(o.cone||0.5), o.dir+(o.cone||0.5));
+      }
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = watched ? 'rgba(255,214,92,.95)'
                               : (classicMode ? 'rgba(255,90,110,.70)' : 'rgba(255,90,110,.36)');
@@ -359,8 +375,8 @@ function drawObj(o){
       ctx.stroke();
       /* 回合制额外画出圆心到边界的两条虚线，
          让「锥形两条边」在复杂地砖上看得出角度。 */
-      if(classicMode){
-        /* 摇杆模式的大片固定区：画出两条夹边，让「这片不能进」的边界一眼可见 */
+      if(!classicMode){
+        /* 回合制的锥形：画出两条夹边，让角度边界一眼可见 */
         ctx.save();
         ctx.setLineDash([4,4]);
         ctx.strokeStyle = watched ? 'rgba(255,214,92,.75)' : 'rgba(255,90,110,.4)';

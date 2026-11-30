@@ -70,7 +70,7 @@ function init(){
     const _aa = (typeof gfxLevel==='function') ? !!gfxLevel().antialias : true;
     renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:_aa});
   }catch(e){
-    showErr('WebGL 初始化失败：'+e.message+'。请检查浏览器是否支持 WebGL。');
+    showErr(T('WebGL 初始化失败：')+e.message+T('。请检查浏览器是否支持 WebGL。'));
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));

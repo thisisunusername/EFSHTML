@@ -1124,13 +1124,26 @@ function checkCatch(dt){
   /* 教室是绝对安全区：任何敌人（含保安）都进不去、抓不到 */
   var here=roomAt(fl(),S.px,S.py);
   var inClass = !!(here && here.safe==='class');
-  /* 1) 贴身必抓（保安在教室不生效） */
+  /* ============ 1) 贴身必抓 ============
+     【回合制：老师改成「碰到就死」，没有视野】需求原文：
+       「回合制的地图再小点，然后回合制的老师不要视野范围了，改成碰到就死」。
+     所以回合制下：
+       · 老师【完全不看视野】—— 不算 seeT、不触发「盯着你」那条计时，
+         只要走到同一个格/贴身就立刻死；
+       · 接触半径从 CATCH_RANGE(0.62) 放大到 0.95 —— 格子边长 1 米，
+         0.95 才真正是「同一格就算碰到」。0.62 得挤到很近才触发，
+         和「碰到就死」的直觉对不上。
+     摇杆模式 / 保安维持原样（靠视野，有 3 秒预警）。 */
+  var turnMode = (S.mode2!=='classic');
+  var contactR = turnMode ? 0.95 : CATCH_RANGE;
   for(var i=0;i<S.npcs.length;i++){
     var n=S.npcs[i];
     if(n.floor!==S.floor) continue;
     if(n.kind==='guard' && inClass) continue;
+    /* 回合制下老师无视教室安全区？不 —— 教室仍然是安全区，
+       否则老师追进来教室就没用了。这条保持。 */
     var d=Math.sqrt(Math.pow(n.x-S.px,2)+Math.pow(n.y-S.py,2));
-    if(d<CATCH_RANGE){ if(S.safeT>0) continue; caughtBy(n); return; }
+    if(d<contactR){ if(S.safeT>0) continue; caughtBy(n); return; }
   }
 
   if(S.safeT>0){ S.seeT=0; return; }
@@ -1141,6 +1154,10 @@ function checkCatch(dt){
     var m=S.npcs[j];
     if(m.floor!==S.floor) continue;
     if(m.kind==='guard' && inClass) continue;   /* 保安看不进教室 */
+    /* 【回合制：老师不算视野】它现在是「碰到才死」，
+       如果还让它的视野去累计 seeT，玩家会变成「没碰到却死了」，
+       和需求冲突。所以回合制只跳过老师，保安照旧。 */
+    if(turnMode && m.kind==='teacher') continue;
     if(npcSees(m)){ watchers++; if(!watcher) watcher=m; }
   }
   /* 2b) 监控也算「被看见」：站在有监控的路上，同样会累计 */
@@ -1264,8 +1281,13 @@ function cameraSees(cam){
   var dx=S.px-cam.x, dy=S.py-cam.y;
   var dist=Math.sqrt(dx*dx+dy*dy);
   if(dist>camRange(cam)) return false;
-  var ang=Math.atan2(dy,dx);
-  if(angDiff(ang, cam.dir) > (cam.cone||0.5)) return false;
+  /* 【摇杆模式是整圆】需求：「摇杆模式的监控要一个全圆」。
+     也就是说这一模式不判角度，只看距离 + 视线 —— 一圈 360°。
+     回合制仍然是锥形（配合旋转，逼玩家卡时机）。 */
+  if(S.mode2!=='classic'){
+    var ang=Math.atan2(dy,dx);
+    if(angDiff(ang, cam.dir) > (cam.cone||0.5)) return false;
+  }
   return losClear(fl(), cam.x, cam.y, S.px, S.py);
 }
 /* 【实时视野扫描 —— 给「看得见的范围」用】
@@ -1331,7 +1353,7 @@ function updateCameras(dt){
     var base=c.baseDir;
     var dx=S.px-c.x, dy=S.py-c.y;
     var dist=Math.sqrt(dx*dx+dy*dy);
-    if(dist<c.range*1.2 && S.stealthT<=0){
+    if(dist<camRange(c)*1.2 && S.stealthT<=0){
       var want=Math.atan2(dy,dx);
       var diff=want-c.dir;
       while(diff>Math.PI) diff-=Math.PI*2;

@@ -1747,6 +1747,339 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  ' 盏': ' lights',
+  /* ---------- 3D batch C ---------- */
+  ' 位置': ' slots',
+  ' 格': ' slots',
+  ' 格）': ' slots)',
+  ' 没有 ': ' no ',
+  ' 环': ' ring',
+  ' 画质': ' quality',
+  '] 出错（后续同类错误已静音）：': '] threw (same errors muted): ',
+  '· 学校 3D': '· School 3D',
+  '命 ': ' lives ',
+  '已加密导出 ': 'Encrypted export ',
+  '已导入 ': 'Imported ',
+  '已导出 ': 'Exported ',
+  '已重新扫描：': 'Rescanned: ',
+  '校门': 'School gate',
+  '篮球场': 'Basketball court',
+  '砖墙': 'Brick wall',
+  '触屏': 'Touch',
+  '跑分': 'Benchmark',
+  '环 cash+': ' ring cash+',
+  '（无）': '(none)',
+  '：局内不能换装，回仓库再装备': ': cannot swap gear inside a raid — go back to the stash',
+  '已请求横屏，但设备不允许自动旋转。请从系统快捷开关里打开自动旋转，再把手机横过来。': 'Landscape requested, but auto-rotate is off. Enable auto-rotate in Quick Settings, then turn the phone sideways.',
+  '这个浏览器不允许自动转屏。请手动把手机横过来；如果仍是竖屏，请从系统快捷开关打开「自动旋转」。': 'This browser cannot rotate the screen. Turn the phone sideways; if still portrait, enable auto-rotate in Quick Settings.',
+  '把键位 JSON 粘到上面的框里，或点「选文件」导入': 'Paste the keymap JSON into the box above, or tap Pick file',
+  /* ---------- 3D batch B ---------- */
+  '-1F 车库层': 'B1 Garage',
+  '-2F 工具层': 'B2 Workshop',
+  '1F 小卖部层': '1F Store',
+  '1F 楼梯间': '1F Stairwell',
+  '1F 走廊东端': '1F Corridor East',
+  '1F 回到楼下': '1F Back downstairs',
+  '2F 教室层': '2F Classrooms',
+  '2F 教室扫视': '2F Classroom sweep',
+  '2F 走廊西端': '2F Corridor West',
+  'B1 车库': 'B1 Garage',
+  'B2 工具层': 'B2 Workshop',
+  'B3 地下室': 'B3 Basement',
+  '操场南 · 出发点': 'Field South · start',
+  '教学楼门前': 'School gate',
+  '进门 · 大厅': 'Enter · lobby',
+  '出楼 · 广场': 'Exit · plaza',
+  '校门 · 终点': 'Gate · finish',
+  '校门口': 'Gate area',
+  '地下室 EXIT': 'Basement EXIT',
+  '体育馆侧门': 'Gym side door',
+  '图书馆后院': 'Library backyard',
+  '食堂后门': 'Canteen back door',
+  '西楼后门': 'East wing back door',
+  '传达室': 'Guardhouse',
+  '停车场': 'Car park',
+  '车棚': 'Bike shed',
+  '垃圾站': 'Waste station',
+  '图书馆': 'Library',
+  '宿舍A': 'Dorm A',
+  '宿舍B': 'Dorm B',
+  '宿舍 A': 'Dorm A',
+  '宿舍 B': 'Dorm B',
+  '食堂': 'Canteen',
+  '保安不巡逻，老师慢。三个撤离点全开，适合熟悉地图。': 'Guards do not patrol and the teacher is slow. All three exfils open — good for learning the map.',
+  '1 名保安巡逻。两个撤离点，其中一个在楼内。': '1 guard on patrol. Two exfils, one indoors.',
+  '2 名保安 + 5 名老师。只剩校门一个撤离点，物资更肥。': '2 guards + 5 teachers. Only the school gate exfil remains; loot is richer.',
+  '保安 3 人、老师 7 人，被看见即死，只有一条命。地下室结局解锁。': '3 guards, 7 teachers, seen = dead, one life. Basement ending unlocked.',
+  '教室 / 老师办公室 / 厕所 / 电闸室': 'Classroom / staff room / toilets / breaker room',
+  '小卖部 / 校长办公室 / 厕所': 'Store / principal office / toilets',
+  '工具房 / 制作室 / 主任办公室': 'Tool room / workshop / head office',
+  '地下车库 / 校长的车 / 保安室': 'Garage / principal car / guard post',
+  '通到校外的楼梯（撤离点）': 'Stairs leading outside (exfil)',
+  '这里没有楼梯可走了': 'No stairs lead anywhere from here',
+  '注意：墙体 / 地面 / 天花板 已按格子图重建，别指望能穿墙': 'Walls/floor/ceiling rebuilt from the grid map — no wall clipping',
+  '性能测试开始': 'Benchmark started',
+  'S · 满帧流畅': 'S · Buttery',
+  'A · 很流畅': 'A · Smooth',
+  'B · 能玩': 'B · Playable',
+  'C · 有点卡': 'C · Choppy',
+  'D · 建议降画质': 'D · Lower the quality',
+  '自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，': 'Walks a fixed route through the whole campus (incl. five floors), averaging FPS per segment.',
+  '结束时给出总分、平均 FPS 和每一段的坐标。测试期间不能操作，大约 40 秒。': 'Reports a total score, average FPS and each segment coordinate. No input during the run (~40 s).',
+  '提示：跑分时会暂停游戏逻辑（不刷怪、不倒计时），只测渲染性能，': 'Note: game logic pauses during the benchmark (no spawning, no timer) — render only,',
+  '所以成绩可以跨设备直接对比。': 'so scores are comparable across devices.',
+  '平均 ': 'Avg ',
+  '分辨率 ': 'Res ',
+  '垃圾站': 'Waste station',
+  '画质': 'Graphics',
+  '低': 'Low',
+  '中': 'Mid',
+  '高': 'High',
+  '老设备 / 保帧率': 'Old devices / keep FPS',
+  '大多数手机': 'Most phones',
+  '旗舰 / 截图': 'Flagship / screenshots',
+  '分辨率降到 20%、贴图换成纯色、阴影全关、只留关键点光、藏掉所有小家具。明显变糊、明显变省。': '20% resolution, flat colours, no shadows, 2 lights, all small props hidden. Clearly blurrier, clearly cheaper.',
+  '贴图保留，阴影降到 1024，点光留一半，藏掉书脊/抽屉这类小件。画质和帧率折中。': 'Textures kept, shadows at 1024, half the lights, tiny props hidden. Middle ground.',
+  '满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。': 'Full resolution, 3072 shadows, all lights, 512 textures, nothing culled.',
+  '自动判定为': 'Auto picked',
+  '渲染分辨率': 'Render resolution',
+  '点光源': 'Point lights',
+  '纹理尺寸': 'Texture size',
+  '抗锯齿': 'Anti-aliasing',
+  '不隐藏': 'None hidden',
+  '开（': 'On (',
+  '前 ': 'Top ',
+  '盏': ' lights',
+  '摇杆': 'Stick',
+  '摇杆底盘': 'Stick base',
+  '开火': 'Fire',
+  '开镜': 'Aim',
+  '检视': 'Inspect',
+  '交互 / 开门': 'Interact / door',
+  '奔跑': 'Sprint',
+  '跳跃': 'Jump',
+  '换弹': 'Reload',
+  '趴下': 'Prone',
+  '开门': 'Open',
+  '关门': 'Close',
+  '搜': 'Search',
+  '近战': 'Melee',
+  '移动': 'Move',
+  '转视角': 'Look',
+  '拾取/互动': 'Pick up / interact',
+  '拖动屏幕上的摇杆和按键，摆到自己顺手的为止。退出编辑后位置固定不动。': 'Drag the stick and buttons anywhere comfortable. Positions are fixed once you leave.',
+  '已恢复默认布局': 'Default layout restored',
+  '菜单': 'Menu',
+  '电梯': 'Elevator',
+  '楼梯间': 'Stairwell',
+  '大门厅': 'Main hall',
+  '门厅': 'Lobby',
+  '侧门区': 'Side door area',
+  '杂物间': 'Clutter room',
+  '空教室': 'Empty classroom',
+  '图书角': 'Reading corner',
+  '器材室': 'Equipment room',
+  '器材间': 'Equipment bay',
+  '体育馆前厅': 'Gym lobby',
+  '保安室': 'Guard post',
+  '电子门通道': 'Electronic door passage',
+  '墙后通道': 'Passage behind wall',
+  '车库': 'Garage',
+  '库房': 'Store room',
+  '制作室': 'Workshop',
+  '工具房': 'Tool room',
+  '主任办公室': 'Head office',
+  '校长办公室': 'Principal office',
+  '校长办公室门': 'Principal office door',
+  '老师办公室': 'Staff room',
+  '行政楼': 'Admin building',
+  '主楼': 'Main building',
+  '西楼': 'East wing',
+  '东楼': 'West wing',
+  '体育馆': 'Gym',
+  '教室': 'Classroom',
+  '厕所': 'Toilet',
+  '电闸室': 'Breaker room',
+  '走廊': 'Corridor',
+  '小卖部': 'Store',
+  '地下室门厅': 'Basement lobby',
+  '地下室': 'Basement',
+  '主武器': 'Primary',
+  '副武器': 'Secondary',
+  '手枪': 'Pistol',
+  '战术小刀': 'Tactical knife',
+  '瞄准镜': 'Scope',
+  '前握把': 'Foregrip',
+  '枪托': 'Stock',
+  '枪口': 'Muzzle',
+  '弹匣': 'Magazine',
+  '扳机': 'Trigger',
+  '商店': 'Shop',
+  '当前货币': 'Cash',
+  '货币不足': 'Not enough cash',
+  '点物品选中 · 黄色边框是搜来的（¥溢价）· 点击确认卖出': 'Tap to select · yellow border = looted (¥ premium) · tap again to confirm',
+  '点物品拿取 · 背包 ': 'Tap to take · backpack ',
+  '🌐 中文': '🌐 中文',
+  '🏢 到达 ': '🏢 Reached ',
+  '📦 容器': '📦 Container',
+  '📦 纸箱': '📦 Cardboard box',
+  '🗄️ 铁柜': '🗄️ Locker',
+  '🧰 医疗柜': '🧰 Medical cabinet',
+  '✅ 成功撤离！': '✅ Exfil successful!',
+  '✅ 撤离成功': '✅ Exfil successful',
+  '✅ 撤离成功（': '✅ Exfil successful (',
+  '撤离成功！带回 ': 'Exfil successful! Brought back ',
+  '） · 现金 ¥': ') · cash ¥',
+  '（背包已满，物资没拿到）': ' (backpack full, loot not taken)',
+  '塔科夫 3D': 'Tarkov 3D',
+  '学校 3D': 'School 3D',
+  '设置': 'Settings',
+  '返回': 'Back',
+  '关闭': 'Close',
+  '取消': 'Cancel',
+  '确认': 'Confirm',
+  '卖出': 'Sell',
+  '全部': 'All',
+  '开': 'On',
+  '关': 'Off',
+  '⌨️ WASD 移动 · E 互动 · 左键开火 · 右键瞄准 · Shift/右Shift 趴下 · Space 跳跃 · Ctrl+W 奔跑': '⌨️ WASD move · E interact · LMB fire · RMB aim · Shift/Ctrl prone · Space jump · Ctrl+W sprint',
+  '▶ 开始（进入游戏）': '▶ Start',
+  '测试路线': 'Test route',
+  '🎮 摇杆已激活 · 拖动移动': '🎮 Stick active · drag to move',
+  '📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战': '📱 Right half look · left stick move · bottom-right buttons to fight',
+  '🔭 开镜中 · 再点一次退出': '🔭 Aiming · tap again to exit',
+  'GM 面板已解锁': 'GM panel unlocked',
+  '设定资金（当前 ': 'Set cash (now ',
+  '当前货币 ': 'Cash ',
+  '拖到仓库才能存': 'Drag to stash to store',
+  '没有可用的药': 'No meds available',
+  '提示：': 'Note: ',
+  '读档失败：': 'Load failed: ',
+  '这个槽': 'This slot',
+  '这个位置': 'This position',
+  /* ---------- 3D batch A ---------- */
+  ' FPS · 分数 ': ' FPS · score ',
+  ' FPS · 最慢 ': ' FPS · slowest ',
+  ' · 丢失背包物品 ': ' · items lost ',
+  ' · 倍率 ': ' · multiplier ',
+  ' · 后坐力 ': ' · recoil ',
+  ' · 射速 ': ' · fire rate ',
+  ' · 带回：': ' · brought back: ',
+  ' · 弹匣 ': ' · magazine ',
+  ' · 总时长 ': ' · total time ',
+  ' · 撤离点 ': ' · exfil ',
+  ' · 老师 ': ' · teacher ',
+  ' · 背包是空的': ' · backpack is empty',
+  ' → 仓库': ' → stash',
+  ' 个可隐藏项': ' hideable props',
+  ' 个坐标损坏已用默认值': ' broken coordinates replaced by defaults',
+  ' 个控件位置': ' control positions',
+  ' 个都读不懂），已恢复默认布局': ' all unreadable), default layout restored',
+  ' 件 · +¥': ' items · +¥',
+  ' 件物品': ' items',
+  ' 局内无法直接使用': ' cannot be used inside a raid',
+  ' 名敌人 · 现金 ¥': ' enemies · cash ¥',
+  ' 种物品？共可得 ¥': ' kinds of items? Proceeds ¥',
+  ' 种、装备全部掉光': ' kinds, all gear lost',
+  '(无)': '(none)',
+  '无': 'none',
+  '没进': 'missed',
+  '环': 'ring',
+  '空地': 'open ground',
+  '校园': 'Campus',
+  '机密': 'Confidential',
+  '绝密': 'Top secret',
+  '超星': 'Superstar',
+  '原厂': 'Stock',
+  '战术胸挂': 'Tactical chest rig',
+  '近战 · 永不耗弹 · 出手快': 'Melee · never needs ammo · fast',
+  '3 格快速取用（医疗/弹药/手雷）': '3 quick slots (meds / ammo / grenades)',
+  '5 格快速取用（医疗/弹药/手雷）': '5 quick slots (meds / ammo / grenades)',
+  '8 格快速取用（医疗/弹药/手雷）': '8 quick slots (meds / ammo / grenades)',
+  '球还在飞': 'ball still in flight',
+  '离篮筐太远了': 'Too far from the hoop',
+  '这个位置投不进': 'Cannot score from here',
+  '空心！': 'Swish!',
+  '擦框入网': 'Off the rim',
+  '打板弹进': 'Off the backboard',
+  '本局投篮次数用完了': 'No shots left this raid',
+  '已投掷 ': 'Thrown ',
+  '已搜空 ': 'Searched empty ',
+  '已装备 ': 'Equipped ',
+  '拾取 ': 'Picked up ',
+  '装填 ': 'Reloading ',
+  '切到 ': 'Switched to ',
+  '击杀 ': 'Killed ',
+  '卖出 ': 'Sell ',
+  '买下 ': 'Buy ',
+  '确认卖出 ': 'Confirm sale ',
+  '皮肤已应用 ': 'Skin applied ',
+  '你阵亡了': 'You died',
+  '再试一次': 'Try again',
+  '头盔已损坏': 'Helmet broken',
+  '护甲已损坏': 'Armor broken',
+  '上面太低，站不起来': 'Too low here — cannot stand up',
+  '没有备弹了 — 去买或搜刮子弹': 'No spare ammo — buy or loot some',
+  '没有可用的药': 'No meds available',
+  '生命已满': 'Health already full',
+  '背包满了 · 先清点东西': 'Backpack full · make room first',
+  '背包满了': 'Backpack full',
+  '背包和胸挂都满了': 'Backpack and chest rig are both full',
+  '没有背包，装不了东西': 'No backpack — cannot carry anything',
+  '背包面板缺失（#bag 未找到）': 'Bag panel missing (#bag not found)',
+  '拖到主武器或手枪上才能装': 'Drag onto primary or pistol to attach',
+  '这个槽没装枪': 'No gun in this slot',
+  '没有可切换的武器': 'No weapon to switch to',
+  '槽是空的': 'Slot is empty',
+  '出击背包已满（': 'Loadout full (',
+  '背包装备成功，出击背包 ': 'Item equipped, loadout ',
+  '战术小刀是固定装备，不能出售': 'The tactical knife is fixed gear and cannot be sold',
+  '没有选中物品': 'Nothing selected',
+  '先点物品选中': 'Tap an item first',
+  '先买一把枪再买皮肤': 'Buy a gun first, then a skin',
+  '确认重置所有数据？': 'Reset all data?',
+  '没有内容可导入': 'Nothing to import',
+  '无法识别这段内容': 'Cannot recognise this content',
+  '存档格式不对': 'Wrong save format',
+  '存档已导入': 'Save imported',
+  '格式错误': 'Bad format',
+  '读取文件失败': 'Failed to read file',
+  '把存档内容贴到下面的文本框，再点一次「导入」': 'Paste the save into the box below, then tap Import again',
+  '这台设备上没法选文件，请用文本框粘贴': 'File picking unavailable here — paste into the box',
+  '这份存档不是内置密钥加密的，请输入它原来的密码：': 'This save was not encrypted with the built-in key — enter its original password:',
+  '无法直接下载，已放到下面的文本框，请手动复制': 'Direct download unavailable — content is in the box below, copy it manually',
+  'WebGL 初始化失败：': 'WebGL init failed: ',
+  '。请检查浏览器是否支持 WebGL。': '. Check that the browser supports WebGL.',
+  'Promise 未捕获：': 'Uncaught promise: ',
+  'initWeapon: camera 尚未创建，跳过': 'initWeapon: camera not created yet, skipped',
+  'toggleBag: #bag 容器不存在': 'toggleBag: #bag container missing',
+  '取值异常: ': 'read failed: ',
+  '楼层: ': 'Floor: ',
+  '探测失败': 'probe failed',
+  '未知错误': 'unknown error',
+  '导入失败：': 'Import failed: ',
+  '导出失败：': 'Export failed: ',
+  '读取失败：': 'Read failed: ',
+  '解密失败：': 'Decryption failed: ',
+  '正在读取 ': 'Reading ',
+  '正在调整：': 'Adjusting: ',
+  '文件': 'file',
+  '文件选择器未找到': 'File picker not found',
+  '导入框未找到': 'Import box not found',
+  '没有找到任何按键坐标': 'No key coordinates found',
+  '没有可用的坐标（': 'No usable coordinates (',
+  '这不是键位文件（kind=': 'Not a keymap file (kind=',
+  '不是合法的 JSON': 'Not valid JSON',
+  '内容不是对象': 'Content is not an object',
+  '内容为空': 'Content is empty',
+  '这个浏览器不支持选文件，请手动粘贴': 'This browser cannot pick files — paste manually',
+  '这个浏览器读不了文件，请手动粘贴内容': 'This browser cannot read files — paste the content manually',
+  '这个浏览器不支持直接下载，内容已放在上面的框里，长按全选复制': 'This browser cannot download — content is in the box above, long-press and copy',
+  '导出失败：这个浏览器不支持文件下载': 'Export failed: this browser cannot download files',
+  '导出失败：浏览器不支持文件下载': 'Export failed: browser cannot download files',
+  '（明文 JSON，可直接改）': ' (plain JSON, editable)',
+  '（已按屏幕尺寸换算）': ' (rescaled for this screen)',
+  '字体文件没能加载（fonts/ 要和 index.html 放在一起）': 'Font files failed to load (keep fonts/ next to index.html)',
   /* ---------- 3D 画质档位（g_gfx.js / t_settings.js 画质页）---------- */
   '画质': 'Graphics',
   '自动': 'Auto',
@@ -2811,38 +3144,50 @@ const GFX_KEY = 'efs.gfx.v1';
    像素预算参考 —— 750k 大约能救 H60 级别的老机器到 35~45fps，
    1.4M 是近年中端机的甜点，2.3M 给旗舰开满。 */
 const GFX_LEVELS = {
+  /* 【低档为什么这么狠】第一版低档只把分辨率降到 750k、关阴影、少点光，
+     玩家反馈「调了跟没调一样，画质还是很高」。原因是这三项里只有分辨率
+     影响观感，而 750k 在 1080p 屏上仍有 0.54 倍像素 —— 看着就是「稍糊一点」。
+     几何量、贴图精细度、模型细节全都没变，所以整体依然「很精致」。
+     这版把三样真正肉眼看得到的东西一起砍掉：
+       ① 像素预算 750k → 420k（1080p 上只有 0.20 倍，明显糊）
+       ② 贴图整个换成纯色（plain 材质），最省也最显眼
+       ③ 隐藏阀值 0.45 → 1.1（连椅子、小柜子、书堆都藏掉）
+     这档的目标是「能跑」，不是「好看」。 */
   low: {
-    id:'low', name:'低', tag:'老设备 / 保帧率',
-    pixelBudget: 750000,
+    id:'low', name:T('低'), tag:T('老设备 / 保帧率'),
+    pixelBudget: 420000,
     shadows: false, shadowMap: 1024,
     lights: 2,                 /* 只留校门口两盏，地下层靠自发光 */
     texSize: 256, anisotropy: 1,
     antialias: false,
-    hideSmall: 0.45,           /* 阀值 0.45：只藏书脊/车灯/草叶这一级 */
-    fogFar: 150, detail: 0,
-    desc:'分辨率大幅降下来、阴影全关、只留关键点光、隐藏掉桌椅腿这类小件。字能看、楼能走，优先保帧率。'
+    plain: true,               /* 材质走纯色，不贴任何纹理 */
+    hideSmall: 1.1,
+    fogFar: 120, detail: 0,
+    desc:T('分辨率降到 20%、贴图换成纯色、阴影全关、只留关键点光、藏掉所有小家具。明显变糊、明显变省。')
   },
   mid: {
-    id:'mid', name:'中', tag:'大多数手机',
+    id:'mid', name:T('中'), tag:T('大多数手机'),
     pixelBudget: 1400000,
     shadows: true, shadowMap: 1024,
     lights: 4,
     texSize: 384, anisotropy: 2,
     antialias: true,
-    hideSmall: 0.16,
-    fogFar: 220, detail: 1,
-    desc:'阴影保留但降到 1024，点光留一半，隐藏极小装饰。画质和帧率折中。'
+    plain: false,
+    hideSmall: 0.45,
+    fogFar: 200, detail: 1,
+    desc:T('贴图保留，阴影降到 1024，点光留一半，藏掉书脊/抽屉这类小件。画质和帧率折中。')
   },
   high: {
-    id:'high', name:'高', tag:'旗舰 / 截图',
+    id:'high', name:T('高'), tag:T('旗舰 / 截图'),
     pixelBudget: 2300000,
     shadows: true, shadowMap: 3072,
     lights: 99,                 /* 全开 */
     texSize: 512, anisotropy: 4,
     antialias: true,
+    plain: false,
     hideSmall: 0,               /* 一个都别隐藏 */
     fogFar: 600, detail: 2,
-    desc:'满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。'
+    desc:T('满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。')
   }
 };
 
@@ -2996,6 +3341,62 @@ function gfxApply(){
     }
   }catch(e){}
 
+  /* 3.5) 【低档：把贴图整个摘掉换纯色】
+        【为什么这一条才是「看得出区别」的关键】
+        分辨率和点光只是让画面变小变暗，墙上的砖、地上的草还是那么细，
+        所以看起来仍然「很精致」。真正让低画质一眼可辨的是去掉纹理。
+        做法不是重建材质（那要重新编译 shader，会卡一大下），而是：
+          · 把 material.map / normalMap / roughnessMap / metalnessMap 置空
+          · 用 blocked 时记下的原色还原 color（贴图材质本来是白色，
+            不还原的话所有东西会变成一片白）
+          · 关掉的那份贴图引用存在 userData 里，切回高档原样挂回去
+        每个材质只做一次，并且记 __gfxPlain 标记防止重复处理。 */
+  try{
+    if(typeof scene!=='undefined' && scene){
+      const wantPlain = !!L.plain;
+      const mats = [];
+      scene.traverse(function(o){
+        if(!o.isMesh || !o.material) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        for(const m of ms) if(m && mats.indexOf(m)<0) mats.push(m);
+      });
+      for(const m of mats){
+        if(!m) continue;
+        if(wantPlain){
+          if(m.__gfxPlain) continue;
+          /* 备份原始颜色与贴图 */
+          m.userData = m.userData || {};
+          m.userData.__gfxBackup = {
+            map:m.map||null, normalMap:m.normalMap||null,
+            roughnessMap:m.roughnessMap||null, metalnessMap:m.metalnessMap||null,
+            aoMap:m.aoMap||null, color:(m.color?m.color.getHex():0xffffff)
+          };
+          m.map=null; m.normalMap=null; m.roughnessMap=null; m.metalnessMap=null; m.aoMap=null;
+          /* 纯色：拿材质名的 key 里的颜色（matGet 用 color 拼的 name），
+             拿不到就用中性灰，绝不返回白色 */
+          let col = 0xa8a096;
+          const mm = /\|(\d+)\|/.exec(m.name||'');
+          if(mm) col = parseInt(mm[1],10) || col;
+          if(!m.color) m.color = new THREE.Color(col);
+          else m.color.setHex(col);
+          m.__gfxPlain = true;
+          m.needsUpdate = true;
+        }else{
+          if(!m.__gfxPlain) continue;
+          const b = m.userData && m.userData.__gfxBackup;
+          if(b){
+            m.map=b.map; m.normalMap=b.normalMap;
+            m.roughnessMap=b.roughnessMap; m.metalnessMap=b.metalnessMap; m.aoMap=b.aoMap;
+            if(m.color) m.color.setHex(b.color);
+            m.userData.__gfxBackup = null;
+          }
+          m.__gfxPlain = false;
+          m.needsUpdate = true;
+        }
+      }
+    }
+  }catch(e){ console.error('gfx plain', e); }
+
   /* 4) 雾的远端：低档把远处调近，远景直接落进雾里，
         视觉上比「看得清但卡」更容易接受。 */
   try{
@@ -3036,8 +3437,8 @@ function gfxSet(id){
   const needReload = [];
   const prev = gfxLevel();
   const nextL = GFX_LEVELS[id===GFX_AUTO ? gfxAutoPick() : id];
-  if(prev.texSize !== nextL.texSize) needReload.push('纹理尺寸');
-  if(prev.antialias !== nextL.antialias) needReload.push('抗锯齿');
+  if(prev.texSize !== nextL.texSize) needReload.push(T('纹理尺寸'));
+  if(prev.antialias !== nextL.antialias) needReload.push(T('抗锯齿'));
   gfxCur = id;
   try{ localStorage.setItem(GFX_KEY, id); }catch(e){}
   /* 换档后小物件阀值变了，缓存必须作废重扫 */
@@ -3834,7 +4235,7 @@ function init(){
     const _aa = (typeof gfxLevel==='function') ? !!gfxLevel().antialias : true;
     renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:_aa});
   }catch(e){
-    showErr('WebGL 初始化失败：'+e.message+'。请检查浏览器是否支持 WebGL。');
+    showErr(T('WebGL 初始化失败：')+e.message+T('。请检查浏览器是否支持 WebGL。'));
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -4493,7 +4894,7 @@ function toggleProne(){
       if(P.pos.x>m.position.x-hw-0.4 && P.pos.x<m.position.x+hw+0.4 &&
          P.pos.z>m.position.z-hd-0.4 && P.pos.z<m.position.z+hd+0.4){ blocked=true; break; }
     }
-    if(blocked){ toast('上面太低，站不起来'); sfxDeny(); return; }
+    if(blocked){ toast(T('上面太低，站不起来')); sfxDeny(); return; }
     P.prone=false;
   }else{
     P.prone=true;
@@ -5052,7 +5453,7 @@ function updReload(dt){
          新手不会卡死，因为出生就有一把小刀（永不耗弹）。 */
       P.reload=false;
       try{ sfxEmpty(); }catch(e){}
-      try{ toast('没有备弹了 — 去买或搜刮子弹'); }catch(e){}
+      try{ toast(T('没有备弹了 — 去买或搜刮子弹')); }catch(e){}
       refreshHUD();
       return;
     }
@@ -5082,10 +5483,10 @@ function damageP(n){
   if(P.equip){
     if(P.equip.armorVest && P.vestDur>0){
       P.vestDur=Math.max(0,P.vestDur-n*0.5);
-      if(P.vestDur<=0){ P.equip.armorVest=null; toast('护甲已损坏'); }
+      if(P.vestDur<=0){ P.equip.armorVest=null; toast(T('护甲已损坏')); }
     } else if(P.equip.helmet && P.helmetDur>0){
       P.helmetDur=Math.max(0,P.helmetDur-n*0.5);
-      if(P.helmetDur<=0){ P.equip.helmet=null; toast('头盔已损坏'); }
+      if(P.helmetDur<=0){ P.equip.helmet=null; toast(T('头盔已损坏')); }
     }
   }
 
@@ -5101,8 +5502,8 @@ function onDeath(){
      仓库里的东西不受影响（那是安全区）。 */
   const lost = (typeof settleDeath==='function') ? settleDeath() : 0;
   const info=$('deathInfo');
-  if(info) info.textContent='击杀 '+(enemies.filter(e=>!e.alive).length)+' 名敌人 · 现金 ¥'+P.ammo.cash
-    +' · 丢失背包物品 '+lost+' 种、装备全部掉光';
+  if(info) info.textContent=T('击杀 ')+(enemies.filter(e=>!e.alive).length)+T(' 名敌人 · 现金 ¥')+P.ammo.cash
+    +T(' · 丢失背包物品 ')+lost+T(' 种、装备全部掉光');
   const d=$('death'); if(d) d.style.display='flex';
 }
 
@@ -5184,10 +5585,10 @@ function updLoot(dt){
         if(!P.looted[id]) P.looted[id]=0;
         P.looted[id]+=cnt;
         const it=SHOP_ITEMS[id];
-        sfxPickup(); toast('拾取 '+(it?it.name:id)+' ×'+cnt);
+        sfxPickup(); toast(T('拾取 ')+(it?it.name:id)+' ×'+cnt);
         refreshHUD();
       } else {
-        toast('背包满了 · 先清点东西');
+        toast(T('背包满了 · 先清点东西'));
       }
     }
   }
@@ -5377,14 +5778,14 @@ function checkExfil(){
   try{ if(typeof exfilNear==='function') hit=exfilNear(); }catch(e){}
   if(!hit && exfil){
     const d=Math.hypot(P.pos.x-exfil.x,P.pos.z-exfil.z);
-    if(d<3) hit={x:exfil.x, z:exfil.z, name:'校门'};
+    if(d<3) hit={x:exfil.x, z:exfil.z, name:T('校门')};
   }
   if(hit){
     exfiled=true;
     sfxExfil();
     /* 【撤离统计】主菜单要显示生涯撤离次数 */
     try{ if(P.stats) P.stats.exfils=(P.stats.exfils|0)+1; }catch(_e){}
-    const spotName = hit.name || '撤离点';
+    const spotName = hit.name || T('撤离点');
     /* 【撤离结算】局内背包里的所有东西并回仓库，
        身上的头盔/护甲/背包继续保留可以用。 */
     const before={};
@@ -5395,13 +5796,13 @@ function checkExfil(){
       const it=(typeof SHOP_ITEMS==='object')?SHOP_ITEMS[k]:null;
       msg+=(it?it.icon+' '+it.name+' ×'+before[k]+'　':'');
     }
-toast('✅ 成功撤离！');
+toast(T('✅ 成功撤离！'));
     // 用死亡面板显示撤离结算
     const info=$('deathInfo');
-    if(info) info.textContent='✅ 撤离成功（'+spotName+'） · 现金 ¥'+P.ammo.cash
-      +(msg?' · 带回：'+msg:' · 背包是空的');
+    if(info) info.textContent=T('✅ 撤离成功（')+spotName+T('） · 现金 ¥')+P.ammo.cash
+      +(msg?T(' · 带回：')+msg:T(' · 背包是空的'));
     const h=$('death'); if(h) h.style.display='flex';
-    const h2=h&&h.querySelector('h2'); if(h2) h2.textContent='✅ 撤离成功';
+    const h2=h&&h.querySelector('h2'); if(h2) h2.textContent=T('✅ 撤离成功');
   }
 }
 
@@ -5442,7 +5843,7 @@ async function encryptSave(obj,pw){
 
 async function decryptSave(str,pw){
   const parts=str.split('.');
-  if(parts.length!==4||parts[0]!==MAGIC) throw new Error('格式错误');
+  if(parts.length!==4||parts[0]!==MAGIC) throw new Error(T('格式错误'));
   const salt=b642buf(parts[1]);
   const iv=b642buf(parts[2]);
   const ct=b642buf(parts[3]);
@@ -5507,7 +5908,7 @@ function saveDownload(filename, text){
    这正是旧版「导出没用」的根因。 */
 function exportSave(){
   let snap;
-  try{ snap=autoSaveSnapshot(); }catch(e){ toast('导出失败：'+e.message); return; }
+  try{ snap=autoSaveSnapshot(); }catch(e){ toast(T('导出失败：')+e.message); return; }
   snap.kind='efs-fps-save';
   snap.exportedAt=new Date().toISOString();
   const plain=JSON.stringify(snap,null,2);
@@ -5518,15 +5919,15 @@ function exportSave(){
   const done=(text,enc)=>{
     const fn='efs-save-'+(enc?'enc':'plain')+'-'+Date.now()+'.json';
     if(saveDownload(fn,text)){
-      toast((enc?'已加密导出 ':'已导出 ')+fn);
+      toast((enc?T('已加密导出 '):T('已导出 '))+fn);
     }else{
       /* 下载通道不可用：显示文本框兜底，让玩家自己复制 */
       const t=$('savebox');
       if(t){
         t.value=text; t.style.display='block'; t.select();
-        toast('无法直接下载，已放到下面的文本框，请手动复制');
+        toast(T('无法直接下载，已放到下面的文本框，请手动复制'));
       }else{
-        toast('导出失败：这个浏览器不支持文件下载');
+        toast(T('导出失败：这个浏览器不支持文件下载'));
       }
     }
   };
@@ -5553,10 +5954,10 @@ function importSave(){
   const box=$('savebox');
   const file=$('saveFile');
   const finishSafe=(text)=>{
-    if(!text || !text.trim()){ toast('没有内容可导入'); return; }
+    if(!text || !text.trim()){ toast(T('没有内容可导入')); return; }
     const raw=text.trim();
     const parseAndApply=(obj)=>{
-      if(!obj || typeof obj!=='object'){ toast('存档格式不对'); return; }
+      if(!obj || typeof obj!=='object'){ toast(T('存档格式不对')); return; }
       try{
         /* autoSaveApply 内部对每个字段都做了合法性校验，
            坏字段会被忽略而不是把游戏搞崩。 */
@@ -5565,9 +5966,9 @@ function importSave(){
         if(typeof autoSaveTouch==='function') autoSaveTouch();
         refreshHUD();
         try{ if(typeof buildMenuStats==='function') buildMenuStats(); }catch(e){}
-        toast('存档已导入');
+        toast(T('存档已导入'));
       }catch(e){
-        toast('导入失败：'+e.message);
+        toast(T('导入失败：')+e.message);
       }
     };
     if(raw.indexOf(MAGIC+'.')===0){
@@ -5577,16 +5978,16 @@ function importSave(){
         .catch(()=>{
           /* 万一不是内置密钥加密的（比如玩家自己设过密码的老档），
              才退回问一次密码 —— 只在真的解不开时才打扰玩家。 */
-          const pw=(typeof prompt==='function')?prompt('这份存档不是内置密钥加密的，请输入它原来的密码：'):null;
+          const pw=(typeof prompt==='function')?prompt(T('这份存档不是内置密钥加密的，请输入它原来的密码：')):null;
           if(!pw) return;
-          decryptSave(raw,pw).then(parseAndApply).catch(e=>toast('解密失败：'+e.message));
+          decryptSave(raw,pw).then(parseAndApply).catch(e=>toast(T('解密失败：')+e.message));
         });
       return;
     }
     let obj=null;
     try{ obj=JSON.parse(raw); }catch(e){}
     if(obj) parseAndApply(obj);
-    else toast('无法识别这段内容');
+    else toast(T('无法识别这段内容'));
   };
 
   /* 优先读文件：手机上从下载目录挑一个 .json 比「复制粘贴一大段」
@@ -5595,7 +5996,7 @@ function importSave(){
     const f=file.files[0];
     const fr=new FileReader();
     fr.onload=()=>finishSafe(String(fr.result||''));
-    fr.onerror=()=>toast('读取文件失败');
+    fr.onerror=()=>toast(T('读取文件失败'));
     fr.readAsText(f);
     return;
   }
@@ -5603,10 +6004,10 @@ function importSave(){
   /* 都没有：让玩家先把内容贴进文本框，再点一次导入 */
   if(box){
     box.style.display='block';
-    toast('把存档内容贴到下面的文本框，再点一次「导入」');
+    toast(T('把存档内容贴到下面的文本框，再点一次「导入」'));
     try{ box.focus(); }catch(e){}
   }else{
-    toast('这台设备上没法选文件，请用文本框粘贴');
+    toast(T('这台设备上没法选文件，请用文本框粘贴'));
   }
 }
 /* ============================================================
@@ -6016,7 +6417,7 @@ function refreshHUD(){
     else am.textContent=(P.ammo[ak]|0);
   }
   if(ar){
-    if(rk===null) ar.textContent='近战';
+    if(rk===null) ar.textContent=T('近战');
     /* 【备弹取值修正】原来写的是 `(P.ammo[rk]|0)||(P.ammo.ammo|0)`，
        用 `||` 做兜底 —— 但 0 是 falsy，于是「这类备弹真的为 0」时
        会跳去读通用池 P.ammo.ammo（新手初始 90），
@@ -6139,7 +6540,7 @@ function medTotalCount(){
      3. 找不到刚好够的，就选当前能用的、heal 最大的那个（救命优先）。
    这样玩家连点治疗时，不会因为一个绷带把急救包浪费掉。 */
 function medQuickUse(){
-  if(P.hp>=100){ sfxDeny(); toast('生命已满'); return false; }
+  if(P.hp>=100){ sfxDeny(); toast(T('生命已满')); return false; }
   const need=100-P.hp;
   const cands=[];
   const scan=(box,src)=>{
@@ -6151,7 +6552,7 @@ function medQuickUse(){
   };
   scan(P.chestPouch,'chest');   // 胸挂先入列
   scan(P.pouch,'bag');
-  if(!cands.length){ sfxDeny(); toast('没有可用的药'); return false; }
+  if(!cands.length){ sfxDeny(); toast(T('没有可用的药')); return false; }
   // 刚好够补满的里挑最便宜的；否则挑 heal 最大的
   const enough=cands.filter(c=>c.heal>=need);
   let pick;
@@ -6256,7 +6657,7 @@ function showTouchUI(){
   window.__joyEnabled=true;   // 允许 document 兜底监听接管左半屏
   buildWpnBar();
   setWpnBarVisible(true);
-  const tip=$('htip'); if(tip) tip.textContent='📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战';
+  const tip=$('htip'); if(tip) tip.textContent=T('📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战');
 }
 /* 主菜单/死亡界面时把摇杆和操作按钮收起来。
    之前 #joyZone 是常驻 display:block，层级还压在菜单之上，
@@ -6639,7 +7040,7 @@ function bindUI(){
      重载后 autoSaveLoad() 会把旧档读回来，等于「重置完了还是原来的数据」。
      所以必须先清档再重载。 */
   bindBtn('btnReset', ()=>{
-    if(!confirm('确认重置所有数据？')) return;
+    if(!confirm(T('确认重置所有数据？'))) return;
     try{ if(typeof autoSaveClear==='function') autoSaveClear(); }catch(e){}
     try{ if(typeof localStorage!=='undefined') localStorage.removeItem('efs_fps_save_v1'); }catch(e){}
     location.reload();
@@ -6860,7 +7261,7 @@ const joyZone=$('joyZone'), joyBase=$('joyBase'), joyStick=$('joyStick');
         startJoy(t.clientX,t.clientY);
       }
       const tip=$('htip');
-      if(tip){ tip.classList.remove('hide'); tip.textContent='🎮 摇杆已激活 · 拖动移动'; }
+      if(tip){ tip.classList.remove('hide'); tip.textContent=T('🎮 摇杆已激活 · 拖动移动'); }
       e.preventDefault();
     }, {passive:false});
     joyZone.addEventListener('touchmove',e=>{
@@ -6991,7 +7392,7 @@ const joyZone=$('joyZone'), joyBase=$('joyBase'), joyStick=$('joyStick');
       else aimBtn.classList.remove('active');
     }
     const tip=$('htip');
-    if(tip) tip.textContent = P.aiming ? '🔭 开镜中 · 再点一次退出' : '📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战';
+    if(tip) tip.textContent = P.aiming ? T('🔭 开镜中 · 再点一次退出') : T('📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战');
   };
   if(aimBtn){
     const toggle=(e)=>{
@@ -7670,7 +8071,7 @@ function buildGunsmith(){
 
     /* ---- 配件槽 ---- */
     const slots=gunSlotsOf(gid);
-    const SLOT_LABEL={scope:'瞄准镜',frontgrip:'前握把',stock:'枪托',muzzle:'枪口',mag:'弹匣',trigger:'扳机'};
+    const SLOT_LABEL={scope:T('瞄准镜'),frontgrip:T('前握把'),stock:T('枪托'),muzzle:T('枪口'),mag:T('弹匣'),trigger:T('扳机')};
     h+='<div style="font-size:12px;font-weight:700;color:#9aa3b2;margin:12px 0 6px">'+T('配件槽')+'</div>';
     for(const slot of slots){
       const mid=gunModId(gid, slot);
@@ -7819,24 +8220,24 @@ function buyItem(id){
      补上大括号，把 return 真正关回 if 里。 */
   const it=SHOP_ITEMS[id];
   if(!it){ saveTick(); return; }
-  if(P.ammo.cash < it.price){ sfxDeny(); toast('货币不足'); saveTick(); return; }
+  if(P.ammo.cash < it.price){ sfxDeny(); toast(T('货币不足')); saveTick(); return; }
 
   const cat=it.cat;
   /* 装备类：直接穿戴（等同买完立刻装备），也记一份进仓库 */
   if(cat==='helmet'){
     P.ammo.cash-=it.price;
     P.equip.helmet=id; P.helmetDur=it.dur;
-    sfxBuy(); toast('已装备 '+it.name); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('已装备 ')+it.name); refreshHUD(); buildShop(); saveTick(); return;
   }
   if(cat==='armor'){
     P.ammo.cash-=it.price;
     P.equip.armorVest=id; P.vestDur=it.dur;
-    sfxBuy(); toast('已装备 '+it.name); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('已装备 ')+it.name); refreshHUD(); buildShop(); saveTick(); return;
   }
   if(cat==='bag'){
     P.ammo.cash-=it.price;
     P.equip.backpack=id; P.bagCap=it.cap;
-    sfxBuy(); toast('背包装备成功，出击背包 '+it.cap+' 格'); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('背包装备成功，出击背包 ')+it.cap+T(' 格')); refreshHUD(); buildShop(); saveTick(); return;
   }
   /* 【新加的四个装备槽】
      主武器/手枪/副武器/胸挂都直接穿上，因为它们只有在装备槽里才有意义。
@@ -7847,10 +8248,10 @@ function buyItem(id){
     const slot=stashSlotOf(id);
     if(slot && !P.equip[slot]){
       P.equip[slot]=id;
-      sfxBuy(); toast('已装备 '+it.name); refreshHUD(); buildShop(); saveTick(); return;
+      sfxBuy(); toast(T('已装备 ')+it.name); refreshHUD(); buildShop(); saveTick(); return;
     }
     stashAdd(id,1);
-    sfxBuy(); toast('买下 '+it.name+' → 仓库'); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('买下 ')+it.name+T(' → 仓库')); refreshHUD(); buildShop(); saveTick(); return;
   }
 
   /* 【武器皮肤】买完立刻套到当前手持的主武器上。
@@ -7866,14 +8267,14 @@ function buyItem(id){
     if(!target && P.equip && P.equip.secondary) target=P.equip.secondary;
     if(!target){
       /* 一把枪都没有，不允许买，不然花了钱什么都看不到 */
-      toast('先买一把枪再买皮肤'); sfxDeny(); buildShop(); saveTick(); return;
+      toast(T('先买一把枪再买皮肤')); sfxDeny(); buildShop(); saveTick(); return;
     }
     P.ammo.cash-=it.price;
     stashAdd(id,1);
     if(typeof setSkin==='function') setSkin(target, skinId);
     if(typeof _modelCache==='object') _modelCache.key=null;
     sfxBuy();
-    toast('皮肤已应用 '+(SHOP_ITEMS[target]?SHOP_ITEMS[target].name:'')+' · '+it.name);
+    toast(T('皮肤已应用 ')+(SHOP_ITEMS[target]?SHOP_ITEMS[target].name:'')+' · '+it.name);
     refreshHUD(); buildShop(); saveTick(); return;
   }
   /* 【枪配件】进仓库，之后到「改枪台」装到具体的枪上。
@@ -7891,9 +8292,9 @@ function buyItem(id){
   if(cat==='ammo'){
     const key=it.ammo;
     P.ammo[key]=(P.ammo[key]||0)+it.count;
-    sfxBuy(); toast(it.name+' +'+it.count+' → 仓库');
+    sfxBuy(); toast(it.name+' +'+it.count+T(' → 仓库'));
   }else{
-    sfxBuy(); toast('买下 '+it.name+' → 仓库');
+    sfxBuy(); toast(T('买下 ')+it.name+T(' → 仓库'));
   }
   refreshHUD(); buildShop(); saveTick(); return;
 }
@@ -7950,7 +8351,7 @@ function stashTake(id, n){
   if(!(P.stash[id]>0)) return false;
   const move = Math.min(cnt, P.stash[id]);
   /* 出击包按格算：新物品要占一格 */
-  if(!(P.pouch[id]>0) && pouchUsed()>=P.bagCap){ toast('出击背包已满（'+P.bagCap+' 格）'); sfxDeny(); return false; }
+  if(!(P.pouch[id]>0) && pouchUsed()>=P.bagCap){ toast(T('出击背包已满（')+P.bagCap+T(' 格）')); sfxDeny(); return false; }
   /* 统一走 stashConsume：它会把「搜来的」账本一起扣掉，
      避免背包里的搜来物撤离回来后被当成自购品。 */
   if(!stashConsume(id, move)) return false;
@@ -8055,14 +8456,14 @@ function doSellSelected(){
     cnt+=n;
   }
   if(!cnt){
-    if(lockedSkipped>0) toast('战术小刀是固定装备，不能出售');
-    else toast('没有选中物品');
+    if(lockedSkipped>0) toast(T('战术小刀是固定装备，不能出售'));
+    else toast(T('没有选中物品'));
     sfxDeny(); return;
   }
   P.ammo.cash=(P.ammo.cash|0)+total;
   sellSel={}; sellMode=false;
   sfxBuy();
-  toast('卖出 '+cnt+' 件 · +¥'+total);
+  toast(T('卖出 ')+cnt+T(' 件 · +¥')+total);
   saveTick();
   buildStashNew(); refreshHUD();
 }
@@ -8147,7 +8548,7 @@ function buildStashNew(){
     +'</div>';
   if(sellMode){
     h+='<div class="stksellhint">'
-      +'点物品选中 · 黄色边框是搜来的（¥溢价）· 点击确认卖出'
+      +T('点物品选中 · 黄色边框是搜来的（¥溢价）· 点击确认卖出')
       +'</div>';
   }
 
@@ -8206,7 +8607,7 @@ function buildStashNew(){
     } else {
       /* 已经在选择模式：这个按钮此时变成「确认卖出」 */
       const n=Object.keys(sellSel).length;
-      if(!n){ toast('先点物品选中'); sfxDeny(); return; }
+      if(!n){ toast(T('先点物品选中')); sfxDeny(); return; }
       let total=0;
       for(const id in sellSel){
         const c=sellSel[id]|0;
@@ -8214,7 +8615,7 @@ function buildStashNew(){
         const loot=Math.min(c, P.looted[id]|0), bought=c-loot;
         total+=Math.floor(loot*base*SELL_LOOT_MUL + bought*base*SELL_BOUGHT_MUL);
       }
-      if(confirm('确认卖出 '+n+' 种物品？共可得 ¥'+total)) doSellSelected();
+      if(confirm(T('确认卖出 ')+n+T(' 种物品？共可得 ¥')+total)) doSellSelected();
     }
   };
   const sc=$('stkSellCancel');
@@ -8256,7 +8657,7 @@ function buildStashNew(){
         stashAdd(cur,1);
         P.equip[k]=null;
         if(k==='primary'||k==='secondary'||k==='melee') P.inv.gun=true;
-        toast('已卸下');
+        toast(T('已卸下'));
         saveTick();
         buildStashNew();
       }
@@ -8286,15 +8687,15 @@ function buildStashNew(){
         stashConsume(id);   // 同步搜来账本（见 stashConsume 注释）
         /* 背包要重算容量 */
         if(slot==='backpack'){ P.bagCap=it.cap||24; }
-        toast('已装备 '+(it.name||''));
+        toast(T('已装备 ')+(it.name||''));
         saveTick();
         buildStashNew(); refreshHUD();
         return;
       }
 
       /* 消耗品：放进出击背包 */
-      if(P.bagCap<=0){ toast('没有背包，装不了东西'); sfxDeny(); return; }
-      if(pouchUsed()>=P.bagCap){ toast('背包满了'); sfxDeny(); return; }
+      if(P.bagCap<=0){ toast(T('没有背包，装不了东西')); sfxDeny(); return; }
+      if(pouchUsed()>=P.bagCap){ toast(T('背包满了')); sfxDeny(); return; }
       /* 容量：物品本身占 1 格，一次放 1 个 */
       if(stashTake(id,1)){
         bagAdd(id,1);
@@ -8352,12 +8753,12 @@ function modTargetSlot(modId){
 /* 把配件拖到武器上 = 安装到那把枪的对应槽位 */
 function dragModOnto(modId, slotKey){
   const gid=P.equip[slotKey];
-  if(!gid){ sfxDeny(); toast('这个槽没装枪'); return false; }
+  if(!gid){ sfxDeny(); toast(T('这个槽没装枪')); return false; }
   const md=GUN_MODS[modId];
   if(!md){ return false; }
   const list=GUN_SLOTS[gid]||[];
   if(list.indexOf(md.slot)<0){
-    sfxDeny(); toast(SHOP_ITEMS[gid]?SHOP_ITEMS[gid].name:gid+' 没有 '+md.slot+' 位置');
+    sfxDeny(); toast(SHOP_ITEMS[gid]?SHOP_ITEMS[gid].name:gid+T(' 没有 ')+md.slot+T(' 位置'));
     return false;
   }
   gunMount(gid, md.slot, modId);
@@ -8425,7 +8826,7 @@ function bindStashDrag(root){
       } else {
         const tk=modTargetSlot(id);
         if(tk){ dragModOnto(id, tk); }
-        else { sfxDeny(); toast('拖到主武器或手枪上才能装'); }
+        else { sfxDeny(); toast(T('拖到主武器或手枪上才能装')); }
       }
     };
     cell.addEventListener('pointerdown', onDown);
@@ -8450,8 +8851,8 @@ function toggleBag(){
     /* 【诊断】以前这里是静默 return —— 如果 DOM 里真没有 #bag，
        玩家点背包就是「毫无反应」，完全没法判断原因。
        现在给个明确提示，至少知道是容器丢了。 */
-    console.error('toggleBag: #bag 容器不存在');
-    try{ toast('背包面板缺失（#bag 未找到）'); }catch(e){}
+    console.error(T('toggleBag: #bag 容器不存在'));
+    try{ toast(T('背包面板缺失（#bag 未找到）')); }catch(e){}
     return;
   }
   const opening = b.style.display!=='flex';
@@ -8670,7 +9071,7 @@ function useItem(id, src){
   if(!from){ sfxDeny(); return; }
   const box = (from==='chest') ? P.chestPouch : P.pouch;
   if(it.heal){
-    if(P.hp>=100){ sfxDeny(); toast('生命已满'); return; }
+    if(P.hp>=100){ sfxDeny(); toast(T('生命已满')); return; }
     box[id]--; if(box[id]<=0) delete box[id];
     P.hp=Math.min(100,P.hp+it.heal);
     sfxPickup(); toast(it.name+' +'+it.heal+' HP');
@@ -8678,7 +9079,7 @@ function useItem(id, src){
   }
   if(id==='grenade'||id==='flashbang'||id==='smoke'){
     box[id]--; if(box[id]<=0) delete box[id];
-    sfxPickup(); toast('已投掷 '+it.name); buildBagNew(); return;
+    sfxPickup(); toast(T('已投掷 ')+it.name); buildBagNew(); return;
   }
   /* 【弹药物品】点一下就把备弹补到对应枪里。
      以前弹药走到这里只会提示「局内无法直接使用」，
@@ -8688,16 +9089,16 @@ function useItem(id, src){
     const add=it.count||30;
     P.ammo[key]=(P.ammo[key]|0)+add;
     box[id]--; if(box[id]<=0) delete box[id];
-    sfxPickup(); toast('装填 '+it.name+' +'+add);
+    sfxPickup(); toast(T('装填 ')+it.name+' +'+add);
     refreshHUD(); buildBagNew(); return;
   }
   /* 【装备类】这里不允许换装（换装是局外仓库的事），
      但要明确告诉玩家为什么点了没用，而不是静默失败。 */
   if(it.cat==='gun'||it.cat==='pistol'||it.cat==='melee'
      || it.cat==='chest'||it.cat==='backpack'||it.cat==='helmet'||it.cat==='vest'){
-    toast(it.name+'：局内不能换装，回仓库再装备'); sfxDeny(); return;
+    toast(it.name+T('：局内不能换装，回仓库再装备')); sfxDeny(); return;
   }
-  toast(it.name+' 局内无法直接使用'); sfxDeny();
+  toast(it.name+T(' 局内无法直接使用')); sfxDeny();
 }
 
 /* ================= 小地图 =================
@@ -8713,20 +9114,20 @@ const MM_X0=-64, MM_X1=82, MM_Z0=-52, MM_Z1=74;
 /* 校园里几块主要建筑，直接用矩形近似（和 b_world.js 的 box 尺寸一致）。
    x,z 是盒子中心，w,d 是宽/深，n 是名字。 */
 const MM_BUILDINGS=[
-  {x:0,   z:-22, w:60, d:16, n:'主楼'},      // box(60,14,16, 0,-22)
-  {x:-34, z:2,   w:16, d:32, n:'西楼'},      // box(16,14,32, -34,2)
-  {x:34,  z:2,   w:16, d:32, n:'东楼'},      // box(16,14,32, 34,2)
-  {x:0,   z:26,  w:34, d:15, n:'行政楼'},    // box(34,11,15, 0,26)
-  {x:16,  z:34,  w:86, d:52, n:'操场'},      // groundDeco(86,52, 16,34)
-  {x:58,  z:18,  w:26, d:22, n:'体育馆'},    // 体育馆在操场东侧
+  {x:0,   z:-22, w:60, d:16, n:T('主楼')},      // box(60,14,16, 0,-22)
+  {x:-34, z:2,   w:16, d:32, n:T('西楼')},      // box(16,14,32, -34,2)
+  {x:34,  z:2,   w:16, d:32, n:T('东楼')},      // box(16,14,32, 34,2)
+  {x:0,   z:26,  w:34, d:15, n:T('行政楼')},    // box(34,11,15, 0,26)
+  {x:16,  z:34,  w:86, d:52, n:T('操场')},      // groundDeco(86,52, 16,34)
+  {x:58,  z:18,  w:26, d:22, n:T('体育馆')},    // 体育馆在操场东侧
   /* ---- 校园扩建（x_campus.js）：小地图上也要能看出来 ---- */
-  {x:-50, z:-35, w:10, d:18, n:'宿舍A'},
-  {x:-50, z:-6,  w:10, d:18, n:'宿舍B'},
-  {x:-50, z:46,  w:16, d:20, n:'食堂'},
-  {x:70,  z:-20, w:12, d:26, n:'图书馆'},
-  {x:8,   z:-43, w:4.4,d:4.4,n:'传达室'},
-  {x:-30, z:-38, w:24, d:12, n:'停车场'},
-  {x:46,  z:-38, w:12, d:10, n:'车棚'}
+  {x:-50, z:-35, w:10, d:18, n:T('宿舍A')},
+  {x:-50, z:-6,  w:10, d:18, n:T('宿舍B')},
+  {x:-50, z:46,  w:16, d:20, n:T('食堂')},
+  {x:70,  z:-20, w:12, d:26, n:T('图书馆')},
+  {x:8,   z:-43, w:4.4,d:4.4,n:T('传达室')},
+  {x:-30, z:-38, w:24, d:12, n:T('停车场')},
+  {x:46,  z:-38, w:12, d:10, n:T('车棚')}
 ];
 let mmCtx=null, mmLast=0;
 
@@ -8765,7 +9166,7 @@ function drawMiniMap(now){
   /* 建筑：灰米色矩形 + 描边 */
   for(let i=0;i<MM_BUILDINGS.length;i++){
     const b=MM_BUILDINGS[i];
-    if(b.n==='操场') continue;   // 上面已经画过
+    if(b.n===T('操场')) continue;   // 上面已经画过
     const [bx,bz]=mmProject(b.x-b.w/2, b.z-b.d/2, W,H);
     const bw=b.w/(MM_X1-MM_X0)*W, bh=b.d/(MM_Z1-MM_Z0)*H;
     g.fillStyle='rgba(196,184,158,.82)';
@@ -8848,7 +9249,7 @@ function drawMiniMap(now){
   /* 底部小字：根据玩家位置提示当前所在区域，顺便当方位参考 */
   const lb=$('mmLabel');
   if(lb){
-    let zone='校园';
+    let zone=T('校园');
     if(P && P.pos){
       const x=P.pos.x, z=P.pos.z;
       /* 【判定顺序】必须从小到大、从具体到笼统。
@@ -8857,22 +9258,22 @@ function drawMiniMap(now){
          甚至校门口都被标成「操场」。现在全部改成矩形包含判断，
          并且把建筑排在操场前面 —— 站在楼里就该显示楼名。 */
       const inRect=(cx,cz,w,d)=>Math.abs(x-cx)<=w/2 && Math.abs(z-cz)<=d/2;
-      if(inRect(0,-22,60,16))        zone='主楼';
-      else if(inRect(-34,2,16,32))   zone='西楼';
-      else if(inRect(34,2,16,32))    zone='东楼';
-      else if(inRect(0,26,34,15))    zone='行政楼';
-      else if(inRect(58,18,26,22))   zone='体育馆';
+      if(inRect(0,-22,60,16))        zone=T('主楼');
+      else if(inRect(-34,2,16,32))   zone=T('西楼');
+      else if(inRect(34,2,16,32))    zone=T('东楼');
+      else if(inRect(0,26,34,15))    zone=T('行政楼');
+      else if(inRect(58,18,26,22))   zone=T('体育馆');
       /* 校园扩建：新建筑要有自己的区域名，否则 HUD 上一直显示「操场」 */
-      else if(inRect(-50,-35,10,18)) zone='宿舍A';
-      else if(inRect(-50,-6,10,18))  zone='宿舍B';
-      else if(inRect(-50,46,16,20))  zone='食堂';
-      else if(inRect(70,-20,12,26))  zone='图书馆';
-      else if(inRect(8,-43,4.4,4.4)) zone='传达室';
-      else if(inRect(-30,-38,24,12)) zone='停车场';
-      else if(inRect(46,-38,12,10))  zone='车棚';
-      else if(z<-40)                 zone='校门口';
-      else if(inRect(16,34,86,52))   zone='操场';
-      else if(z>44)                  zone='北场地';
+      else if(inRect(-50,-35,10,18)) zone=T('宿舍A');
+      else if(inRect(-50,-6,10,18))  zone=T('宿舍B');
+      else if(inRect(-50,46,16,20))  zone=T('食堂');
+      else if(inRect(70,-20,12,26))  zone=T('图书馆');
+      else if(inRect(8,-43,4.4,4.4)) zone=T('传达室');
+      else if(inRect(-30,-38,24,12)) zone=T('停车场');
+      else if(inRect(46,-38,12,10))  zone=T('车棚');
+      else if(z<-40)                 zone=T('校门口');
+      else if(inRect(16,34,86,52))   zone=T('操场');
+      else if(z>44)                  zone=T('北场地');
     }
     /* 【国际化】zone 保留中文原申作为 key（不要先翻再存），
        每次渲染即时调 T()。这样切语言后不需要重建小地图，
@@ -8931,7 +9332,7 @@ function settleExfil(){
   /* 撤离时如果搜索面板还开着，要关掉 —— 否则下一局开局就顶着
      上一局的箱子面板，看着像 bug。 */
   try{ if(typeof closeContainer==='function') closeContainer(); }catch(e){}
-  toast('撤离成功！带回 '+gained+' 件物品');
+  toast(T('撤离成功！带回 ')+gained+T(' 件物品'));
 }
 /* 阵亡：局内背包和装备全部丢失（搜打撤的风险） */
 function settleDeath(){
@@ -9061,7 +9462,7 @@ function __bindMenuFallback(){
         }
         case 'btnPickSave': { const f=$('saveFile'); if(f) f.click(); break; }
         case 'btnReset':
-          if(!confirm('确认重置所有数据？')) return;
+          if(!confirm(T('确认重置所有数据？'))) return;
           try{ if(typeof autoSaveClear==='function') autoSaveClear(); }catch(x){}
           try{ localStorage.removeItem('efs_fps_save_v1'); }catch(x){}
           location.reload();
@@ -9145,7 +9546,7 @@ function __bindMenuFallback(){
   const resetBtn=$('btnReset');
   if(resetBtn && !resetBtn.onclick){
     resetBtn.onclick=()=>{
-      if(!confirm('确认重置所有数据？')) return;
+      if(!confirm(T('确认重置所有数据？'))) return;
       try{ if(typeof autoSaveClear==='function') autoSaveClear(); }catch(e){}
       try{ localStorage.removeItem('efs_fps_save_v1'); }catch(e){}
       location.reload();
@@ -9212,7 +9613,7 @@ function applyInputMode(mode, force){
     if(typeof endJoy==='function'){ try{ endJoy(); }catch(e){} }
     const tip=$('htip');
     if(tip){
-      tip.textContent='⌨️ WASD 移动 · E 互动 · 左键开火 · 右键瞄准 · Shift/右Shift 趴下 · Space 跳跃 · Ctrl+W 奔跑';
+      tip.textContent=T('⌨️ WASD 移动 · E 互动 · 左键开火 · 右键瞄准 · Shift/右Shift 趴下 · Space 跳跃 · Ctrl+W 奔跑');
       tip.classList.remove('hide');
       setTimeout(()=>tip.classList.add('hide'), 9000);
     }
@@ -9228,7 +9629,7 @@ function applyInputMode(mode, force){
     window.__joyEnabled=true;
     const tip=$('htip');
     if(tip){
-      tip.textContent='📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战';
+      tip.textContent=T('📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战');
       tip.classList.remove('hide');
       setTimeout(()=>tip.classList.add('hide'), 9000);
     }
@@ -9431,7 +9832,7 @@ function updDoors(dt){
     const el=$('doorHint');
     if(el){
       el.style.display='block';
-      if(el.dataset.t!=='搜'){ el.dataset.t='搜';
+      if(el.dataset.t!==T('搜')){ el.dataset.t=T('搜');
         el.innerHTML='<b>E</b> 搜索 '+CONTAINER_NAME[nc.type].replace(/^\S+\s/,''); }
     }
   }
@@ -9447,7 +9848,7 @@ function updDoors(dt){
   if(nearDoor){
     const el=$('doorHint');
     if(el){
-      const txt=(nearDoor.open?'关门':'开门');
+      const txt=(nearDoor.open?T('关门'):T('开门'));
       if(el.dataset.t!==txt){
         el.dataset.t=txt;
         el.innerHTML='<b>E</b> '+txt;
@@ -9737,9 +10138,9 @@ const BBALL = {
 };
 /* 奖励表：环数 -> 现金 + 可选物资 */
 const BHOOP_REWARD = {
-  1: { cash:220, item:'ammo_rifle', n:12, txt:'空心！' },
-  2: { cash:120, item:'bandage',    n:2,  txt:'擦框入网' },
-  3: { cash: 60, item:'ammo_pistol',n:8,  txt:'打板弹进' },
+  1: { cash:220, item:'ammo_rifle', n:12, txt:T('空心！') },
+  2: { cash:120, item:'bandage',    n:2,  txt:T('擦框入网') },
+  3: { cash: 60, item:'ammo_pistol',n:8,  txt:T('打板弹进') },
 };
 /* 造篮板 + 篮筐 + 篮网（几何只在开局建一次） */
 function buildBasketball(){
@@ -9828,11 +10229,11 @@ function buildBasketball(){
    真正的难度来自「站得远就要抬得高」—— 抛物线会自然惩罚乱投。 */
 function shootBall(){
   if(!P.alive || !window.__inGame) return false;
-  if(BBALL.shots>=BBALL.LIMIT_SHOTS){ toast('本局投篮次数用完了'); sfxDeny(); return true; }
-  if(!BBALL.held){ toast('球还在飞'); sfxDeny(); return true; }
+  if(BBALL.shots>=BBALL.LIMIT_SHOTS){ toast(T('本局投篮次数用完了')); sfxDeny(); return true; }
+  if(!BBALL.held){ toast(T('球还在飞')); sfxDeny(); return true; }
   const H=BBALL.hoop;
   const d=Math.hypot(H.x-P.pos.x, H.z-P.pos.z);
-  if(d>26){ toast('离篮筐太远了'); sfxDeny(); return true; }
+  if(d>26){ toast(T('离篮筐太远了')); sfxDeny(); return true; }
   /* 出球点：眼睛前方 0.6 米、略微低于视线 */
   const yaw=P.yaw;
   const ox=P.pos.x - Math.sin(yaw)*0.6;
@@ -9858,7 +10259,7 @@ function shootBall(){
     if(v>32) continue;            // 太快就不讲道理了
     best={a,v}; break;
   }
-  if(!best){ toast('这个位置投不进'); sfxDeny(); return true; }
+  if(!best){ toast(T('这个位置投不进')); sfxDeny(); return true; }
   /* 把解出的速度分解到世界坐标：朝向篮筐 */
   const dx=(H.x-P.pos.x), dz=(H.z-P.pos.z);
   const dl=Math.hypot(dx,dz)||1;
@@ -9900,7 +10301,7 @@ function updBasketball(dt){
     p.y=0.12;
     if(!bb.scored && bb.t>0.25){
       /* 球落地还没进 —— 也算一次「没投进」，球滚回来 */
-      try{ toast('没进'); }catch(e){}
+      try{ toast(T('没进')); }catch(e){}
     }
     BBALL.ball=null;
     BBALL.held=true;
@@ -9932,13 +10333,13 @@ function onBasketScore(ring){
       if(typeof bagAdd==='function') ok=bagAdd(R.item, R.n);
       const it=(typeof SHOP_ITEMS!=='undefined')?SHOP_ITEMS[R.item]:null;
       if(ok && it) gotItem=' + '+it.name+'×'+R.n;
-      else if(!ok) gotItem='（背包已满，物资没拿到）';
+      else if(!ok) gotItem=T('（背包已满，物资没拿到）');
     }catch(e){ console.error('basket reward item', e); }
   }
   const stars='★'.repeat(4-ring);   // 1 环 3 星，3 环 1 星
-  try{ toast(stars+' '+R.txt+' · '+(ring)+' 环'+(cash?' +¥'+cash:'')+gotItem); }catch(e){}
+  try{ toast(stars+' '+R.txt+' · '+(ring)+T(' 环')+(cash?' +¥'+cash:'')+gotItem); }catch(e){}
   /* 记一次日志，方便排查奖励是否真的触发 */
-  try{ if(typeof dlog==='function') dlog('basket', ring+'环 cash+'+cash); }catch(e){}
+  try{ if(typeof dlog==='function') dlog('basket', ring+T('环 cash+')+cash); }catch(e){}
 }
 /* 站进篮球场提示 + 每帧维护篮网摆动 */
 function updBasketHint(){
@@ -9988,11 +10389,27 @@ function buildInterior(){
   return buildSideBuildings();
 }
 function buildSideBuildings(){
+  /* ============ 【主楼部分必须整段跳过】============
+     这个函数原本是「主楼一层 + 东西楼 + 行政楼」三合一。
+     主楼后来改成五层（u_floors.js 的 buildFloors），但这个函数里的
+     主楼部分【从来没被删掉】—— 上面那句 `return buildSideBuildings()`
+     只是跳过了「主楼二层套装」的一半，地板、天花板、课桌、黑板、柜子、
+     顶灯全都还在 y≈0 处铺着，和 B2 层（地板也在 y=0）叠在一起。
+     玩家进楼看到的就是：
+       · 天花板压在 3.42 米，而 1F 的层高是 3.4 —— 两层楼板贴在一起；
+       · 课桌、黑板、柜子浮在 1F 地板正上方几十厘米处穿模；
+       · 走到 B2 会撞到「不属于这一层」的家具。
+     这就是「室内一堆 bug」的主因之一。
+     现在把主楼整段用 if(false) 关掉，只保留东西楼与行政楼。
+     要恢复单层主楼，把 MAIN_ENABLED 改 true 即可（同时删掉 buildFloors）。
+     ============================================ */
+  const MAIN_ENABLED = false;
+  const mainZ0=-29, mainZ1=-15;        // 内部可用范围
+  const mainX0=-29, mainX1=29;
+  if(MAIN_ENABLED){
   /* ---- 主教学楼一层（x:-30..30，z:-30..-14） ----
      门洞在 x=0、z=-14，所以正对门的中轴要留出通道。
      两侧各摆 2 排课桌，中间当走廊。 */
-  const mainZ0=-29, mainZ1=-15;        // 内部可用范围
-  const mainX0=-29, mainX1=29;
   /* 地板：淡淡的水磨石灰，比外墙浅一档，进门有明暗对比 */
   box(mainX1-mainX0, .1, mainZ1-mainZ0, 0xb9b3a6,
       (mainX0+mainX1)/2, -0.05, (mainZ0+mainZ1)/2, true);
@@ -10031,6 +10448,7 @@ function buildSideBuildings(){
       box(1.2,2.0,.6,0x6a7a8a, cx, 1.0, -20+i*2.2, false);
     }
   }
+  }  /* ← 关闭 if(MAIN_ENABLED)：主楼交给 u_floors.js 的五层系统 */
   /* ---- 东/西教学楼一层（各 16 宽 32 深，内部更窄） ---- */
   /* 东楼本体 x:-42..-26、z:-14..18，门在西侧墙面 x=-26 */
   const ewX0=-41, ewX1=-27, ewZ0=-13, ewZ1=17;
@@ -10245,7 +10663,7 @@ const LOOT_TABLES={
     ['med_kit',16,1,1], ['grenade',4,1,1],
   ],
 };
-const CONTAINER_NAME={ box:'📦 纸箱', locker:'🗄️ 铁柜', med:'🧰 医疗柜' };
+const CONTAINER_NAME={ box:T('📦 纸箱'), locker:T('🗄️ 铁柜'), med:T('🧰 医疗柜') };
 const CONTAINER_COLOR={ box:0x8a6a3f, locker:0x5a6470, med:0xd8d2c4 };
 
 /* 按权重从战利品表抽 n 件（允许重复，同类合并数量） */
@@ -10297,7 +10715,7 @@ let cacheContainer=null;   // 当前打开的容器
 function openContainer(c){
   cacheContainer=c;
   const el=$('lootBox'); if(!el) return;
-  const ti=$('lbTitle'); if(ti) ti.textContent=CONTAINER_NAME[c.type]||'📦 容器';
+  const ti=$('lbTitle'); if(ti) ti.textContent=CONTAINER_NAME[c.type]||T('📦 容器');
   paintContainer();
   el.style.display='';
   sfxUI();
@@ -10328,7 +10746,7 @@ function paintContainer(){
     node.onclick=()=>{ takeLoot(node.dataset.loot); };
   });
   const tip=$('lbTip');
-  if(tip) tip.textContent='点物品拿取 · 背包 '+pouchUsed()+'/'+P.bagCap;
+  if(tip) tip.textContent=T('点物品拿取 · 背包 ')+pouchUsed()+'/'+P.bagCap;
 }
 /* 从容器拿一件物品进背包。
    优先塞背包；背包满了如果胸挂能收就进胸挂（医疗/弹药正好是胸挂能收的），
@@ -10343,7 +10761,7 @@ function takeLoot(id){
     if(!P.chestPouch[id]) P.chestPouch[id]=0;
     P.chestPouch[id]++; src='chest';
   }
-  if(!src){ sfxDeny(); toast('背包和胸挂都满了'); return; }
+  if(!src){ sfxDeny(); toast(T('背包和胸挂都满了')); return; }
   c.items[id]--;
   if(c.items[id]<=0) delete c.items[id];
   /* 【来源标记】搜来的东西记一笔，撤离后卖价更高。 */
@@ -10354,7 +10772,7 @@ function takeLoot(id){
   if(!Object.keys(c.items).length){
     c.opened=true;
     if(c.lid){ c.lid.rotation.x=-0.5; c.lid.position.y+=0.1; }
-    toast('已搜空 '+CONTAINER_NAME[c.type]);
+    toast(T('已搜空 ')+CONTAINER_NAME[c.type]);
     setTimeout(closeContainer,350);
   }
 }
@@ -10513,7 +10931,7 @@ function initGM(){
     /* 用原生 prompt：这个面板就是给开发者自己用的，
        为了它引入一个自制弹窗不划算。 */
     const cur=String(P.ammo.cash|0);
-    const v=(typeof prompt==='function') ? prompt('设定资金（当前 '+cur+'）', cur) : null;
+    const v=(typeof prompt==='function') ? prompt(T('设定资金（当前 ')+cur+'）', cur) : null;
     if(v!==null && v!==undefined && v!=='') gmSetCash(v);
   });
   const hideBtn=document.getElementById('gmHide');
@@ -10604,7 +11022,7 @@ function gmCountHit(){
   if(_gmCount>=GM_HITS){
     _gmCount=0;
     gmToggle(true);
-    try{ toast('GM 面板已解锁'); }catch(e){}
+    try{ toast(T('GM 面板已解锁')); }catch(e){}
   }
 }
 
@@ -11041,7 +11459,7 @@ function buildCampus(){
 /* ---- 难度表 ---- */
 const DIFFS = {
   pu: {
-    id:'pu', name:'普通', tag:'EASY',
+    id:'pu', name:T('普通'), tag:'EASY',
     /* 对应 2D easy */
     guards:0,                  // 保安数量（2D guards:0）
     teachers:2,                // 老师/班主任数量（室内巡逻）
@@ -11055,31 +11473,31 @@ const DIFFS = {
     basementEnd:false,         // 地下室结局（对应 2D 地狱限定电话结局）
     lootRich:1.0,              // 物资刷新密度倍率
     color:'#22c55e',
-    desc:'保安不巡逻，老师慢。三个撤离点全开，适合熟悉地图。'
+    desc:T('保安不巡逻，老师慢。三个撤离点全开，适合熟悉地图。')
   },
   ji: {
-    id:'ji', name:'机密', tag:'NORMAL',
+    id:'ji', name:T('机密'), tag:'NORMAL',
     guards:1, teachers:3, speedMul:0.62, sight:5.6, seeTime:3.0, lives:2,
     raidTime:480, exfils:2, blackKey:true, basementEnd:false, lootRich:1.0,
     color:'#3b82f6',
-    desc:'1 名保安巡逻。两个撤离点，其中一个在楼内。'
+    desc:T('1 名保安巡逻。两个撤离点，其中一个在楼内。')
   },
   jue: {
-    id:'jue', name:'绝密', tag:'HARD',
+    id:'jue', name:T('绝密'), tag:'HARD',
     guards:2, teachers:5, speedMul:0.78, sight:6.2, seeTime:1.0, lives:2,
     raidTime:420, exfils:1, blackKey:true, basementEnd:false, lootRich:1.15,
     color:'#f59e0b',
-    desc:'2 名保安 + 5 名老师。只剩校门一个撤离点，物资更肥。'
+    desc:T('2 名保安 + 5 名老师。只剩校门一个撤离点，物资更肥。')
   },
   chao: {
-    id:'chao', name:'超星', tag:'HELL',
+    id:'chao', name:T('超星'), tag:'HELL',
     guards:3, teachers:7, speedMul:0.95, sight:6.8, seeTime:0, lives:1,
     /* 2D hell 的 see:0 意味着「看见的瞬间就算被发现」，
        这里用 seeTime:0 + instant:true 表达同一件事。 */
     instant:true,
     raidTime:360, exfils:1, blackKey:true, basementEnd:true, lootRich:1.35,
     color:'#ef4444',
-    desc:'保安 3 人、老师 7 人，被看见即死，只有一条命。地下室结局解锁。'
+    desc:T('保安 3 人、老师 7 人，被看见即死，只有一条命。地下室结局解锁。')
   }
 };
 const DIFF_ORDER = ['pu','ji','jue','chao'];
@@ -11142,14 +11560,14 @@ function diffApply(){
    难度越高，越靠后的点被关掉 —— 也就是越「难走」的撤离点才留给高难度，
    这跟 2D「限制结局」的用意一致：给的东西越少，越要逼玩家走险路。 */
 const EXFIL_SPOTS = [
-  { x:0,   z:-36, name:'校门',       indoor:false },
-  { x:52,  z:20,  name:'体育馆侧门', indoor:true  },
-  { x:-46, z:-6,  name:'西楼后门',   indoor:false },
+  { x:0,   z:-36, name:T('校门'),       indoor:false },
+  { x:52,  z:20,  name:T('体育馆侧门'), indoor:true  },
+  { x:-46, z:-6,  name:T('西楼后门'),   indoor:false },
   /* 校园扩建后的新撤离点：
      图书馆东侧围墙边（要从东楼后面绕过去，路线长且开阔）、
      食堂后门通垃圾站（室内出发，适合拿了东西就跑）。 */
-  { x:74,  z:-36, name:'图书馆后院', indoor:true  },
-  { x:-44, z:52,  name:'食堂后门',   indoor:true  }
+  { x:74,  z:-36, name:T('图书馆后院'), indoor:true  },
+  { x:-44, z:52,  name:T('食堂后门'),   indoor:true  }
 ];
 const exfilList = [];       // 本局实际启用的撤离点
 
@@ -11162,7 +11580,7 @@ function exfilBuild(){
   const n = Math.max(1, Math.min(EXFIL_SPOTS.length, d.exfils));
   for(let i=0;i<n;i++) exfilList.push(Object.assign({}, EXFIL_SPOTS[i]));
   if(d.basementEnd){
-    exfilList.push({ x:2.5, z:-22, name:'地下室 EXIT', indoor:true, basement:true });
+    exfilList.push({ x:2.5, z:-22, name:T('地下室 EXIT'), indoor:true, basement:true });
   }
   /* 每局重建光环：旧的先拆掉，避免叠出一堆绿圈 */
   try{
@@ -11217,7 +11635,7 @@ function renderDiffPicker(){
     h += '<button class="diffcell'+(on?' on':'')+'" data-diff="'+id+'">'
       +  '<div class="dk" style="color:'+d.color+'">'+d.name+'</div>'
       +  '<div class="dt">'+d.tag+'</div>'
-      +  '<div class="dn">保安 '+d.guards+' · 老师 '+d.teachers+' · 撤离点 '+d.exfils+' · '+'命 '+d.lives+'</div>'
+      +  '<div class="dn">保安 '+d.guards+T(' · 老师 ')+d.teachers+T(' · 撤离点 ')+d.exfils+' · '+T('命 ')+d.lives+'</div>'
       + '</button>';
   }
   h += '</div>';
@@ -11310,11 +11728,11 @@ function diffInit(){
    【待确认】地下层在楼体下方，外面看不到，因为 setFloorVisible()
    只在 inBuilding 时显示当前层，楼外全隐藏。 */
 const FLOORS = [
-  { id:'2F',  name:'2F 教室层',   y:  3.4, order:0, desc:'教室 / 老师办公室 / 厕所 / 电闸室' },
-  { id:'1F',  name:'1F 小卖部层', y:  0.0, order:1, desc:'小卖部 / 校长办公室 / 厕所' },
-  { id:'B1',  name:'-1F 车库层',  y: -3.4, order:2, desc:'地下车库 / 校长的车 / 保安室' },
-  { id:'B2',  name:'-2F 工具层',  y: -6.8, order:3, desc:'工具房 / 制作室 / 主任办公室' },
-  { id:'B3',  name:'地下室',      y:-10.2, order:4, desc:'通到校外的楼梯（撤离点）' }
+  { id:'2F',  name:T('2F 教室层'),   y:  3.4, order:0, desc:T('教室 / 老师办公室 / 厕所 / 电闸室') },
+  { id:'1F',  name:T('1F 小卖部层'), y:  0.0, order:1, desc:T('小卖部 / 校长办公室 / 厕所') },
+  { id:'B1',  name:T('-1F 车库层'),  y: -3.4, order:2, desc:T('地下车库 / 校长的车 / 保安室') },
+  { id:'B2',  name:T('-2F 工具层'),  y: -6.8, order:3, desc:T('工具房 / 制作室 / 主任办公室') },
+  { id:'B3',  name:T('地下室'),      y:-10.2, order:4, desc:T('通到校外的楼梯（撤离点）') }
 ];
 /* 每层层高（米）。地板到天花板 3.4，留 0.6 给楼板厚度感。 */
 const FLOOR_H = 3.4;
@@ -11369,19 +11787,19 @@ const GRID_MAPS = (function(){
     gridCarve(g,32,10,36,16);gridCarve(g,34,9,34,9);
     gridCarve(g,38,10,42,16);gridCarve(g,40,9,40,9);
     M["2F"]={ w:w, h:h, g:g, rooms:[
-      {name:"教室",       x0:1, y0:1,  x1:7,  y1:5,  style:"class"},
-      {name:"老师办公室", x0:9, y0:1,  x1:14, y1:5,  style:"office"},
-      {name:"厕所",       x0:16,y0:1,  x1:20, y1:5,  style:"toilet"},
-      {name:"电闸室",     x0:22,y0:1,  x1:27, y1:5,  style:"utility"},
-      {name:"体育馆前厅", x0:29,y0:1,  x1:34, y1:5,  style:"gym"},
-      {name:"器材室",     x0:36,y0:1,  x1:42, y1:5,  style:"utility"},
-      {name:"走廊",       x0:1, y0:7,  x1:42, y1:8,  style:"corridor"},
-      {name:"大门厅",     x0:1, y0:10, x1:8,  y1:16, style:"hall"},
-      {name:"楼梯间",     x0:11,y0:10, x1:16, y1:16, style:"stairs"},
-      {name:"空教室",     x0:19,y0:10, x1:24, y1:16, style:"class"},
-      {name:"图书角",     x0:26,y0:10, x1:30, y1:16, style:"library"},
-      {name:"体育馆",     x0:32,y0:10, x1:36, y1:16, style:"gym"},
-      {name:"器材间",     x0:38,y0:10, x1:42, y1:16, style:"utility"}
+      {name:T("教室"),       x0:1, y0:1,  x1:7,  y1:5,  style:"class"},
+      {name:T("老师办公室"), x0:9, y0:1,  x1:14, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:16,y0:1,  x1:20, y1:5,  style:"toilet"},
+      {name:T("电闸室"),     x0:22,y0:1,  x1:27, y1:5,  style:"utility"},
+      {name:T("体育馆前厅"), x0:29,y0:1,  x1:34, y1:5,  style:"gym"},
+      {name:T("器材室"),     x0:36,y0:1,  x1:42, y1:5,  style:"utility"},
+      {name:T("走廊"),       x0:1, y0:7,  x1:42, y1:8,  style:"corridor"},
+      {name:T("大门厅"),     x0:1, y0:10, x1:8,  y1:16, style:"hall"},
+      {name:T("楼梯间"),     x0:11,y0:10, x1:16, y1:16, style:"stairs"},
+      {name:T("空教室"),     x0:19,y0:10, x1:24, y1:16, style:"class"},
+      {name:T("图书角"),     x0:26,y0:10, x1:30, y1:16, style:"library"},
+      {name:T("体育馆"),     x0:32,y0:10, x1:36, y1:16, style:"gym"},
+      {name:T("器材间"),     x0:38,y0:10, x1:42, y1:16, style:"utility"}
     ],
     objs:[
       {t:"item", x:12.5, y:2.5, id:"flag"},
@@ -11406,15 +11824,15 @@ const GRID_MAPS = (function(){
     gridCarve(g,17,10,22,16); gridCarve(g,19,9,19,9);
     gridCarve(g,24,10,30,16); gridCarve(g,27,9,27,9);
     M["1F"]={ w:w, h:h, g:g, rooms:[
-      {name:"小卖部",     x0:1, y0:1,  x1:7,  y1:5,  style:"shop"},
-      {name:"校长办公室", x0:9, y0:1,  x1:15, y1:5,  style:"office"},
-      {name:"厕所",       x0:17,y0:1,  x1:20, y1:5,  style:"toilet"},
-      {name:"厕所",       x0:22,y0:1,  x1:25, y1:5,  style:"toilet"},
-      {name:"走廊",       x0:1, y0:7,  x1:30, y1:8,  style:"corridor"},
-      {name:"楼梯间",     x0:1, y0:10, x1:7,  y1:16, style:"stairs"},
-      {name:"侧门区",     x0:9, y0:10, x1:15, y1:16, style:"hall"},
-      {name:"门厅",       x0:17,y0:10, x1:22, y1:16, style:"hall"},
-      {name:"杂物间",     x0:24,y0:10, x1:30, y1:16, style:"utility"}
+      {name:T("小卖部"),     x0:1, y0:1,  x1:7,  y1:5,  style:"shop"},
+      {name:T("校长办公室"), x0:9, y0:1,  x1:15, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:17,y0:1,  x1:20, y1:5,  style:"toilet"},
+      {name:T("厕所"),       x0:22,y0:1,  x1:25, y1:5,  style:"toilet"},
+      {name:T("走廊"),       x0:1, y0:7,  x1:30, y1:8,  style:"corridor"},
+      {name:T("楼梯间"),     x0:1, y0:10, x1:7,  y1:16, style:"stairs"},
+      {name:T("侧门区"),     x0:9, y0:10, x1:15, y1:16, style:"hall"},
+      {name:T("门厅"),       x0:17,y0:10, x1:22, y1:16, style:"hall"},
+      {name:T("杂物间"),     x0:24,y0:10, x1:30, y1:16, style:"utility"}
     ],
     objs:[
       {t:"shop",   x:4.5, y:3.5},
@@ -11441,14 +11859,14 @@ const GRID_MAPS = (function(){
     gridCarve(g,21,11,24,16);
     gridCarve(g,26,11,28,16);
     M["B1"]={ w:w, h:h, g:g, rooms:[
-      {name:"楼梯间",     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
-      {name:"保安室",     x0:8, y0:1,  x1:12, y1:5,  style:"office"},
-      {name:"厕所",       x0:14,y0:1,  x1:18, y1:5,  style:"toilet"},
-      {name:"电闸室",     x0:20,y0:1,  x1:25, y1:5,  style:"utility"},
-      {name:"走廊",       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
-      {name:"车库",       x0:1, y0:11, x1:14, y1:16, style:"garage"},
-      {name:"电子门通道", x0:17,y0:11, x1:19, y1:16, style:"corridor"},
-      {name:"墙后通道",   x0:21,y0:11, x1:24, y1:16, style:"corridor"}
+      {name:T("楼梯间"),     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
+      {name:T("保安室"),     x0:8, y0:1,  x1:12, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:14,y0:1,  x1:18, y1:5,  style:"toilet"},
+      {name:T("电闸室"),     x0:20,y0:1,  x1:25, y1:5,  style:"utility"},
+      {name:T("走廊"),       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
+      {name:T("车库"),       x0:1, y0:11, x1:14, y1:16, style:"garage"},
+      {name:T("电子门通道"), x0:17,y0:11, x1:19, y1:16, style:"corridor"},
+      {name:T("墙后通道"),   x0:21,y0:11, x1:24, y1:16, style:"corridor"}
     ],
     objs:[
       {t:"stairs", x:3.5, y:3.5, to:"1F"},
@@ -11477,16 +11895,16 @@ const GRID_MAPS = (function(){
     gridCarve(g,15,11,20,16); gridCarve(g,17,10,17,10);
     gridCarve(g,22,11,27,16); gridCarve(g,24,10,24,10);
     M["B2"]={ w:w, h:h, g:g, rooms:[
-      {name:"楼梯间",     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
-      {name:"工具房",     x0:8, y0:1,  x1:12, y1:5,  style:"utility"},
-      {name:"主任办公室", x0:14,y0:1,  x1:19, y1:5,  style:"office"},
-      {name:"厕所",       x0:21,y0:1,  x1:24, y1:5,  style:"toilet"},
-      {name:"厕所",       x0:26,y0:1,  x1:28, y1:5,  style:"toilet"},
-      {name:"走廊",       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
-      {name:"制作室",     x0:1, y0:11, x1:7,  y1:16, style:"craft"},
-      {name:"电闸室",     x0:9, y0:11, x1:13, y1:16, style:"utility"},
-      {name:"地下室门厅", x0:15,y0:11, x1:20, y1:16, style:"hall"},
-      {name:"库房",       x0:22,y0:11, x1:27, y1:16, style:"utility"}
+      {name:T("楼梯间"),     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
+      {name:T("工具房"),     x0:8, y0:1,  x1:12, y1:5,  style:"utility"},
+      {name:T("主任办公室"), x0:14,y0:1,  x1:19, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:21,y0:1,  x1:24, y1:5,  style:"toilet"},
+      {name:T("厕所"),       x0:26,y0:1,  x1:28, y1:5,  style:"toilet"},
+      {name:T("走廊"),       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
+      {name:T("制作室"),     x0:1, y0:11, x1:7,  y1:16, style:"craft"},
+      {name:T("电闸室"),     x0:9, y0:11, x1:13, y1:16, style:"utility"},
+      {name:T("地下室门厅"), x0:15,y0:11, x1:20, y1:16, style:"hall"},
+      {name:T("库房"),       x0:22,y0:11, x1:27, y1:16, style:"utility"}
     ],
     objs:[
       {t:"stairs", x:3.5, y:3.5, to:"B1"},
@@ -11508,7 +11926,7 @@ const GRID_MAPS = (function(){
     gridWall(g,15,5,17,7);
     gridWall(g,9,10,11,11);
     M["B3"]={ w:w, h:h, g:g, rooms:[
-      {name:"地下室", x0:1, y0:1, x1:23, y1:13, style:"basement"}
+      {name:T("地下室"), x0:1, y0:1, x1:23, y1:13, style:"basement"}
     ],
     objs:[
       {t:"stairs",  x:3.5, y:3.5, to:"B2"},
@@ -11733,22 +12151,85 @@ function buildRoomsFurniture(m, y, g, depth){
   }
 }
 
-/* 按 objs 里的 stairs 生成楼梯实体：4 级台阶 + 两侧扶手。
-   玩家能真的踩上去，这就是 2D 里那个 stairs 对象的 3D 版。 */
+/* ============ 楼梯：真正能走上去的楼梯井 ============
+   【为什么重写】原来是 4 级 0.18 米高的台阶，总高 0.72 米 ——
+   而层高 FLOOR_H = 3.4 米。也就是说玩家「走上去」离下一层还差 2.7 米，
+   所以换层只能靠按 E 的交互点（floorInteract）。玩家反馈
+   「没有楼梯，不要搞个交互上楼」——就是这个原因。
+
+   【现在的做法：两段折返梯】
+   层高 3.4 米，每级踏步 0.17 米 ⇒ 一层需要 20 级。
+   20 级直梯要 5.6 米长（0.28 米/级），楼梯间只有 6×6 米，放得下但很挤。
+   所以做成「两跑折返」：
+     第一跑 10 级从 y=0 升到 1.7，向前 2.8 米；
+     中间一个 1.6×1.6 的休息平台；
+     第二跑 10 级从 1.7 升到 3.4，回来 2.8 米。
+   这样占地只有 2.8×2.0 米，楼梯间完全放得下，而且真的能走上去。
+
+   【碰撞与站立】每级都建成【实体方块】（noCol=false），
+   玩家靠 c_player.js 的「顶面站立」逻辑（stepUp / 落到顶面）自然爬升，
+   不需要任何交互。走到顶部就是下一层的地板高度，
+   配合 updFloors 的「楼层自动检测」，一踏上顶层就换层。
+
+   【保留原交互点作为兜底】如果因为视角/卡位走不上去，
+   按 E 仍然能换层（floorInteract）。两条路并存，不互相冲突。
+
+   o.dirZ 可以指定楼梯朝向（+1 / -1），默认 -1（朝北）。
+   ============================================================ */
 function buildGridStairs(m, y, g, depth){
   if(!m.objs) return;
+  const STEP_H = 0.17;          /* 每级踏步高 */
+  const STEPS_HALF = 10;        /* 每跑 10 级 */
+  const TREAD = 0.28;           /* 每级进深 */
+  const WIDTH = 1.7;            /* 梯段宽 */
+  const RUN = STEPS_HALF * TREAD;   /* 2.8 米 */
+  const LANDING = 1.7;          /* 休息平台边长 */
+
   for(const o of m.objs){
     if(o.t !== 'stairs') continue;
-    const p = gridToWorld(o.x, o.y);
-    const dirZ = -1;
-    for(let i=0;i<4;i++){
-      box(1.6,.18,.55, 0x8f8f8f, p.x, y+.09+i*0.18, p.z - dirZ*i*0.55, true);
+    const p = gridToWorld(o.x, o.y, m);
+    const dir = (o.dirZ === 1) ? 1 : -1;
+
+    /* ---- 第一跑：从地面往「后」升（dir 方向） ---- */
+    for(let i=0;i<STEPS_HALF;i++){
+      const top = (i+1)*STEP_H;
+      const zc = p.z + dir*(i*TREAD + TREAD/2);
+      /* 每级是一块从地面到顶面的实心方块：踩上去就站在顶面 */
+      box(WIDTH, top, TREAD, 0x8f8f8f, p.x, y + top/2, zc);
     }
-    box(.08,.95,.08, 0xa8a8a8, p.x-0.85, y+.48, p.z, false);
-    box(.08,.95,.08, 0xa8a8a8, p.x+0.85, y+.48, p.z, false);
+    /* ---- 休息平台 ---- */
+    const lz = p.z + dir*(RUN + LANDING/2);
+    const lTop = STEPS_HALF*STEP_H;              /* 1.7 */
+    box(WIDTH, lTop, LANDING, 0x8a8a8a, p.x, y + lTop/2, lz);
+    /* ---- 第二跑：从平台继续升到 3.4，方向相反 ---- */
+    for(let i=0;i<STEPS_HALF;i++){
+      const top = lTop + (i+1)*STEP_H;
+      const zc = p.z + dir*(RUN - i*TREAD - TREAD/2);
+      box(WIDTH, top, TREAD, 0x8f8f8f, p.x, y + top/2, zc);
+    }
+    /* ---- 顶部楼板缺口周围的一圈封边，免得走到边上掉下去 ---- */
+    const topZ = p.z + dir*(RUN - TREAD);
+    box(WIDTH, .12, .3, 0x7a7a7a, p.x, y + FLOOR_H - 0.06, topZ - dir*0.2, true);
+
+    /* ---- 扶手：两侧各一条，沿第一跑与平台 ---- */
+    for(const sx of [-1, 1]){
+      const hx = p.x + sx*(WIDTH/2 + 0.06);
+      /* 斜扶手用多段短柱近似（Three 里没有斜 Box，但可以每 2 级放一根） */
+      for(let i=0;i<STEPS_HALF;i+=2){
+        const top = (i+1)*STEP_H;
+        const zc = p.z + dir*(i*TREAD + TREAD/2);
+        box(.06, 1.0, .06, 0xa8a8a8, hx, y + top + 0.5, zc, true);
+      }
+      /* 平台处的立杆 */
+      box(.06, 1.0, .06, 0xa8a8a8, hx, y + lTop + 0.5, lz, true);
+    }
+    /* ---- 楼梯间照明：楼梯口一盏小灯，地下层也能看出楼梯在哪 ---- */
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.7,.08,.7),
+      new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffe9c4, emissiveIntensity:1.1}));
+    sl.position.set(p.x, y + FLOOR_H - 0.14, p.z);
+    g.add(sl);
   }
 }
-
 function buildFloorContent(fi, g){
   const f = FLOORS[fi];
   const y = f.y;
@@ -11761,7 +12242,24 @@ function buildFloorContent(fi, g){
   const ceilC  = [0xe0dacc, 0xd6d0c2, 0xc4bdb0, 0xaea89b, 0x96907f][depth] || 0xd6d0c2;
   const bx = (w,h,d,c,px,py,pz,col)=>box(w,h,d,c,px,y+py,pz,col===undefined?true:col);
 
-  bx(X1-X0, .1, Z1-Z0, floorC, (X0+X1)/2, -0.05, (Z0+Z1)/2, true);
+  /* ============ 【地板 bug 的根因】============
+     原来地板和天花板都写死成 X0..X1 / Z0..Z1 = -29..29 / -29..-15（58×14）。
+     但每层地图按 2D 1:1 建出来之后，进深根本不一样：
+       2F / B3 ：16 格 → z 从 -14-(15) = -29 到 -14
+       1F / B1 / B2：18 格 → z 从 -14-(17) = -31 到 -14
+     所以在 1F / B1 / B2 上：
+       · 北边 -31..-29 有墙、有房间、有家具，却没有地板；
+       · 南边 -15..-14 那一格正好是走廊与南墙之间，也悬着。
+     玩家走到那边会「掉出世界」或者看到脚下一片黑 —— 就是「室内地板有 bug」。
+     现在按【当前层地图的真实范围】铺地板和天花板，并对齐到整体座标。
+     ============================================ */
+  const _gmF = (typeof GRID_MAPS!=='undefined') ? GRID_MAPS[f.id] : null;
+  const _mw = _gmF ? _gmF.w : 32;
+  const _mh = _gmF ? _gmF.h : 18;
+  /* 地图宽度居中（与 gridOriginX 一致），进深从 Z_BASE 向前推 */
+  const _fX0 = -_mw/2, _fX1 = _mw/2;
+  const _fZ0 = Z_BASE - (_mh - 1) - 0.5, _fZ1 = Z_BASE + 0.5;
+  bx(_fX1-_fX0, .1, _fZ1-_fZ0, floorC, (_fX0+_fX1)/2, -0.05, (_fZ0+_fZ1)/2, true);
   /* 【贴图 bug #6：天花板从下面看是一整块「反色镜」】
      原来每层的天花板都是「一整块 58×14 的盒子」铺满。
      从下面抬头看到的是它的底面，而 MeshStandardMaterial 默认 FrontSide、
@@ -11776,8 +12274,9 @@ function buildFloorContent(fi, g){
   const ceilMat = (typeof matGetForSize==='function')
     ? matGetForSize(ceilC, X1-X0, 0.12, Z1-Z0, { side:THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ color:ceilC, side:THREE.DoubleSide });
-  const ceilMesh = new THREE.Mesh(new THREE.BoxGeometry(X1-X0, .12, Z1-Z0), ceilMat);
-  ceilMesh.position.set((X0+X1)/2, y+FLOOR_H, (Z0+Z1)/2);
+  /* 天花板跟着地板走同一范围（否则头顶会有缺口看得见楼体） */
+  const ceilMesh = new THREE.Mesh(new THREE.BoxGeometry(_fX1-_fX0, .12, _fZ1-_fZ0), ceilMat);
+  ceilMesh.position.set((_fX0+_fX1)/2, y+FLOOR_H, (_fZ0+_fZ1)/2);
   g.add(ceilMesh);
   /* 楼梯间开洞：把「楼梯间」这个房间的矩形范围内、天花板单独补一小块
      再抬 0.001 会造成 z-fighting，所以改成「叠一层深色洞口装饰」，
@@ -11941,7 +12440,7 @@ function goFloor(idx, reason){
   }catch(e){}
   try{ if(typeof sfxUI==='function') sfxUI(); }catch(e){}
   if(f){
-    try{ toast('🏢 到达 '+f); }catch(e){}
+    try{ toast(T('🏢 到达 ')+f); }catch(e){}
   } else if(reason){
     try{ toast(reason); }catch(e){}
   }
@@ -12047,6 +12546,46 @@ function updFloors(dt){
       P.onGround = true;
     }
   }
+  /* ============ 【自动上下楼：踩楼梯就走】============
+     需求：「必须有楼梯，不要搞个交互上楼」。
+     buildGridStairs 现在建的是真楼梯（20 级、顶面 = 层高 3.4），
+     所以玩家直接顺着台阶走上去就行，不需要按 E。这里加「走到顶就换层」：
+       · 玩家脚底高度接近本层地板 + FLOOR_H 的 85%（即爬到顶层）
+       · 并且水平位置在某个楼梯点的 1.6 米内
+       · 并且这个楼梯的 to 是「上一层」
+     就自动 goFloor（往下走不需要，因为往下直接走楼梯会自然下落，
+     但下行的楼梯井是贯通的，所以要单独判断：脚底接近本层地板 - 0.3 以下
+     且位于下层楼梯顶部附近 —— 这个由 goFloor 的冷却+位置校正处理，不在这里做）。 */
+  try{
+    if(inB && typeof P === 'object' && P.pos && !window.__floorSwitching){
+      const feetNow = P.pos.y - (P.eyeH||1.7);
+      const baseY = floorY(curFloor);
+      /* 已经爬到本层顶（≥ 层高 85%） */
+      if(feetNow >= baseY + FLOOR_H*0.85){
+        let hitStair = null;
+        for(const sp of STAIR_SPOTS){
+          const dd = Math.hypot(P.pos.x - sp.x, P.pos.z - sp.z);
+          if(dd < 2.0 && sp.to !== curFloor){ hitStair = sp; break; }
+        }
+        if(hitStair){
+          window.__floorSwitching = true;
+          const tgt = hitStair.to;
+          setTimeout(function(){
+            try{ goFloor(tgt, T('爬楼梯上楼')); }catch(e){}
+            /* 换层后把人放到新层地板，但保持水平位置（楼梯位置上下层相近） */
+            try{
+              if(typeof P==='object' && P.pos){
+                P.pos.y = floorY(tgt) + (P.eyeH||1.7);
+                P.vel.y = 0; P.onGround = true;
+              }
+            }catch(e){}
+            setTimeout(function(){ window.__floorSwitching = false; }, 250);
+          }, 0);
+          return;
+        }
+      }
+    }
+  }catch(e){}
   nearFloorThing = inB ? nd : null;
 
   /* 楼内时把玩家的 y 锁在本层地板附近，防止从楼板缝隙掉下去。
@@ -12067,7 +12606,7 @@ function updFloors(dt){
         el.innerHTML='<b>E</b> 电梯（'+floorGet().name+'）';
       } else {
         const tgt = nearFloorThing.to;
-        const t = (typeof tgt==='number' && tgt>=0 && tgt<FLOORS.length) ? FLOORS[tgt].name : '（无）';
+        const t = (typeof tgt==='number' && tgt>=0 && tgt<FLOORS.length) ? FLOORS[tgt].name : T('（无）');
         el.innerHTML='<b>E</b> 楼梯 → '+t;
       }
     }
@@ -12084,14 +12623,14 @@ function floorInteract(){
        而且 5 层环形其实就是「按 E 往下走一层」，够用。 */
     let nxt = curFloor + 1;
     if(nxt >= FLOORS.length) nxt = 0;
-    goFloor(nxt, '电梯');
+    goFloor(nxt, T('电梯'));
     return true;
   }
   if(nearFloorThing.kind==='stairs'){
     /* to 直接来自 2D 地图数据的 o.to，例如 1F 的楼梯写 to:'2F' */
     const tgt = nearFloorThing.to;
     if(typeof tgt!=='number' || tgt<0 || tgt>=FLOORS.length){
-      try{ toast('这里没有楼梯可走了'); }catch(e){}
+      try{ toast(T('这里没有楼梯可走了')); }catch(e){}
       return true;
     }
     goFloor(tgt);
@@ -12910,7 +13449,7 @@ function initWeapon(){
        · weaponRoot 不存在 → 建一个
        · 已经存在但父节点不是当前 camera → 摘下来重新挂
      这样无论 init() 重建多少次相机，武器都能跟着新相机走。 */
-  if(!camera){ console.warn('initWeapon: camera 尚未创建，跳过'); return; }
+  if(!camera){ console.warn(T('initWeapon: camera 尚未创建，跳过')); return; }
 
   if(!weaponRoot){
     weaponRoot=new THREE.Group();
@@ -13091,7 +13630,7 @@ function switchSlot(slot, quiet){
   if(!WSLOTS.includes(slot)) return false;
   if(slot===P.slot) return false;
   if(!slotUsable(slot)){
-    if(!quiet) toast(slotName(slot)+'槽是空的');
+    if(!quiet) toast(slotName(slot)+T('槽是空的'));
     return false;
   }
   /* 换枪要打断换弹：换弹到一半切成别的枪，
@@ -13104,13 +13643,13 @@ function switchSlot(slot, quiet){
   syncWeapon();
   refreshHUD();
   refreshWpnBar();     // 底部切换条同步高亮
-  if(!quiet) toast('切到 '+slotName(slot));
+  if(!quiet) toast(T('切到 ')+slotName(slot));
   return true;
 }
 
 /* 中文名，给 HUD 和提示用 */
 function slotName(slot){
-  return slot==='primary'?'主武器':slot==='secondary'?'手枪':'副武器';
+  return slot==='primary'?T('主武器'):slot==='secondary'?T('手枪'):T('副武器');
 }
 function slotIcon(slot){
   return slot==='primary'?'🔫':slot==='secondary'?'🔫':'🔪';
@@ -13124,7 +13663,7 @@ function cycleSlot(){
     const s=WSLOTS[(cur+i)%WSLOTS.length];
     if(slotUsable(s)) return switchSlot(s);
   }
-  toast('没有可切换的武器');
+  toast(T('没有可切换的武器'));
   return false;
 }
 
@@ -13956,12 +14495,12 @@ function i18nPaintMenu(){
      【必须按下标而不是按内容匹配】—— 一旦英文生效内容就变了，
      按内容找第二次就找不到。 */
   const ACTIONS=[
-    '移动', '转视角', '射击', '换弹', '奔跑',
-    '跳跃', '拾取/互动', '商店', '菜单'
+    T('移动'), T('转视角'), T('射击'), T('换弹'), T('奔跑'),
+    T('跳跃'), T('拾取/互动'), T('商店'), T('菜单')
   ];
   const KKATTR=[
-    '移动', '转视角', '射击', '换弹', '奔跑',
-    '跳跃', '拾取/互动', '商店', '菜单'
+    T('移动'), T('转视角'), T('射击'), T('换弹'), T('奔跑'),
+    T('跳跃'), T('拾取/互动'), T('商店'), T('菜单')
   ];
   const kks=box.querySelectorAll('.keysgrid .kk');
   for(let i=0;i<kks.length;i++){
@@ -13980,7 +14519,7 @@ function i18nPaintMenu(){
   const ks=box.querySelectorAll('.stat .k');
   for(let i=0;i<ks.length;i++){
     if(!ks[i].getAttribute('data-i18n-key')){
-      ks[i].setAttribute('data-i18n-key', ['当前货币','撤离次数','击杀数'][i] || ks[i].textContent);
+      ks[i].setAttribute('data-i18n-key', [T('当前货币'),T('撤离次数'),T('击杀数')][i] || ks[i].textContent);
     }
     ks[i].textContent=T(ks[i].getAttribute('data-i18n-key'));
   }
@@ -14004,7 +14543,7 @@ function i18nPaintMenu(){
   if(bp){
     bp.textContent = I18N_LANG==='en'
       ? '▶ '+T('开始游戏')
-      : '▶ 开始（进入游戏）';
+      : T('▶ 开始（进入游戏）');
   }
 
   /* 死亡界面 */
@@ -14036,7 +14575,7 @@ function i18nPaintHUD(){
     sndTxt.setAttribute('data-i18n-key', raw);
     /* 音效开关的「开/关」是状态量，按当前显示值翻。
        raw 只会是「开」或「关」两种之一。 */
-    sndTxt.textContent=T(raw==='开'?'开':(raw==='关'?'关':raw));
+    sndTxt.textContent=T(raw===T('开')?T('开'):(raw===T('关')?T('关'):raw));
   }
   /* 常驻操作提示条 */
   if(typeof refreshHtip==='function') refreshHtip();
@@ -14112,7 +14651,7 @@ function i18nMountMenuButton(){
    这是国际化按钮的惯例（当前是中文就显示 English）。 */
 function i18nPaintLangBtn(btn){
   if(!btn) return;
-  btn.textContent = I18N_LANG==='zh' ? '🌐 English' : '🌐 中文';
+  btn.textContent = I18N_LANG==='zh' ? '🌐 English' : T('🌐 中文');
   btn.setAttribute('title', T('切换语言'));
   btn.setAttribute('aria-label', T('切换语言'));
 }
@@ -14427,21 +14966,21 @@ function accentSet(idx){
 const FONT_KEY = 'efs_font_v1';
 
 const FONT_FAMILY = {
-  system: { name:'系统默认', css:'-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif' },
-  mono:   { name:'等宽',     css:'"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans Mono",monospace' },
-  serif:  { name:'衬线',     css:'Georgia,"Songti SC","SimSun","Noto Serif SC",serif' },
-  round:  { name:'圆体',     css:'"Yuanti SC","Hiragino Sans GB","Microsoft YaHei",sans-serif' },
-  hand:   { name:'手写',     css:'"Kaiti SC","STKaiti",KaiTi,"Noto Serif SC",cursive' },
-  zw:     { name:'站酷小薇', css:'"ZCOOLXiaoWei","PingFang SC",sans-serif' },
-  ms:     { name:'马善政楷', css:'"MaShanZheng","PingFang SC",cursive' },
-  zk:     { name:'站酷快乐', css:'"ZCOOLKuaiLe","PingFang SC",sans-serif' },
-  lc:     { name:'龙藏体',   css:'"LongCang","PingFang SC",cursive' }
+  system: { name:T('系统默认'), css:'-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif' },
+  mono:   { name:T('等宽'),     css:'"JetBrains Mono","Cascadia Mono",Consolas,"Noto Sans Mono",monospace' },
+  serif:  { name:T('衬线'),     css:'Georgia,"Songti SC","SimSun","Noto Serif SC",serif' },
+  round:  { name:T('圆体'),     css:'"Yuanti SC","Hiragino Sans GB","Microsoft YaHei",sans-serif' },
+  hand:   { name:T('手写'),     css:'"Kaiti SC","STKaiti",KaiTi,"Noto Serif SC",cursive' },
+  zw:     { name:T('站酷小薇'), css:'"ZCOOLXiaoWei","PingFang SC",sans-serif' },
+  ms:     { name:T('马善政楷'), css:'"MaShanZheng","PingFang SC",cursive' },
+  zk:     { name:T('站酷快乐'), css:'"ZCOOLKuaiLe","PingFang SC",sans-serif' },
+  lc:     { name:T('龙藏体'),   css:'"LongCang","PingFang SC",cursive' }
 };
 /* 字号：和 2D 版完全相同的上下限与默认值 */
 const FONT_LIMITS = {
-  title: { min:14, max:48, step:1, def:28, n:'标题字号' },
-  body:  { min:9,  max:24, step:1, def:13, n:'正文字号' },
-  btn:   { min:10, max:26, step:1, def:14, n:'按钮字号' }
+  title: { min:14, max:48, step:1, def:28, n:T('标题字号') },
+  body:  { min:9,  max:24, step:1, def:13, n:T('正文字号') },
+  btn:   { min:10, max:26, step:1, def:14, n:T('按钮字号') }
 };
 /* 3D 版的字体缩放基准：
    上面这三档是照着 2D 版的绝对像素设计的（2D 的标题 28px、正文 13px）。
@@ -14542,7 +15081,7 @@ function fontSetFamily(v){
   try{
     const ok = fontFaceLoaded(fontSel.family);
     if(ok === false && typeof toast==='function'){
-      toast('字体文件没能加载（fonts/ 要和 index.html 放在一起）');
+      toast(T('字体文件没能加载（fonts/ 要和 index.html 放在一起）'));
     }
   }catch(e){}
   return fontSel.family;
@@ -14621,12 +15160,12 @@ function logHookConsole(){
     window.addEventListener('error', function(e){
       try{
         if(e && e.target && e.target.tagName==='SCRIPT') return;
-        logPush('error', [(e&&e.message)||'未知错误','@'+((e&&e.filename)||'')+':'+((e&&e.lineno)||'')]);
+        logPush('error', [(e&&e.message)||T('未知错误'),'@'+((e&&e.filename)||'')+':'+((e&&e.lineno)||'')]);
       }catch(x){}
     }, true);
     window.addEventListener('unhandledrejection', function(e){
       const r=e && e.reason;
-      logPush('error', ['Promise 未捕获：'+((r&&(r.stack||r.message))||String(r))]);
+      logPush('error', [T('Promise 未捕获：')+((r&&(r.stack||r.message))||String(r))]);
     });
   }catch(e){}
 }
@@ -14778,8 +15317,15 @@ function buildSettings(){
     for(const fk of FONT_ORDER){
       const f=FONT_FAMILY[fk];
       const on=(fontSel.family===fk);
+      /* 【字体预览格子一直不生效的根因】
+         原来拼出来是：style="font-family:"ZCOOLXiaoWei","PingFang SC",sans-serif"
+         —— style 属性的定界符是双引号，而字体名里也全是双引号，
+         浏览器在第一个 " 处就把属性值截断了，等于写了 style="font-family:"，
+         整条声明无效，格子永远显示系统字体。
+         修法：把字体栈里的双引号统一换成单引号（CSS 里两者等价）。 */
+      const cssOne = String(f.css).replace(/"/g, "'");
       h+='<button class="fontcell'+(on?' on':'')+'" data-font-fam="'+fk+'" '
-        +'style="font-family:'+f.css+'">'+f.name+'</button>';
+        +'style="font-family:'+cssOne+'">'+f.name+'</button>';
     }
     h+='</div>';
     /* 三档字号 */
@@ -14847,7 +15393,7 @@ function buildSettings(){
     h+='<div class="d" style="margin:10px 0 6px">'
       +T('界面语言。切换后所有界面立即重绘，不需要重开游戏。')
       +'</div>';
-    const langs=[['zh','中文'],['en','English']];
+    const langs=[['zh',T('中文')],['en','English']];
     const cur=(typeof I18N_LANG!=='undefined')?I18N_LANG:'zh';
     for(const [code,name] of langs){
       const on=(cur===code);
@@ -14883,7 +15429,7 @@ function buildSettings(){
       const L=GFX_LEVELS[id];
       const on = (gfxCur===id);
       h+='<div class="setrow'+(on?' on':'')+'" data-gfx-pick="'+id+'">'
-        +'<div class="setinfo"><div class="setn">'+L.name+' 画质'
+        +'<div class="setinfo"><div class="setn">'+L.name+T(' 画质')
         +'<span style="opacity:.6;font-weight:400;margin-left:6px;font-size:11px">'+L.tag+'</span></div>'
         +'<div class="setd">'+L.desc+'</div></div>'
         +'<div class="setmark">'+(on?'✓':'')+'</div>'
@@ -14892,13 +15438,13 @@ function buildSettings(){
     /* 实时读数：当前实际渲染分辨率、阴影、点光、被隐藏的小件数 */
     h+='<div class="d" style="margin:12px 0 6px">'+T('当前状态')+'</div>';
     const rows = [
-      ['自动判定为', (typeof gfxIsAuto==='function' && gfxIsAuto()) ? (GFX_LEVELS[gfxAutoPick()].name+' 画质') : '—'],
-      ['渲染分辨率', (typeof gfxResText==='function')? gfxResText() : '-'],
-      ['阴影', cur && cur.shadows ? ('开（'+cur.shadowMap+'²）') : '关'],
-      ['点光源', cur ? (cur.lights>=99 ? '全部' : ('前 '+cur.lights+' 盏')) : '-'],
-      ['纹理尺寸', cur ? (cur.texSize+'px') : '-'],
-      ['抗锯齿', cur && cur.antialias ? '开' : '关'],
-      ['隐藏小件阀值', cur ? (cur.hideSmall>0 ? ('< '+cur.hideSmall.toFixed(2)+'m') : '不隐藏') : '-']
+      [T('自动判定为'), (typeof gfxIsAuto==='function' && gfxIsAuto()) ? (GFX_LEVELS[gfxAutoPick()].name+T(' 画质')) : '—'],
+      [T('渲染分辨率'), (typeof gfxResText==='function')? gfxResText() : '-'],
+      [T('阴影'), cur && cur.shadows ? (T('开（')+cur.shadowMap+'²）') : T('关')],
+      [T('点光源'), cur ? (cur.lights>=99 ? T('全部') : (T('前 ')+cur.lights+T(' 盏'))) : '-'],
+      [T('纹理尺寸'), cur ? (cur.texSize+'px') : '-'],
+      [T('抗锯齿'), cur && cur.antialias ? T('开') : T('关')],
+      [T('隐藏小件阀值'), cur ? (cur.hideSmall>0 ? ('< '+cur.hideSmall.toFixed(2)+'m') : T('不隐藏')) : '-']
     ];
     for(const [k,v] of rows){
       h+='<div class="setrow" style="cursor:default">'
@@ -14920,8 +15466,8 @@ function buildSettings(){
   }
   if(setTab==='bench'){
     h += '<div class="d" style="margin:10px 0 6px">'
-      + '自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，'
-      + '结束时给出总分、平均 FPS 和每一段的坐标。测试期间不能操作，大约 40 秒。'
+      + T('自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，')
+      + T('结束时给出总分、平均 FPS 和每一段的坐标。测试期间不能操作，大约 40 秒。')
       + '</div>';
     h += '<div class="setrow" style="cursor:default">'
       + '<div class="setinfo"><div class="setn">测试路线</div>'
@@ -14933,8 +15479,8 @@ function buildSettings(){
       + '<button class="btn ghost small" id="benchLastBtn">查看上次结果</button>'
       + '</div>';
     h += '<div class="d" style="margin-top:10px">'
-      + '提示：跑分时会暂停游戏逻辑（不刷怪、不倒计时），只测渲染性能，'
-      + '所以成绩可以跨设备直接对比。'
+      + T('提示：跑分时会暂停游戏逻辑（不刷怪、不倒计时），只测渲染性能，')
+      + T('所以成绩可以跨设备直接对比。')
       + '</div>';
   }
   /* ---------- 调试 ---------- */
@@ -14998,7 +15544,7 @@ function bindSettings(){
       if(typeof gfxSmallList!=='undefined') gfxSmallList=null;
       if(typeof gfxCollectSmall==='function') gfxCollectSmall();
       if(typeof gfxApply==='function') gfxApply();
-      toast('已重新扫描：' + (gfxSmallList?gfxSmallList.length:0) + ' 个可隐藏项');
+      toast(T('已重新扫描：') + (gfxSmallList?gfxSmallList.length:0) + T(' 个可隐藏项'));
     }catch(e){}
     buildSettings();
   };
@@ -15201,15 +15747,15 @@ function legacyCopy(txt){
 const TLAYOUT_KEY = 'efs.touchlayout.v1';
 const TLAYOUT_ITEMS = [
   /* 摇杆容器本身也是可拖的（它比底板大，是触摸余量） */
-  { id:'joyZone', name:'摇杆',           def:{ x:  14, y: 578 }, w:210, h:210 },
-  { id:'btnFire', name:'开火',           def:{ x: 300, y: 620 }, w:82,  h:82  },
-  { id:'btnAim',  name:'开镜',           def:{ x: 300, y: 530 }, w:58,  h:58  },
-  { id:'btnInspect', name:'检视',        def:{ x: 366, y: 530 }, w:58,  h:58  },
-  { id:'btnInteract', name:'交互 / 开门', def:{ x: 234, y: 530 }, w:58,  h:58  },
-  { id:'btnSprint', name:'奔跑',         def:{ x: 234, y: 596 }, w:58,  h:58  },
-  { id:'btnJump',   name:'跳跃',         def:{ x: 300, y: 596 }, w:58,  h:58  },
-  { id:'btnReload', name:'换弹',         def:{ x: 366, y: 596 }, w:58,  h:58  },
-  { id:'btnProne',  name:'趴下',         def:{ x: 366, y: 662 }, w:58,  h:58  }
+  { id:'joyZone', name:T('摇杆'),           def:{ x:  14, y: 578 }, w:210, h:210 },
+  { id:'btnFire', name:T('开火'),           def:{ x: 300, y: 620 }, w:82,  h:82  },
+  { id:'btnAim',  name:T('开镜'),           def:{ x: 300, y: 530 }, w:58,  h:58  },
+  { id:'btnInspect', name:T('检视'),        def:{ x: 366, y: 530 }, w:58,  h:58  },
+  { id:'btnInteract', name:T('交互 / 开门'), def:{ x: 234, y: 530 }, w:58,  h:58  },
+  { id:'btnSprint', name:T('奔跑'),         def:{ x: 234, y: 596 }, w:58,  h:58  },
+  { id:'btnJump',   name:T('跳跃'),         def:{ x: 300, y: 596 }, w:58,  h:58  },
+  { id:'btnReload', name:T('换弹'),         def:{ x: 366, y: 596 }, w:58,  h:58  },
+  { id:'btnProne',  name:T('趴下'),         def:{ x: 366, y: 662 }, w:58,  h:58  }
 ];
 /* 摇杆底板相对摇杆容器的偏移（默认居中，和原 CSS 一致） */
 const TLAYOUT_JOYBASE_DEF = { x:105, y:105 };
@@ -15650,7 +16196,7 @@ function tlayShowPickedName(id){
   const el = document.getElementById('tlName');
   if(!el) return;
   const it = TLAYOUT_ITEMS.find(v => v.id === id);
-  el.textContent = it ? ('正在调整：' + it.name) : '';
+  el.textContent = it ? (T('正在调整：') + it.name) : '';
 }
 
 /* ---------- 给 f_ui 用的锁定判断 ---------- */
@@ -15693,7 +16239,7 @@ function joyLocked(){
 /* ---------- 设置面板的「触屏布局」页 ---------- */
 function tlayTabHtml(){
   let h = '<div class="d" style="margin:10px 0 6px">'
-    + '拖动屏幕上的摇杆和按键，摆到自己顺手的为止。退出编辑后位置固定不动。'
+    + T('拖动屏幕上的摇杆和按键，摆到自己顺手的为止。退出编辑后位置固定不动。')
     + '</div>';
   h += '<div class="row" style="gap:8px;flex-wrap:wrap">'
     +  '<button class="btn small" id="tlStart">进入拖动编辑</button>'
@@ -15763,7 +16309,7 @@ function tlayBindPanel(){
     rst.__b = true;
     const f = e => { stop(e); if(e && e.preventDefault) e.preventDefault();
       tlayReset(); tlayDrawMarks(); tlayShowPickedName('');
-      try{ toast('已恢复默认布局'); }catch(err){} };
+      try{ toast(T('已恢复默认布局')); }catch(err){} };
     rst.addEventListener('touchstart', f, {passive:false});
     rst.addEventListener('click', f);
   }
@@ -15856,10 +16402,10 @@ try{ tlayLastW = window.innerWidth||390; tlayLastH = window.innerHeight||844; }c
    读取用 FileReader，不用 file.text()（老 WebView 没有）。 */
 function tlayPickFile(){
   const f = document.getElementById('tlFile');
-  if(!f){ tlayIoHint('文件选择器未找到', true); return; }
+  if(!f){ tlayIoHint(T('文件选择器未找到'), true); return; }
   /* 每次都要清 value，否则选同一个文件第二次不触发 change */
   try{ f.value = ''; }catch(e){}
-  try{ f.click(); }catch(e){ tlayIoHint('这个浏览器不支持选文件，请手动粘贴', true); }
+  try{ f.click(); }catch(e){ tlayIoHint(T('这个浏览器不支持选文件，请手动粘贴'), true); }
 }
 function tlayBindFile(){
   const f = document.getElementById('tlFile');
@@ -15869,17 +16415,17 @@ function tlayBindFile(){
     const file = f.files && f.files[0];
     if(!file) return;
     if(typeof FileReader !== 'function'){
-      tlayIoHint('这个浏览器读不了文件，请手动粘贴内容', true); return;
+      tlayIoHint(T('这个浏览器读不了文件，请手动粘贴内容'), true); return;
     }
-    tlayIoHint('正在读取 ' + (file.name || '文件') + ' …');
+    tlayIoHint(T('正在读取 ') + (file.name || T('文件')) + ' …');
     const rd = new FileReader();
     rd.onload = () => {
       const box = tlayIoBox();
       if(box) box.value = String(rd.result || '');
       tlayImport();
     };
-    rd.onerror = () => tlayIoHint('读取失败：' + (rd.error && rd.error.message || '未知错误'), true);
-    try{ rd.readAsText(file, 'utf-8'); }catch(e){ tlayIoHint('读取失败：' + e.message, true); }
+    rd.onerror = () => tlayIoHint(T('读取失败：') + (rd.error && rd.error.message || T('未知错误')), true);
+    try{ rd.readAsText(file, 'utf-8'); }catch(e){ tlayIoHint(T('读取失败：') + e.message, true); }
   });
 }
 const TLAYOUT_FILE_KIND = 'efs-touchlayout';
@@ -15939,10 +16485,10 @@ function tlayIoBox(){
 function tlayExport(){
   let text;
   try{ text = tlayExportText(); }
-  catch(e){ tlayIoHint('导出失败：' + e.message, true); return; }
+  catch(e){ tlayIoHint(T('导出失败：') + e.message, true); return; }
   const fn = 'efs-keymap-' + Date.now() + '.json';
   if(tlayDownload(fn, text)){
-    tlayIoHint('已导出 ' + fn + '（明文 JSON，可直接改）');
+    tlayIoHint(T('已导出 ') + fn + T('（明文 JSON，可直接改）'));
     try{ if(typeof sfxUI==='function') sfxUI(); }catch(e){}
   }else{
     /* 老 WebView 不给下载：把内容摊在文本框里 */
@@ -15951,9 +16497,9 @@ function tlayExport(){
       box.value = text;
       box.readOnly = false;
       try{ box.select(); }catch(e){}
-      tlayIoHint('这个浏览器不支持直接下载，内容已放在上面的框里，长按全选复制', true);
+      tlayIoHint(T('这个浏览器不支持直接下载，内容已放在上面的框里，长按全选复制'), true);
     }else{
-      tlayIoHint('导出失败：浏览器不支持文件下载', true);
+      tlayIoHint(T('导出失败：浏览器不支持文件下载'), true);
     }
   }
 }
@@ -15965,15 +16511,15 @@ function tlayParseImport(raw){
   if(raw && typeof raw === 'object') obj = raw;
   else{
     const t = String(raw || '').trim();
-    if(!t) throw new Error('内容为空');
+    if(!t) throw new Error(T('内容为空'));
     try{ obj = JSON.parse(t); }
-    catch(e){ throw new Error('不是合法的 JSON'); }
+    catch(e){ throw new Error(T('不是合法的 JSON')); }
   }
-  if(!obj || typeof obj !== 'object') throw new Error('内容不是对象');
+  if(!obj || typeof obj !== 'object') throw new Error(T('内容不是对象'));
   /* 认一下是不是别人的东西（存档 / 2D 的档）
      不是必须，但报错能说得更清楚 */
   if(obj.kind && obj.kind !== TLAYOUT_FILE_KIND){
-    throw new Error('这不是键位文件（kind=' + obj.kind + '）');
+    throw new Error(T('这不是键位文件（kind=') + obj.kind + '）');
   }
   const srcItems = obj.items || obj;
   const def = tlayDefaults();
@@ -16040,14 +16586,14 @@ function tlayParseImport(raw){
      见到了但坐标全坏的情况不抛错 —— 按「脏值只回退它自己」的总原则，
      照样把默认布局应用上去，并在提示里说清楚有几个坐标读不懂。
      否则玩家手改错一个字符，整个文件就被拒，比不处理还困惑。 */
-  if(seen === 0) throw new Error('没有找到任何按键坐标');
+  if(seen === 0) throw new Error(T('没有找到任何按键坐标'));
   return { layout: out, count: got, bad: bad, scaled: (kx !== 1 || ky !== 1) };
 }
 
 /* 导入按钮：先让框可见。框里有内容就立即导入；没有就提示粘贴。 */
 function tlayImport(){
   const box = tlayIoBox();
-  if(!box){ tlayIoHint('导入框未找到', true); return; }
+  if(!box){ tlayIoHint(T('导入框未找到'), true); return; }
   const txt = (box.value || '').trim();
   if(!txt){
     /* 【空框时先自己读剪贴板】手机上从聊天窗口复制了 JSON 过来，
@@ -16055,7 +16601,7 @@ function tlayImport(){
        部分 WebView 里需要用户手势或用权限，失败就不弹错，退回手贴。 */
     const afterRead = (t) => {
       const s2 = (t || '').trim();
-      if(!s2){ tlayIoHint('把键位 JSON 粘到上面的框里，或点「选文件」导入')
+      if(!s2){ tlayIoHint(T('把键位 JSON 粘到上面的框里，或点「选文件」导入'))
                ;try{ box.focus(); }catch(e){} return; }
       box.value = s2;
       tlayImport();
@@ -16071,7 +16617,7 @@ function tlayImport(){
   }
   let res;
   try{ res = tlayParseImport(txt); }
-  catch(e){ tlayIoHint('导入失败：' + e.message, true); return; }
+  catch(e){ tlayIoHint(T('导入失败：') + e.message, true); return; }
   tlay = res.layout;
   tlaySave();
   tlayApply();
@@ -16079,10 +16625,10 @@ function tlayImport(){
   if(box) box.value = '';
   /* 全坏的时候也照样应用（全是默认值），只把语气变告警色。 */
   tlayIoHint(res.count
-             ? ('已导入 ' + res.count + ' 个控件位置' +
-                (res.bad ? ('，' + res.bad + ' 个坐标损坏已用默认值') : '') +
-                (res.scaled ? '（已按屏幕尺寸换算）' : ''))
-             : ('没有可用的坐标（' + res.bad + ' 个都读不懂），已恢复默认布局'),
+             ? (T('已导入 ') + res.count + T(' 个控件位置') +
+                (res.bad ? ('，' + res.bad + T(' 个坐标损坏已用默认值')) : '') +
+                (res.scaled ? T('（已按屏幕尺寸换算）') : ''))
+             : (T('没有可用的坐标（') + res.bad + T(' 个都读不懂），已恢复默认布局')),
              !res.count);
   try{ if(typeof sfxUI==='function') sfxUI(); }catch(e){}
   /* 导入后重建面板，让上面那串坐标读数跟着刷新 */
@@ -16118,34 +16664,34 @@ function tlayImport(){
 /* 路点：顺序走完整个场景 → 进楼主楼梯上楼 → 下到 B3 → 出门。
    { name, x, y(地面标高，可选), z, yaw(水平朝向), pitch, f(目标楼层 id), dwell(停留秒) } */
 const BENCH_ROUTE = [
-  { name:'操场南 · 出发点', x:0,   z:5,   yaw:0,      pitch:0 },
-  { name:'教学楼门前',      x:0,   z:-8,  yaw:0,      pitch:0 },
-  { name:'进门 · 大厅',     x:0,   z:-18, yaw:0,      pitch:0, f:'1F' },
-  { name:'1F 走廊东端',     x:24,  z:-20, yaw:-1.57,  pitch:0, f:'1F' },
-  { name:'1F 楼梯间',       x:20,  z:-26, yaw:0,      pitch:0, f:'1F' },
-  { name:'2F 走廊西端',     x:-24, z:-20, yaw:1.57,   pitch:0, f:'2F' },
-  { name:'2F 教室扫视',     x:-10, z:-24, yaw:0.7,    pitch:-0.05, f:'2F' },
-  { name:'1F 回到楼下',     x:0,   z:-20, yaw:0,      pitch:0, f:'1F' },
-  { name:'B1 车库',         x:-20, z:-22, yaw:1.2,    pitch:0, f:'B1' },
-  { name:'B2 工具层',       x:20,  z:-22, yaw:-1.2,   pitch:0, f:'B2' },
-  { name:'B3 地下室',       x:0,   z:-24, yaw:0,      pitch:0, f:'B3' },
-  { name:'出楼 · 广场',     x:0,   z:-6,  yaw:0,      pitch:0, f:'1F' },
-  { name:'篮球场',          x:-14, z:50,  yaw:0.8,    pitch:0 },
-  { name:'体育馆',          x:30,  z:54,  yaw:-0.9,   pitch:0 },
-  { name:'东楼',            x:58,  z:10,  yaw:1.57,   pitch:0 },
+  { name:T('操场南 · 出发点'), x:0,   z:5,   yaw:0,      pitch:0 },
+  { name:T('教学楼门前'),      x:0,   z:-8,  yaw:0,      pitch:0 },
+  { name:T('进门 · 大厅'),     x:0,   z:-18, yaw:0,      pitch:0, f:'1F' },
+  { name:T('1F 走廊东端'),     x:24,  z:-20, yaw:-1.57,  pitch:0, f:'1F' },
+  { name:T('1F 楼梯间'),       x:20,  z:-26, yaw:0,      pitch:0, f:'1F' },
+  { name:T('2F 走廊西端'),     x:-24, z:-20, yaw:1.57,   pitch:0, f:'2F' },
+  { name:T('2F 教室扫视'),     x:-10, z:-24, yaw:0.7,    pitch:-0.05, f:'2F' },
+  { name:T('1F 回到楼下'),     x:0,   z:-20, yaw:0,      pitch:0, f:'1F' },
+  { name:T('B1 车库'),         x:-20, z:-22, yaw:1.2,    pitch:0, f:'B1' },
+  { name:T('B2 工具层'),       x:20,  z:-22, yaw:-1.2,   pitch:0, f:'B2' },
+  { name:T('B3 地下室'),       x:0,   z:-24, yaw:0,      pitch:0, f:'B3' },
+  { name:T('出楼 · 广场'),     x:0,   z:-6,  yaw:0,      pitch:0, f:'1F' },
+  { name:T('篮球场'),          x:-14, z:50,  yaw:0.8,    pitch:0 },
+  { name:T('体育馆'),          x:30,  z:54,  yaw:-0.9,   pitch:0 },
+  { name:T('东楼'),            x:58,  z:10,  yaw:1.57,   pitch:0 },
   /* 校园扩建后的新路线：从校门往回走，串一遍新建筑。
      顺序按「从校门出发的动线」排：传达室 → 停车场 → 宿舍 A → 宿舍 B
      → 主楼门前 → 食堂 → 垃圾站 → 图书馆。
      这一段接在原来的「校门 · 终点」之前，终点仍然回到校门。 */
-  { name:'传达室',          x:12,  z:-42, yaw:-1.2,   pitch:0 },
-  { name:'停车场',          x:-30, z:-38, yaw:1.57,   pitch:0 },
-  { name:'宿舍 A',          x:-44, z:-35, yaw:0,      pitch:0 },
-  { name:'宿舍 B',          x:-44, z:-6,  yaw:0,      pitch:0 },
-  { name:'食堂',            x:-44, z:46,  yaw:0,      pitch:0 },
-  { name:'垃圾站',          x:-52, z:56,  yaw:0.9,    pitch:0 },
-  { name:'图书馆',          x:64,  z:-20, yaw:1.57,   pitch:0 },
-  { name:'车棚',            x:46,  z:-38, yaw:-1.4,   pitch:0 },
-  { name:'校门 · 终点',     x:0,   z:-36, yaw:0,      pitch:0 }
+  { name:T('传达室'),          x:12,  z:-42, yaw:-1.2,   pitch:0 },
+  { name:T('停车场'),          x:-30, z:-38, yaw:1.57,   pitch:0 },
+  { name:T('宿舍 A'),          x:-44, z:-35, yaw:0,      pitch:0 },
+  { name:T('宿舍 B'),          x:-44, z:-6,  yaw:0,      pitch:0 },
+  { name:T('食堂'),            x:-44, z:46,  yaw:0,      pitch:0 },
+  { name:T('垃圾站'),          x:-52, z:56,  yaw:0.9,    pitch:0 },
+  { name:T('图书馆'),          x:64,  z:-20, yaw:1.57,   pitch:0 },
+  { name:T('车棚'),            x:46,  z:-38, yaw:-1.4,   pitch:0 },
+  { name:T('校门 · 终点'),     x:0,   z:-36, yaw:0,      pitch:0 }
 ];
 
 let benchOn = false;
@@ -16199,7 +16745,7 @@ function benchStart(){
   if(hud){ hud.style.display = 'block'; }
   /* 从第一个路点开始：直接摆过去，并标记本段起点 */
   benchGoto(0);
-  try{ toast('性能测试开始'); }catch(e){}
+  try{ toast(T('性能测试开始')); }catch(e){}
 }
 function benchStop(showResult){
   if(!benchOn) return;
@@ -16336,11 +16882,11 @@ function benchScore(){
 }
 function benchRating(){
   const a = benchAvgFps();
-  if(a >= 58) return 'S · 满帧流畅';
-  if(a >= 45) return 'A · 很流畅';
-  if(a >= 30) return 'B · 能玩';
-  if(a >= 20) return 'C · 有点卡';
-  return 'D · 建议降画质';
+  if(a >= 58) return T('S · 满帧流畅');
+  if(a >= 45) return T('A · 很流畅');
+  if(a >= 30) return T('B · 能玩');
+  if(a >= 20) return T('C · 有点卡');
+  return T('D · 建议降画质');
 }
 
 function benchUpdateHud(fps){
@@ -16393,8 +16939,8 @@ function benchShowResult(){
      + '<div class="bh-big">' + benchScore() + '</div>'
      + '<div class="bh-side"><div class="bh-k">平均 ' + avg.toFixed(1) + ' FPS</div>'
      + '<div class="bh-k">评级 ' + benchRating() + '</div>'
-     + '<div class="bh-k bh-dim">总帧 ' + bench.totalFrames + ' · 总时长 ' + bench.totalTime.toFixed(1) + 's</div>'
-     + '<div class="bh-k bh-dim">最快 ' + hi + ' FPS · 最慢 ' + low + ' FPS</div>'
+     + '<div class="bh-k bh-dim">总帧 ' + bench.totalFrames + T(' · 总时长 ') + bench.totalTime.toFixed(1) + 's</div>'
+     + '<div class="bh-k bh-dim">最快 ' + hi + T(' FPS · 最慢 ') + low + ' FPS</div>'
      + '</div></div>';
   if(bench.samples.length){
     h += '<div class="bh-tb"><div class="bh-th"><span>场景段</span><span>FPS</span><span>坐标</span></div>';
@@ -16427,8 +16973,8 @@ function benchShowResult(){
 /* 纯文本成绩，方便发给别人对比 */
 function benchText(){
   let s = 'EFS 3D 性能测试\n';
-  s += '平均 ' + benchAvgFps().toFixed(1) + ' FPS · 分数 ' + benchScore() + ' · ' + benchRating() + '\n';
-  s += '分辨率 ' + window.innerWidth + 'x' + window.innerHeight +
+  s += T('平均 ') + benchAvgFps().toFixed(1) + T(' FPS · 分数 ') + benchScore() + ' · ' + benchRating() + '\n';
+  s += T('分辨率 ') + window.innerWidth + 'x' + window.innerHeight +
        ' DPR ' + (window.devicePixelRatio||1) + '\n';
   for(const x of bench.samples)
     s += x.name + '\t' + x.fps.toFixed(1) + ' FPS\t' + x.x + ', ' + x.y + ', ' + x.z + '\n';
@@ -16448,7 +16994,7 @@ function safeCall(fn,arg){
        如果 updP 每帧都抛错，玩家当然一动不动，
        而以前这个异常只在控制台里，屏幕上完全看不出来。 */
     window.__lastErr=k+':'+(e&&e.message?e.message.slice(0,40):'?');
-    if(!__errOnce[k]){ __errOnce[k]=true; console.error('['+k+'] 出错（后续同类错误已静音）：',e); }
+    if(!__errOnce[k]){ __errOnce[k]=true; console.error('['+k+T('] 出错（后续同类错误已静音）：'),e); }
   }
 }
 
@@ -16648,14 +17194,14 @@ try{ if(typeof fontWarmup==='function') fontWarmup(); }catch(e){}
     let txt='';
     try{
       const v3=(typeof P==='object'&&P&&P.pos)?P.pos:null;
-      txt+='P.pos = '+(v3? (v3.x.toFixed(2)+', '+v3.y.toFixed(2)+', '+v3.z.toFixed(2)) : '(无)')+'\n';
+      txt+='P.pos = '+(v3? (v3.x.toFixed(2)+', '+v3.y.toFixed(2)+', '+v3.z.toFixed(2)) : T('(无)'))+'\n';
       txt+='P.eyeH='+((P&&P.eyeH)||0).toFixed(2)+'  onGround='+(P&&P.onGround)+'\n';
       txt+='vel.y = '+((P&&P.vel)?P.vel.y.toFixed(2):'?')+'\n';
       txt+='frames='+(window.__frames||0)+'  fps='+(window.__fps||0)+'\n';
       txt+='ready='+(typeof ready!=='undefined'?ready:'?')+'  inGame='+window.__inGame+'  paused='+(typeof paused!=='undefined'?paused:'?')+'\n';
       txt+='updP='+(typeof updP)+'  moveAndCollide='+(typeof moveAndCollide)+'\n';
-      try{ txt+='curFloor='+curFloor+'  inBuilding='+inBuilding+'  floorY='+floorY(curFloor)+'\n'; }catch(e){ txt+='楼层: '+e.message+'\n'; }
-    }catch(e){ txt+='取值异常: '+e.message+'\n'; }
+      try{ txt+='curFloor='+curFloor+'  inBuilding='+inBuilding+'  floorY='+floorY(curFloor)+'\n'; }catch(e){ txt+=T('楼层: ')+e.message+'\n'; }
+    }catch(e){ txt+=T('取值异常: ')+e.message+'\n'; }
     const tb=cs(get('topbar')), vl=cs(get('viewLayer')), hud=cs(get('hud'));
     txt+='--- 层级 ---\n';
     txt+='hud z='+(hud?hud.zIndex:'?')+' pe='+(hud?hud.pointerEvents:'?')+'\n';
@@ -16689,7 +17235,7 @@ try{ if(typeof fontWarmup==='function') fontWarmup(); }catch(e){}
     if(jz){
       const r=jz.getBoundingClientRect();
       const csj=cs(jz);
-      txt+='joyZone z='+(csj?csj.zIndex:'?')+' clip='+((csj&&csj.clipPath)||'无')+'\n';
+      txt+='joyZone z='+(csj?csj.zIndex:'?')+' clip='+((csj&&csj.clipPath)||T('无'))+'\n';
       txt+='  rect='+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+'\n';
     }
     try{
@@ -16705,7 +17251,7 @@ try{ if(typeof fontWarmup==='function') fontWarmup(); }catch(e){}
       try{
         const hit=document.elementFromPoint(cx,cy);
         hitName=hit? (hit.id||hit.className||hit.tagName) : 'null';
-      }catch(e){ hitName='探测失败'; }
+      }catch(e){ hitName=T('探测失败'); }
       const okMark=(hitName===id)?'✓':'✗';
       txt+=okMark+' '+id+' @'+cx+','+cy+' -> '+hitName+'\n';
     }

@@ -140,7 +140,7 @@ function toggleProne(){
       if(P.pos.x>m.position.x-hw-0.4 && P.pos.x<m.position.x+hw+0.4 &&
          P.pos.z>m.position.z-hd-0.4 && P.pos.z<m.position.z+hd+0.4){ blocked=true; break; }
     }
-    if(blocked){ toast('上面太低，站不起来'); sfxDeny(); return; }
+    if(blocked){ toast(T('上面太低，站不起来')); sfxDeny(); return; }
     P.prone=false;
   }else{
     P.prone=true;

@@ -94,7 +94,7 @@ function updDoors(dt){
     const el=$('doorHint');
     if(el){
       el.style.display='block';
-      if(el.dataset.t!=='搜'){ el.dataset.t='搜';
+      if(el.dataset.t!==T('搜')){ el.dataset.t=T('搜');
         el.innerHTML='<b>E</b> 搜索 '+CONTAINER_NAME[nc.type].replace(/^\S+\s/,''); }
     }
   }
@@ -110,7 +110,7 @@ function updDoors(dt){
   if(nearDoor){
     const el=$('doorHint');
     if(el){
-      const txt=(nearDoor.open?'关门':'开门');
+      const txt=(nearDoor.open?T('关门'):T('开门'));
       if(el.dataset.t!==txt){
         el.dataset.t=txt;
         el.innerHTML='<b>E</b> '+txt;
@@ -400,9 +400,9 @@ const BBALL = {
 };
 /* 奖励表：环数 -> 现金 + 可选物资 */
 const BHOOP_REWARD = {
-  1: { cash:220, item:'ammo_rifle', n:12, txt:'空心！' },
-  2: { cash:120, item:'bandage',    n:2,  txt:'擦框入网' },
-  3: { cash: 60, item:'ammo_pistol',n:8,  txt:'打板弹进' },
+  1: { cash:220, item:'ammo_rifle', n:12, txt:T('空心！') },
+  2: { cash:120, item:'bandage',    n:2,  txt:T('擦框入网') },
+  3: { cash: 60, item:'ammo_pistol',n:8,  txt:T('打板弹进') },
 };
 /* 造篮板 + 篮筐 + 篮网（几何只在开局建一次） */
 function buildBasketball(){
@@ -491,11 +491,11 @@ function buildBasketball(){
    真正的难度来自「站得远就要抬得高」—— 抛物线会自然惩罚乱投。 */
 function shootBall(){
   if(!P.alive || !window.__inGame) return false;
-  if(BBALL.shots>=BBALL.LIMIT_SHOTS){ toast('本局投篮次数用完了'); sfxDeny(); return true; }
-  if(!BBALL.held){ toast('球还在飞'); sfxDeny(); return true; }
+  if(BBALL.shots>=BBALL.LIMIT_SHOTS){ toast(T('本局投篮次数用完了')); sfxDeny(); return true; }
+  if(!BBALL.held){ toast(T('球还在飞')); sfxDeny(); return true; }
   const H=BBALL.hoop;
   const d=Math.hypot(H.x-P.pos.x, H.z-P.pos.z);
-  if(d>26){ toast('离篮筐太远了'); sfxDeny(); return true; }
+  if(d>26){ toast(T('离篮筐太远了')); sfxDeny(); return true; }
   /* 出球点：眼睛前方 0.6 米、略微低于视线 */
   const yaw=P.yaw;
   const ox=P.pos.x - Math.sin(yaw)*0.6;
@@ -521,7 +521,7 @@ function shootBall(){
     if(v>32) continue;            // 太快就不讲道理了
     best={a,v}; break;
   }
-  if(!best){ toast('这个位置投不进'); sfxDeny(); return true; }
+  if(!best){ toast(T('这个位置投不进')); sfxDeny(); return true; }
   /* 把解出的速度分解到世界坐标：朝向篮筐 */
   const dx=(H.x-P.pos.x), dz=(H.z-P.pos.z);
   const dl=Math.hypot(dx,dz)||1;
@@ -563,7 +563,7 @@ function updBasketball(dt){
     p.y=0.12;
     if(!bb.scored && bb.t>0.25){
       /* 球落地还没进 —— 也算一次「没投进」，球滚回来 */
-      try{ toast('没进'); }catch(e){}
+      try{ toast(T('没进')); }catch(e){}
     }
     BBALL.ball=null;
     BBALL.held=true;
@@ -595,13 +595,13 @@ function onBasketScore(ring){
       if(typeof bagAdd==='function') ok=bagAdd(R.item, R.n);
       const it=(typeof SHOP_ITEMS!=='undefined')?SHOP_ITEMS[R.item]:null;
       if(ok && it) gotItem=' + '+it.name+'×'+R.n;
-      else if(!ok) gotItem='（背包已满，物资没拿到）';
+      else if(!ok) gotItem=T('（背包已满，物资没拿到）');
     }catch(e){ console.error('basket reward item', e); }
   }
   const stars='★'.repeat(4-ring);   // 1 环 3 星，3 环 1 星
-  try{ toast(stars+' '+R.txt+' · '+(ring)+' 环'+(cash?' +¥'+cash:'')+gotItem); }catch(e){}
+  try{ toast(stars+' '+R.txt+' · '+(ring)+T(' 环')+(cash?' +¥'+cash:'')+gotItem); }catch(e){}
   /* 记一次日志，方便排查奖励是否真的触发 */
-  try{ if(typeof dlog==='function') dlog('basket', ring+'环 cash+'+cash); }catch(e){}
+  try{ if(typeof dlog==='function') dlog('basket', ring+T('环 cash+')+cash); }catch(e){}
 }
 /* 站进篮球场提示 + 每帧维护篮网摆动 */
 function updBasketHint(){
@@ -651,11 +651,27 @@ function buildInterior(){
   return buildSideBuildings();
 }
 function buildSideBuildings(){
+  /* ============ 【主楼部分必须整段跳过】============
+     这个函数原本是「主楼一层 + 东西楼 + 行政楼」三合一。
+     主楼后来改成五层（u_floors.js 的 buildFloors），但这个函数里的
+     主楼部分【从来没被删掉】—— 上面那句 `return buildSideBuildings()`
+     只是跳过了「主楼二层套装」的一半，地板、天花板、课桌、黑板、柜子、
+     顶灯全都还在 y≈0 处铺着，和 B2 层（地板也在 y=0）叠在一起。
+     玩家进楼看到的就是：
+       · 天花板压在 3.42 米，而 1F 的层高是 3.4 —— 两层楼板贴在一起；
+       · 课桌、黑板、柜子浮在 1F 地板正上方几十厘米处穿模；
+       · 走到 B2 会撞到「不属于这一层」的家具。
+     这就是「室内一堆 bug」的主因之一。
+     现在把主楼整段用 if(false) 关掉，只保留东西楼与行政楼。
+     要恢复单层主楼，把 MAIN_ENABLED 改 true 即可（同时删掉 buildFloors）。
+     ============================================ */
+  const MAIN_ENABLED = false;
+  const mainZ0=-29, mainZ1=-15;        // 内部可用范围
+  const mainX0=-29, mainX1=29;
+  if(MAIN_ENABLED){
   /* ---- 主教学楼一层（x:-30..30，z:-30..-14） ----
      门洞在 x=0、z=-14，所以正对门的中轴要留出通道。
      两侧各摆 2 排课桌，中间当走廊。 */
-  const mainZ0=-29, mainZ1=-15;        // 内部可用范围
-  const mainX0=-29, mainX1=29;
   /* 地板：淡淡的水磨石灰，比外墙浅一档，进门有明暗对比 */
   box(mainX1-mainX0, .1, mainZ1-mainZ0, 0xb9b3a6,
       (mainX0+mainX1)/2, -0.05, (mainZ0+mainZ1)/2, true);
@@ -694,6 +710,7 @@ function buildSideBuildings(){
       box(1.2,2.0,.6,0x6a7a8a, cx, 1.0, -20+i*2.2, false);
     }
   }
+  }  /* ← 关闭 if(MAIN_ENABLED)：主楼交给 u_floors.js 的五层系统 */
   /* ---- 东/西教学楼一层（各 16 宽 32 深，内部更窄） ---- */
   /* 东楼本体 x:-42..-26、z:-14..18，门在西侧墙面 x=-26 */
   const ewX0=-41, ewX1=-27, ewZ0=-13, ewZ1=17;
@@ -908,7 +925,7 @@ const LOOT_TABLES={
     ['med_kit',16,1,1], ['grenade',4,1,1],
   ],
 };
-const CONTAINER_NAME={ box:'📦 纸箱', locker:'🗄️ 铁柜', med:'🧰 医疗柜' };
+const CONTAINER_NAME={ box:T('📦 纸箱'), locker:T('🗄️ 铁柜'), med:T('🧰 医疗柜') };
 const CONTAINER_COLOR={ box:0x8a6a3f, locker:0x5a6470, med:0xd8d2c4 };
 
 /* 按权重从战利品表抽 n 件（允许重复，同类合并数量） */
@@ -960,7 +977,7 @@ let cacheContainer=null;   // 当前打开的容器
 function openContainer(c){
   cacheContainer=c;
   const el=$('lootBox'); if(!el) return;
-  const ti=$('lbTitle'); if(ti) ti.textContent=CONTAINER_NAME[c.type]||'📦 容器';
+  const ti=$('lbTitle'); if(ti) ti.textContent=CONTAINER_NAME[c.type]||T('📦 容器');
   paintContainer();
   el.style.display='';
   sfxUI();
@@ -991,7 +1008,7 @@ function paintContainer(){
     node.onclick=()=>{ takeLoot(node.dataset.loot); };
   });
   const tip=$('lbTip');
-  if(tip) tip.textContent='点物品拿取 · 背包 '+pouchUsed()+'/'+P.bagCap;
+  if(tip) tip.textContent=T('点物品拿取 · 背包 ')+pouchUsed()+'/'+P.bagCap;
 }
 /* 从容器拿一件物品进背包。
    优先塞背包；背包满了如果胸挂能收就进胸挂（医疗/弹药正好是胸挂能收的），
@@ -1006,7 +1023,7 @@ function takeLoot(id){
     if(!P.chestPouch[id]) P.chestPouch[id]=0;
     P.chestPouch[id]++; src='chest';
   }
-  if(!src){ sfxDeny(); toast('背包和胸挂都满了'); return; }
+  if(!src){ sfxDeny(); toast(T('背包和胸挂都满了')); return; }
   c.items[id]--;
   if(c.items[id]<=0) delete c.items[id];
   /* 【来源标记】搜来的东西记一笔，撤离后卖价更高。 */
@@ -1017,7 +1034,7 @@ function takeLoot(id){
   if(!Object.keys(c.items).length){
     c.opened=true;
     if(c.lid){ c.lid.rotation.x=-0.5; c.lid.position.y+=0.1; }
-    toast('已搜空 '+CONTAINER_NAME[c.type]);
+    toast(T('已搜空 ')+CONTAINER_NAME[c.type]);
     setTimeout(closeContainer,350);
   }
 }
@@ -1176,7 +1193,7 @@ function initGM(){
     /* 用原生 prompt：这个面板就是给开发者自己用的，
        为了它引入一个自制弹窗不划算。 */
     const cur=String(P.ammo.cash|0);
-    const v=(typeof prompt==='function') ? prompt('设定资金（当前 '+cur+'）', cur) : null;
+    const v=(typeof prompt==='function') ? prompt(T('设定资金（当前 ')+cur+'）', cur) : null;
     if(v!==null && v!==undefined && v!=='') gmSetCash(v);
   });
   const hideBtn=document.getElementById('gmHide');
@@ -1267,6 +1284,6 @@ function gmCountHit(){
   if(_gmCount>=GM_HITS){
     _gmCount=0;
     gmToggle(true);
-    try{ toast('GM 面板已解锁'); }catch(e){}
+    try{ toast(T('GM 面板已解锁')); }catch(e){}
   }
 }

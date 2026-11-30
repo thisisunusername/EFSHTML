@@ -88,7 +88,7 @@ function refreshHUD(){
     else am.textContent=(P.ammo[ak]|0);
   }
   if(ar){
-    if(rk===null) ar.textContent='近战';
+    if(rk===null) ar.textContent=T('近战');
     /* 【备弹取值修正】原来写的是 `(P.ammo[rk]|0)||(P.ammo.ammo|0)`，
        用 `||` 做兜底 —— 但 0 是 falsy，于是「这类备弹真的为 0」时
        会跳去读通用池 P.ammo.ammo（新手初始 90），
@@ -211,7 +211,7 @@ function medTotalCount(){
      3. 找不到刚好够的，就选当前能用的、heal 最大的那个（救命优先）。
    这样玩家连点治疗时，不会因为一个绷带把急救包浪费掉。 */
 function medQuickUse(){
-  if(P.hp>=100){ sfxDeny(); toast('生命已满'); return false; }
+  if(P.hp>=100){ sfxDeny(); toast(T('生命已满')); return false; }
   const need=100-P.hp;
   const cands=[];
   const scan=(box,src)=>{
@@ -223,7 +223,7 @@ function medQuickUse(){
   };
   scan(P.chestPouch,'chest');   // 胸挂先入列
   scan(P.pouch,'bag');
-  if(!cands.length){ sfxDeny(); toast('没有可用的药'); return false; }
+  if(!cands.length){ sfxDeny(); toast(T('没有可用的药')); return false; }
   // 刚好够补满的里挑最便宜的；否则挑 heal 最大的
   const enough=cands.filter(c=>c.heal>=need);
   let pick;
@@ -328,7 +328,7 @@ function showTouchUI(){
   window.__joyEnabled=true;   // 允许 document 兜底监听接管左半屏
   buildWpnBar();
   setWpnBarVisible(true);
-  const tip=$('htip'); if(tip) tip.textContent='📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战';
+  const tip=$('htip'); if(tip) tip.textContent=T('📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战');
 }
 /* 主菜单/死亡界面时把摇杆和操作按钮收起来。
    之前 #joyZone 是常驻 display:block，层级还压在菜单之上，
@@ -711,7 +711,7 @@ function bindUI(){
      重载后 autoSaveLoad() 会把旧档读回来，等于「重置完了还是原来的数据」。
      所以必须先清档再重载。 */
   bindBtn('btnReset', ()=>{
-    if(!confirm('确认重置所有数据？')) return;
+    if(!confirm(T('确认重置所有数据？'))) return;
     try{ if(typeof autoSaveClear==='function') autoSaveClear(); }catch(e){}
     try{ if(typeof localStorage!=='undefined') localStorage.removeItem('efs_fps_save_v1'); }catch(e){}
     location.reload();
@@ -932,7 +932,7 @@ const joyZone=$('joyZone'), joyBase=$('joyBase'), joyStick=$('joyStick');
         startJoy(t.clientX,t.clientY);
       }
       const tip=$('htip');
-      if(tip){ tip.classList.remove('hide'); tip.textContent='🎮 摇杆已激活 · 拖动移动'; }
+      if(tip){ tip.classList.remove('hide'); tip.textContent=T('🎮 摇杆已激活 · 拖动移动'); }
       e.preventDefault();
     }, {passive:false});
     joyZone.addEventListener('touchmove',e=>{
@@ -1063,7 +1063,7 @@ const joyZone=$('joyZone'), joyBase=$('joyBase'), joyStick=$('joyStick');
       else aimBtn.classList.remove('active');
     }
     const tip=$('htip');
-    if(tip) tip.textContent = P.aiming ? '🔭 开镜中 · 再点一次退出' : '📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战';
+    if(tip) tip.textContent = P.aiming ? T('🔭 开镜中 · 再点一次退出') : T('📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战');
   };
   if(aimBtn){
     const toggle=(e)=>{
@@ -1742,7 +1742,7 @@ function buildGunsmith(){
 
     /* ---- 配件槽 ---- */
     const slots=gunSlotsOf(gid);
-    const SLOT_LABEL={scope:'瞄准镜',frontgrip:'前握把',stock:'枪托',muzzle:'枪口',mag:'弹匣',trigger:'扳机'};
+    const SLOT_LABEL={scope:T('瞄准镜'),frontgrip:T('前握把'),stock:T('枪托'),muzzle:T('枪口'),mag:T('弹匣'),trigger:T('扳机')};
     h+='<div style="font-size:12px;font-weight:700;color:#9aa3b2;margin:12px 0 6px">'+T('配件槽')+'</div>';
     for(const slot of slots){
       const mid=gunModId(gid, slot);
@@ -1891,24 +1891,24 @@ function buyItem(id){
      补上大括号，把 return 真正关回 if 里。 */
   const it=SHOP_ITEMS[id];
   if(!it){ saveTick(); return; }
-  if(P.ammo.cash < it.price){ sfxDeny(); toast('货币不足'); saveTick(); return; }
+  if(P.ammo.cash < it.price){ sfxDeny(); toast(T('货币不足')); saveTick(); return; }
 
   const cat=it.cat;
   /* 装备类：直接穿戴（等同买完立刻装备），也记一份进仓库 */
   if(cat==='helmet'){
     P.ammo.cash-=it.price;
     P.equip.helmet=id; P.helmetDur=it.dur;
-    sfxBuy(); toast('已装备 '+it.name); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('已装备 ')+it.name); refreshHUD(); buildShop(); saveTick(); return;
   }
   if(cat==='armor'){
     P.ammo.cash-=it.price;
     P.equip.armorVest=id; P.vestDur=it.dur;
-    sfxBuy(); toast('已装备 '+it.name); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('已装备 ')+it.name); refreshHUD(); buildShop(); saveTick(); return;
   }
   if(cat==='bag'){
     P.ammo.cash-=it.price;
     P.equip.backpack=id; P.bagCap=it.cap;
-    sfxBuy(); toast('背包装备成功，出击背包 '+it.cap+' 格'); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('背包装备成功，出击背包 ')+it.cap+T(' 格')); refreshHUD(); buildShop(); saveTick(); return;
   }
   /* 【新加的四个装备槽】
      主武器/手枪/副武器/胸挂都直接穿上，因为它们只有在装备槽里才有意义。
@@ -1919,10 +1919,10 @@ function buyItem(id){
     const slot=stashSlotOf(id);
     if(slot && !P.equip[slot]){
       P.equip[slot]=id;
-      sfxBuy(); toast('已装备 '+it.name); refreshHUD(); buildShop(); saveTick(); return;
+      sfxBuy(); toast(T('已装备 ')+it.name); refreshHUD(); buildShop(); saveTick(); return;
     }
     stashAdd(id,1);
-    sfxBuy(); toast('买下 '+it.name+' → 仓库'); refreshHUD(); buildShop(); saveTick(); return;
+    sfxBuy(); toast(T('买下 ')+it.name+T(' → 仓库')); refreshHUD(); buildShop(); saveTick(); return;
   }
 
   /* 【武器皮肤】买完立刻套到当前手持的主武器上。
@@ -1938,14 +1938,14 @@ function buyItem(id){
     if(!target && P.equip && P.equip.secondary) target=P.equip.secondary;
     if(!target){
       /* 一把枪都没有，不允许买，不然花了钱什么都看不到 */
-      toast('先买一把枪再买皮肤'); sfxDeny(); buildShop(); saveTick(); return;
+      toast(T('先买一把枪再买皮肤')); sfxDeny(); buildShop(); saveTick(); return;
     }
     P.ammo.cash-=it.price;
     stashAdd(id,1);
     if(typeof setSkin==='function') setSkin(target, skinId);
     if(typeof _modelCache==='object') _modelCache.key=null;
     sfxBuy();
-    toast('皮肤已应用 '+(SHOP_ITEMS[target]?SHOP_ITEMS[target].name:'')+' · '+it.name);
+    toast(T('皮肤已应用 ')+(SHOP_ITEMS[target]?SHOP_ITEMS[target].name:'')+' · '+it.name);
     refreshHUD(); buildShop(); saveTick(); return;
   }
   /* 【枪配件】进仓库，之后到「改枪台」装到具体的枪上。
@@ -1963,9 +1963,9 @@ function buyItem(id){
   if(cat==='ammo'){
     const key=it.ammo;
     P.ammo[key]=(P.ammo[key]||0)+it.count;
-    sfxBuy(); toast(it.name+' +'+it.count+' → 仓库');
+    sfxBuy(); toast(it.name+' +'+it.count+T(' → 仓库'));
   }else{
-    sfxBuy(); toast('买下 '+it.name+' → 仓库');
+    sfxBuy(); toast(T('买下 ')+it.name+T(' → 仓库'));
   }
   refreshHUD(); buildShop(); saveTick(); return;
 }
@@ -2022,7 +2022,7 @@ function stashTake(id, n){
   if(!(P.stash[id]>0)) return false;
   const move = Math.min(cnt, P.stash[id]);
   /* 出击包按格算：新物品要占一格 */
-  if(!(P.pouch[id]>0) && pouchUsed()>=P.bagCap){ toast('出击背包已满（'+P.bagCap+' 格）'); sfxDeny(); return false; }
+  if(!(P.pouch[id]>0) && pouchUsed()>=P.bagCap){ toast(T('出击背包已满（')+P.bagCap+T(' 格）')); sfxDeny(); return false; }
   /* 统一走 stashConsume：它会把「搜来的」账本一起扣掉，
      避免背包里的搜来物撤离回来后被当成自购品。 */
   if(!stashConsume(id, move)) return false;
@@ -2127,14 +2127,14 @@ function doSellSelected(){
     cnt+=n;
   }
   if(!cnt){
-    if(lockedSkipped>0) toast('战术小刀是固定装备，不能出售');
-    else toast('没有选中物品');
+    if(lockedSkipped>0) toast(T('战术小刀是固定装备，不能出售'));
+    else toast(T('没有选中物品'));
     sfxDeny(); return;
   }
   P.ammo.cash=(P.ammo.cash|0)+total;
   sellSel={}; sellMode=false;
   sfxBuy();
-  toast('卖出 '+cnt+' 件 · +¥'+total);
+  toast(T('卖出 ')+cnt+T(' 件 · +¥')+total);
   saveTick();
   buildStashNew(); refreshHUD();
 }
@@ -2219,7 +2219,7 @@ function buildStashNew(){
     +'</div>';
   if(sellMode){
     h+='<div class="stksellhint">'
-      +'点物品选中 · 黄色边框是搜来的（¥溢价）· 点击确认卖出'
+      +T('点物品选中 · 黄色边框是搜来的（¥溢价）· 点击确认卖出')
       +'</div>';
   }
 
@@ -2278,7 +2278,7 @@ function buildStashNew(){
     } else {
       /* 已经在选择模式：这个按钮此时变成「确认卖出」 */
       const n=Object.keys(sellSel).length;
-      if(!n){ toast('先点物品选中'); sfxDeny(); return; }
+      if(!n){ toast(T('先点物品选中')); sfxDeny(); return; }
       let total=0;
       for(const id in sellSel){
         const c=sellSel[id]|0;
@@ -2286,7 +2286,7 @@ function buildStashNew(){
         const loot=Math.min(c, P.looted[id]|0), bought=c-loot;
         total+=Math.floor(loot*base*SELL_LOOT_MUL + bought*base*SELL_BOUGHT_MUL);
       }
-      if(confirm('确认卖出 '+n+' 种物品？共可得 ¥'+total)) doSellSelected();
+      if(confirm(T('确认卖出 ')+n+T(' 种物品？共可得 ¥')+total)) doSellSelected();
     }
   };
   const sc=$('stkSellCancel');
@@ -2328,7 +2328,7 @@ function buildStashNew(){
         stashAdd(cur,1);
         P.equip[k]=null;
         if(k==='primary'||k==='secondary'||k==='melee') P.inv.gun=true;
-        toast('已卸下');
+        toast(T('已卸下'));
         saveTick();
         buildStashNew();
       }
@@ -2358,15 +2358,15 @@ function buildStashNew(){
         stashConsume(id);   // 同步搜来账本（见 stashConsume 注释）
         /* 背包要重算容量 */
         if(slot==='backpack'){ P.bagCap=it.cap||24; }
-        toast('已装备 '+(it.name||''));
+        toast(T('已装备 ')+(it.name||''));
         saveTick();
         buildStashNew(); refreshHUD();
         return;
       }
 
       /* 消耗品：放进出击背包 */
-      if(P.bagCap<=0){ toast('没有背包，装不了东西'); sfxDeny(); return; }
-      if(pouchUsed()>=P.bagCap){ toast('背包满了'); sfxDeny(); return; }
+      if(P.bagCap<=0){ toast(T('没有背包，装不了东西')); sfxDeny(); return; }
+      if(pouchUsed()>=P.bagCap){ toast(T('背包满了')); sfxDeny(); return; }
       /* 容量：物品本身占 1 格，一次放 1 个 */
       if(stashTake(id,1)){
         bagAdd(id,1);
@@ -2424,12 +2424,12 @@ function modTargetSlot(modId){
 /* 把配件拖到武器上 = 安装到那把枪的对应槽位 */
 function dragModOnto(modId, slotKey){
   const gid=P.equip[slotKey];
-  if(!gid){ sfxDeny(); toast('这个槽没装枪'); return false; }
+  if(!gid){ sfxDeny(); toast(T('这个槽没装枪')); return false; }
   const md=GUN_MODS[modId];
   if(!md){ return false; }
   const list=GUN_SLOTS[gid]||[];
   if(list.indexOf(md.slot)<0){
-    sfxDeny(); toast(SHOP_ITEMS[gid]?SHOP_ITEMS[gid].name:gid+' 没有 '+md.slot+' 位置');
+    sfxDeny(); toast(SHOP_ITEMS[gid]?SHOP_ITEMS[gid].name:gid+T(' 没有 ')+md.slot+T(' 位置'));
     return false;
   }
   gunMount(gid, md.slot, modId);
@@ -2497,7 +2497,7 @@ function bindStashDrag(root){
       } else {
         const tk=modTargetSlot(id);
         if(tk){ dragModOnto(id, tk); }
-        else { sfxDeny(); toast('拖到主武器或手枪上才能装'); }
+        else { sfxDeny(); toast(T('拖到主武器或手枪上才能装')); }
       }
     };
     cell.addEventListener('pointerdown', onDown);
@@ -2522,8 +2522,8 @@ function toggleBag(){
     /* 【诊断】以前这里是静默 return —— 如果 DOM 里真没有 #bag，
        玩家点背包就是「毫无反应」，完全没法判断原因。
        现在给个明确提示，至少知道是容器丢了。 */
-    console.error('toggleBag: #bag 容器不存在');
-    try{ toast('背包面板缺失（#bag 未找到）'); }catch(e){}
+    console.error(T('toggleBag: #bag 容器不存在'));
+    try{ toast(T('背包面板缺失（#bag 未找到）')); }catch(e){}
     return;
   }
   const opening = b.style.display!=='flex';
@@ -2742,7 +2742,7 @@ function useItem(id, src){
   if(!from){ sfxDeny(); return; }
   const box = (from==='chest') ? P.chestPouch : P.pouch;
   if(it.heal){
-    if(P.hp>=100){ sfxDeny(); toast('生命已满'); return; }
+    if(P.hp>=100){ sfxDeny(); toast(T('生命已满')); return; }
     box[id]--; if(box[id]<=0) delete box[id];
     P.hp=Math.min(100,P.hp+it.heal);
     sfxPickup(); toast(it.name+' +'+it.heal+' HP');
@@ -2750,7 +2750,7 @@ function useItem(id, src){
   }
   if(id==='grenade'||id==='flashbang'||id==='smoke'){
     box[id]--; if(box[id]<=0) delete box[id];
-    sfxPickup(); toast('已投掷 '+it.name); buildBagNew(); return;
+    sfxPickup(); toast(T('已投掷 ')+it.name); buildBagNew(); return;
   }
   /* 【弹药物品】点一下就把备弹补到对应枪里。
      以前弹药走到这里只会提示「局内无法直接使用」，
@@ -2760,16 +2760,16 @@ function useItem(id, src){
     const add=it.count||30;
     P.ammo[key]=(P.ammo[key]|0)+add;
     box[id]--; if(box[id]<=0) delete box[id];
-    sfxPickup(); toast('装填 '+it.name+' +'+add);
+    sfxPickup(); toast(T('装填 ')+it.name+' +'+add);
     refreshHUD(); buildBagNew(); return;
   }
   /* 【装备类】这里不允许换装（换装是局外仓库的事），
      但要明确告诉玩家为什么点了没用，而不是静默失败。 */
   if(it.cat==='gun'||it.cat==='pistol'||it.cat==='melee'
      || it.cat==='chest'||it.cat==='backpack'||it.cat==='helmet'||it.cat==='vest'){
-    toast(it.name+'：局内不能换装，回仓库再装备'); sfxDeny(); return;
+    toast(it.name+T('：局内不能换装，回仓库再装备')); sfxDeny(); return;
   }
-  toast(it.name+' 局内无法直接使用'); sfxDeny();
+  toast(it.name+T(' 局内无法直接使用')); sfxDeny();
 }
 
 /* ================= 小地图 =================
@@ -2785,20 +2785,20 @@ const MM_X0=-64, MM_X1=82, MM_Z0=-52, MM_Z1=74;
 /* 校园里几块主要建筑，直接用矩形近似（和 b_world.js 的 box 尺寸一致）。
    x,z 是盒子中心，w,d 是宽/深，n 是名字。 */
 const MM_BUILDINGS=[
-  {x:0,   z:-22, w:60, d:16, n:'主楼'},      // box(60,14,16, 0,-22)
-  {x:-34, z:2,   w:16, d:32, n:'西楼'},      // box(16,14,32, -34,2)
-  {x:34,  z:2,   w:16, d:32, n:'东楼'},      // box(16,14,32, 34,2)
-  {x:0,   z:26,  w:34, d:15, n:'行政楼'},    // box(34,11,15, 0,26)
-  {x:16,  z:34,  w:86, d:52, n:'操场'},      // groundDeco(86,52, 16,34)
-  {x:58,  z:18,  w:26, d:22, n:'体育馆'},    // 体育馆在操场东侧
+  {x:0,   z:-22, w:60, d:16, n:T('主楼')},      // box(60,14,16, 0,-22)
+  {x:-34, z:2,   w:16, d:32, n:T('西楼')},      // box(16,14,32, -34,2)
+  {x:34,  z:2,   w:16, d:32, n:T('东楼')},      // box(16,14,32, 34,2)
+  {x:0,   z:26,  w:34, d:15, n:T('行政楼')},    // box(34,11,15, 0,26)
+  {x:16,  z:34,  w:86, d:52, n:T('操场')},      // groundDeco(86,52, 16,34)
+  {x:58,  z:18,  w:26, d:22, n:T('体育馆')},    // 体育馆在操场东侧
   /* ---- 校园扩建（x_campus.js）：小地图上也要能看出来 ---- */
-  {x:-50, z:-35, w:10, d:18, n:'宿舍A'},
-  {x:-50, z:-6,  w:10, d:18, n:'宿舍B'},
-  {x:-50, z:46,  w:16, d:20, n:'食堂'},
-  {x:70,  z:-20, w:12, d:26, n:'图书馆'},
-  {x:8,   z:-43, w:4.4,d:4.4,n:'传达室'},
-  {x:-30, z:-38, w:24, d:12, n:'停车场'},
-  {x:46,  z:-38, w:12, d:10, n:'车棚'}
+  {x:-50, z:-35, w:10, d:18, n:T('宿舍A')},
+  {x:-50, z:-6,  w:10, d:18, n:T('宿舍B')},
+  {x:-50, z:46,  w:16, d:20, n:T('食堂')},
+  {x:70,  z:-20, w:12, d:26, n:T('图书馆')},
+  {x:8,   z:-43, w:4.4,d:4.4,n:T('传达室')},
+  {x:-30, z:-38, w:24, d:12, n:T('停车场')},
+  {x:46,  z:-38, w:12, d:10, n:T('车棚')}
 ];
 let mmCtx=null, mmLast=0;
 
@@ -2837,7 +2837,7 @@ function drawMiniMap(now){
   /* 建筑：灰米色矩形 + 描边 */
   for(let i=0;i<MM_BUILDINGS.length;i++){
     const b=MM_BUILDINGS[i];
-    if(b.n==='操场') continue;   // 上面已经画过
+    if(b.n===T('操场')) continue;   // 上面已经画过
     const [bx,bz]=mmProject(b.x-b.w/2, b.z-b.d/2, W,H);
     const bw=b.w/(MM_X1-MM_X0)*W, bh=b.d/(MM_Z1-MM_Z0)*H;
     g.fillStyle='rgba(196,184,158,.82)';
@@ -2920,7 +2920,7 @@ function drawMiniMap(now){
   /* 底部小字：根据玩家位置提示当前所在区域，顺便当方位参考 */
   const lb=$('mmLabel');
   if(lb){
-    let zone='校园';
+    let zone=T('校园');
     if(P && P.pos){
       const x=P.pos.x, z=P.pos.z;
       /* 【判定顺序】必须从小到大、从具体到笼统。
@@ -2929,22 +2929,22 @@ function drawMiniMap(now){
          甚至校门口都被标成「操场」。现在全部改成矩形包含判断，
          并且把建筑排在操场前面 —— 站在楼里就该显示楼名。 */
       const inRect=(cx,cz,w,d)=>Math.abs(x-cx)<=w/2 && Math.abs(z-cz)<=d/2;
-      if(inRect(0,-22,60,16))        zone='主楼';
-      else if(inRect(-34,2,16,32))   zone='西楼';
-      else if(inRect(34,2,16,32))    zone='东楼';
-      else if(inRect(0,26,34,15))    zone='行政楼';
-      else if(inRect(58,18,26,22))   zone='体育馆';
+      if(inRect(0,-22,60,16))        zone=T('主楼');
+      else if(inRect(-34,2,16,32))   zone=T('西楼');
+      else if(inRect(34,2,16,32))    zone=T('东楼');
+      else if(inRect(0,26,34,15))    zone=T('行政楼');
+      else if(inRect(58,18,26,22))   zone=T('体育馆');
       /* 校园扩建：新建筑要有自己的区域名，否则 HUD 上一直显示「操场」 */
-      else if(inRect(-50,-35,10,18)) zone='宿舍A';
-      else if(inRect(-50,-6,10,18))  zone='宿舍B';
-      else if(inRect(-50,46,16,20))  zone='食堂';
-      else if(inRect(70,-20,12,26))  zone='图书馆';
-      else if(inRect(8,-43,4.4,4.4)) zone='传达室';
-      else if(inRect(-30,-38,24,12)) zone='停车场';
-      else if(inRect(46,-38,12,10))  zone='车棚';
-      else if(z<-40)                 zone='校门口';
-      else if(inRect(16,34,86,52))   zone='操场';
-      else if(z>44)                  zone='北场地';
+      else if(inRect(-50,-35,10,18)) zone=T('宿舍A');
+      else if(inRect(-50,-6,10,18))  zone=T('宿舍B');
+      else if(inRect(-50,46,16,20))  zone=T('食堂');
+      else if(inRect(70,-20,12,26))  zone=T('图书馆');
+      else if(inRect(8,-43,4.4,4.4)) zone=T('传达室');
+      else if(inRect(-30,-38,24,12)) zone=T('停车场');
+      else if(inRect(46,-38,12,10))  zone=T('车棚');
+      else if(z<-40)                 zone=T('校门口');
+      else if(inRect(16,34,86,52))   zone=T('操场');
+      else if(z>44)                  zone=T('北场地');
     }
     /* 【国际化】zone 保留中文原申作为 key（不要先翻再存），
        每次渲染即时调 T()。这样切语言后不需要重建小地图，
@@ -3003,7 +3003,7 @@ function settleExfil(){
   /* 撤离时如果搜索面板还开着，要关掉 —— 否则下一局开局就顶着
      上一局的箱子面板，看着像 bug。 */
   try{ if(typeof closeContainer==='function') closeContainer(); }catch(e){}
-  toast('撤离成功！带回 '+gained+' 件物品');
+  toast(T('撤离成功！带回 ')+gained+T(' 件物品'));
 }
 /* 阵亡：局内背包和装备全部丢失（搜打撤的风险） */
 function settleDeath(){
@@ -3133,7 +3133,7 @@ function __bindMenuFallback(){
         }
         case 'btnPickSave': { const f=$('saveFile'); if(f) f.click(); break; }
         case 'btnReset':
-          if(!confirm('确认重置所有数据？')) return;
+          if(!confirm(T('确认重置所有数据？'))) return;
           try{ if(typeof autoSaveClear==='function') autoSaveClear(); }catch(x){}
           try{ localStorage.removeItem('efs_fps_save_v1'); }catch(x){}
           location.reload();
@@ -3217,7 +3217,7 @@ function __bindMenuFallback(){
   const resetBtn=$('btnReset');
   if(resetBtn && !resetBtn.onclick){
     resetBtn.onclick=()=>{
-      if(!confirm('确认重置所有数据？')) return;
+      if(!confirm(T('确认重置所有数据？'))) return;
       try{ if(typeof autoSaveClear==='function') autoSaveClear(); }catch(e){}
       try{ localStorage.removeItem('efs_fps_save_v1'); }catch(e){}
       location.reload();
@@ -3284,7 +3284,7 @@ function applyInputMode(mode, force){
     if(typeof endJoy==='function'){ try{ endJoy(); }catch(e){} }
     const tip=$('htip');
     if(tip){
-      tip.textContent='⌨️ WASD 移动 · E 互动 · 左键开火 · 右键瞄准 · Shift/右Shift 趴下 · Space 跳跃 · Ctrl+W 奔跑';
+      tip.textContent=T('⌨️ WASD 移动 · E 互动 · 左键开火 · 右键瞄准 · Shift/右Shift 趴下 · Space 跳跃 · Ctrl+W 奔跑');
       tip.classList.remove('hide');
       setTimeout(()=>tip.classList.add('hide'), 9000);
     }
@@ -3300,7 +3300,7 @@ function applyInputMode(mode, force){
     window.__joyEnabled=true;
     const tip=$('htip');
     if(tip){
-      tip.textContent='📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战';
+      tip.textContent=T('📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战');
       tip.classList.remove('hide');
       setTimeout(()=>tip.classList.add('hide'), 9000);
     }

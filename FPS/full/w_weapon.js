@@ -786,7 +786,7 @@ function initWeapon(){
        · weaponRoot 不存在 → 建一个
        · 已经存在但父节点不是当前 camera → 摘下来重新挂
      这样无论 init() 重建多少次相机，武器都能跟着新相机走。 */
-  if(!camera){ console.warn('initWeapon: camera 尚未创建，跳过'); return; }
+  if(!camera){ console.warn(T('initWeapon: camera 尚未创建，跳过')); return; }
 
   if(!weaponRoot){
     weaponRoot=new THREE.Group();
@@ -967,7 +967,7 @@ function switchSlot(slot, quiet){
   if(!WSLOTS.includes(slot)) return false;
   if(slot===P.slot) return false;
   if(!slotUsable(slot)){
-    if(!quiet) toast(slotName(slot)+'槽是空的');
+    if(!quiet) toast(slotName(slot)+T('槽是空的'));
     return false;
   }
   /* 换枪要打断换弹：换弹到一半切成别的枪，
@@ -980,13 +980,13 @@ function switchSlot(slot, quiet){
   syncWeapon();
   refreshHUD();
   refreshWpnBar();     // 底部切换条同步高亮
-  if(!quiet) toast('切到 '+slotName(slot));
+  if(!quiet) toast(T('切到 ')+slotName(slot));
   return true;
 }
 
 /* 中文名，给 HUD 和提示用 */
 function slotName(slot){
-  return slot==='primary'?'主武器':slot==='secondary'?'手枪':'副武器';
+  return slot==='primary'?T('主武器'):slot==='secondary'?T('手枪'):T('副武器');
 }
 function slotIcon(slot){
   return slot==='primary'?'🔫':slot==='secondary'?'🔫':'🔪';
@@ -1000,7 +1000,7 @@ function cycleSlot(){
     const s=WSLOTS[(cur+i)%WSLOTS.length];
     if(slotUsable(s)) return switchSlot(s);
   }
-  toast('没有可切换的武器');
+  toast(T('没有可切换的武器'));
   return false;
 }
 

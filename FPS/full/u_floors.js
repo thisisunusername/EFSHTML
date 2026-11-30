@@ -64,11 +64,11 @@
    【待确认】地下层在楼体下方，外面看不到，因为 setFloorVisible()
    只在 inBuilding 时显示当前层，楼外全隐藏。 */
 const FLOORS = [
-  { id:'2F',  name:'2F 教室层',   y:  3.4, order:0, desc:'教室 / 老师办公室 / 厕所 / 电闸室' },
-  { id:'1F',  name:'1F 小卖部层', y:  0.0, order:1, desc:'小卖部 / 校长办公室 / 厕所' },
-  { id:'B1',  name:'-1F 车库层',  y: -3.4, order:2, desc:'地下车库 / 校长的车 / 保安室' },
-  { id:'B2',  name:'-2F 工具层',  y: -6.8, order:3, desc:'工具房 / 制作室 / 主任办公室' },
-  { id:'B3',  name:'地下室',      y:-10.2, order:4, desc:'通到校外的楼梯（撤离点）' }
+  { id:'2F',  name:T('2F 教室层'),   y:  3.4, order:0, desc:T('教室 / 老师办公室 / 厕所 / 电闸室') },
+  { id:'1F',  name:T('1F 小卖部层'), y:  0.0, order:1, desc:T('小卖部 / 校长办公室 / 厕所') },
+  { id:'B1',  name:T('-1F 车库层'),  y: -3.4, order:2, desc:T('地下车库 / 校长的车 / 保安室') },
+  { id:'B2',  name:T('-2F 工具层'),  y: -6.8, order:3, desc:T('工具房 / 制作室 / 主任办公室') },
+  { id:'B3',  name:T('地下室'),      y:-10.2, order:4, desc:T('通到校外的楼梯（撤离点）') }
 ];
 /* 每层层高（米）。地板到天花板 3.4，留 0.6 给楼板厚度感。 */
 const FLOOR_H = 3.4;
@@ -123,19 +123,19 @@ const GRID_MAPS = (function(){
     gridCarve(g,32,10,36,16);gridCarve(g,34,9,34,9);
     gridCarve(g,38,10,42,16);gridCarve(g,40,9,40,9);
     M["2F"]={ w:w, h:h, g:g, rooms:[
-      {name:"教室",       x0:1, y0:1,  x1:7,  y1:5,  style:"class"},
-      {name:"老师办公室", x0:9, y0:1,  x1:14, y1:5,  style:"office"},
-      {name:"厕所",       x0:16,y0:1,  x1:20, y1:5,  style:"toilet"},
-      {name:"电闸室",     x0:22,y0:1,  x1:27, y1:5,  style:"utility"},
-      {name:"体育馆前厅", x0:29,y0:1,  x1:34, y1:5,  style:"gym"},
-      {name:"器材室",     x0:36,y0:1,  x1:42, y1:5,  style:"utility"},
-      {name:"走廊",       x0:1, y0:7,  x1:42, y1:8,  style:"corridor"},
-      {name:"大门厅",     x0:1, y0:10, x1:8,  y1:16, style:"hall"},
-      {name:"楼梯间",     x0:11,y0:10, x1:16, y1:16, style:"stairs"},
-      {name:"空教室",     x0:19,y0:10, x1:24, y1:16, style:"class"},
-      {name:"图书角",     x0:26,y0:10, x1:30, y1:16, style:"library"},
-      {name:"体育馆",     x0:32,y0:10, x1:36, y1:16, style:"gym"},
-      {name:"器材间",     x0:38,y0:10, x1:42, y1:16, style:"utility"}
+      {name:T("教室"),       x0:1, y0:1,  x1:7,  y1:5,  style:"class"},
+      {name:T("老师办公室"), x0:9, y0:1,  x1:14, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:16,y0:1,  x1:20, y1:5,  style:"toilet"},
+      {name:T("电闸室"),     x0:22,y0:1,  x1:27, y1:5,  style:"utility"},
+      {name:T("体育馆前厅"), x0:29,y0:1,  x1:34, y1:5,  style:"gym"},
+      {name:T("器材室"),     x0:36,y0:1,  x1:42, y1:5,  style:"utility"},
+      {name:T("走廊"),       x0:1, y0:7,  x1:42, y1:8,  style:"corridor"},
+      {name:T("大门厅"),     x0:1, y0:10, x1:8,  y1:16, style:"hall"},
+      {name:T("楼梯间"),     x0:11,y0:10, x1:16, y1:16, style:"stairs"},
+      {name:T("空教室"),     x0:19,y0:10, x1:24, y1:16, style:"class"},
+      {name:T("图书角"),     x0:26,y0:10, x1:30, y1:16, style:"library"},
+      {name:T("体育馆"),     x0:32,y0:10, x1:36, y1:16, style:"gym"},
+      {name:T("器材间"),     x0:38,y0:10, x1:42, y1:16, style:"utility"}
     ],
     objs:[
       {t:"item", x:12.5, y:2.5, id:"flag"},
@@ -160,15 +160,15 @@ const GRID_MAPS = (function(){
     gridCarve(g,17,10,22,16); gridCarve(g,19,9,19,9);
     gridCarve(g,24,10,30,16); gridCarve(g,27,9,27,9);
     M["1F"]={ w:w, h:h, g:g, rooms:[
-      {name:"小卖部",     x0:1, y0:1,  x1:7,  y1:5,  style:"shop"},
-      {name:"校长办公室", x0:9, y0:1,  x1:15, y1:5,  style:"office"},
-      {name:"厕所",       x0:17,y0:1,  x1:20, y1:5,  style:"toilet"},
-      {name:"厕所",       x0:22,y0:1,  x1:25, y1:5,  style:"toilet"},
-      {name:"走廊",       x0:1, y0:7,  x1:30, y1:8,  style:"corridor"},
-      {name:"楼梯间",     x0:1, y0:10, x1:7,  y1:16, style:"stairs"},
-      {name:"侧门区",     x0:9, y0:10, x1:15, y1:16, style:"hall"},
-      {name:"门厅",       x0:17,y0:10, x1:22, y1:16, style:"hall"},
-      {name:"杂物间",     x0:24,y0:10, x1:30, y1:16, style:"utility"}
+      {name:T("小卖部"),     x0:1, y0:1,  x1:7,  y1:5,  style:"shop"},
+      {name:T("校长办公室"), x0:9, y0:1,  x1:15, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:17,y0:1,  x1:20, y1:5,  style:"toilet"},
+      {name:T("厕所"),       x0:22,y0:1,  x1:25, y1:5,  style:"toilet"},
+      {name:T("走廊"),       x0:1, y0:7,  x1:30, y1:8,  style:"corridor"},
+      {name:T("楼梯间"),     x0:1, y0:10, x1:7,  y1:16, style:"stairs"},
+      {name:T("侧门区"),     x0:9, y0:10, x1:15, y1:16, style:"hall"},
+      {name:T("门厅"),       x0:17,y0:10, x1:22, y1:16, style:"hall"},
+      {name:T("杂物间"),     x0:24,y0:10, x1:30, y1:16, style:"utility"}
     ],
     objs:[
       {t:"shop",   x:4.5, y:3.5},
@@ -195,14 +195,14 @@ const GRID_MAPS = (function(){
     gridCarve(g,21,11,24,16);
     gridCarve(g,26,11,28,16);
     M["B1"]={ w:w, h:h, g:g, rooms:[
-      {name:"楼梯间",     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
-      {name:"保安室",     x0:8, y0:1,  x1:12, y1:5,  style:"office"},
-      {name:"厕所",       x0:14,y0:1,  x1:18, y1:5,  style:"toilet"},
-      {name:"电闸室",     x0:20,y0:1,  x1:25, y1:5,  style:"utility"},
-      {name:"走廊",       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
-      {name:"车库",       x0:1, y0:11, x1:14, y1:16, style:"garage"},
-      {name:"电子门通道", x0:17,y0:11, x1:19, y1:16, style:"corridor"},
-      {name:"墙后通道",   x0:21,y0:11, x1:24, y1:16, style:"corridor"}
+      {name:T("楼梯间"),     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
+      {name:T("保安室"),     x0:8, y0:1,  x1:12, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:14,y0:1,  x1:18, y1:5,  style:"toilet"},
+      {name:T("电闸室"),     x0:20,y0:1,  x1:25, y1:5,  style:"utility"},
+      {name:T("走廊"),       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
+      {name:T("车库"),       x0:1, y0:11, x1:14, y1:16, style:"garage"},
+      {name:T("电子门通道"), x0:17,y0:11, x1:19, y1:16, style:"corridor"},
+      {name:T("墙后通道"),   x0:21,y0:11, x1:24, y1:16, style:"corridor"}
     ],
     objs:[
       {t:"stairs", x:3.5, y:3.5, to:"1F"},
@@ -231,16 +231,16 @@ const GRID_MAPS = (function(){
     gridCarve(g,15,11,20,16); gridCarve(g,17,10,17,10);
     gridCarve(g,22,11,27,16); gridCarve(g,24,10,24,10);
     M["B2"]={ w:w, h:h, g:g, rooms:[
-      {name:"楼梯间",     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
-      {name:"工具房",     x0:8, y0:1,  x1:12, y1:5,  style:"utility"},
-      {name:"主任办公室", x0:14,y0:1,  x1:19, y1:5,  style:"office"},
-      {name:"厕所",       x0:21,y0:1,  x1:24, y1:5,  style:"toilet"},
-      {name:"厕所",       x0:26,y0:1,  x1:28, y1:5,  style:"toilet"},
-      {name:"走廊",       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
-      {name:"制作室",     x0:1, y0:11, x1:7,  y1:16, style:"craft"},
-      {name:"电闸室",     x0:9, y0:11, x1:13, y1:16, style:"utility"},
-      {name:"地下室门厅", x0:15,y0:11, x1:20, y1:16, style:"hall"},
-      {name:"库房",       x0:22,y0:11, x1:27, y1:16, style:"utility"}
+      {name:T("楼梯间"),     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
+      {name:T("工具房"),     x0:8, y0:1,  x1:12, y1:5,  style:"utility"},
+      {name:T("主任办公室"), x0:14,y0:1,  x1:19, y1:5,  style:"office"},
+      {name:T("厕所"),       x0:21,y0:1,  x1:24, y1:5,  style:"toilet"},
+      {name:T("厕所"),       x0:26,y0:1,  x1:28, y1:5,  style:"toilet"},
+      {name:T("走廊"),       x0:1, y0:8,  x1:28, y1:9,  style:"corridor"},
+      {name:T("制作室"),     x0:1, y0:11, x1:7,  y1:16, style:"craft"},
+      {name:T("电闸室"),     x0:9, y0:11, x1:13, y1:16, style:"utility"},
+      {name:T("地下室门厅"), x0:15,y0:11, x1:20, y1:16, style:"hall"},
+      {name:T("库房"),       x0:22,y0:11, x1:27, y1:16, style:"utility"}
     ],
     objs:[
       {t:"stairs", x:3.5, y:3.5, to:"B1"},
@@ -262,7 +262,7 @@ const GRID_MAPS = (function(){
     gridWall(g,15,5,17,7);
     gridWall(g,9,10,11,11);
     M["B3"]={ w:w, h:h, g:g, rooms:[
-      {name:"地下室", x0:1, y0:1, x1:23, y1:13, style:"basement"}
+      {name:T("地下室"), x0:1, y0:1, x1:23, y1:13, style:"basement"}
     ],
     objs:[
       {t:"stairs",  x:3.5, y:3.5, to:"B2"},
@@ -487,22 +487,85 @@ function buildRoomsFurniture(m, y, g, depth){
   }
 }
 
-/* 按 objs 里的 stairs 生成楼梯实体：4 级台阶 + 两侧扶手。
-   玩家能真的踩上去，这就是 2D 里那个 stairs 对象的 3D 版。 */
+/* ============ 楼梯：真正能走上去的楼梯井 ============
+   【为什么重写】原来是 4 级 0.18 米高的台阶，总高 0.72 米 ——
+   而层高 FLOOR_H = 3.4 米。也就是说玩家「走上去」离下一层还差 2.7 米，
+   所以换层只能靠按 E 的交互点（floorInteract）。玩家反馈
+   「没有楼梯，不要搞个交互上楼」——就是这个原因。
+
+   【现在的做法：两段折返梯】
+   层高 3.4 米，每级踏步 0.17 米 ⇒ 一层需要 20 级。
+   20 级直梯要 5.6 米长（0.28 米/级），楼梯间只有 6×6 米，放得下但很挤。
+   所以做成「两跑折返」：
+     第一跑 10 级从 y=0 升到 1.7，向前 2.8 米；
+     中间一个 1.6×1.6 的休息平台；
+     第二跑 10 级从 1.7 升到 3.4，回来 2.8 米。
+   这样占地只有 2.8×2.0 米，楼梯间完全放得下，而且真的能走上去。
+
+   【碰撞与站立】每级都建成【实体方块】（noCol=false），
+   玩家靠 c_player.js 的「顶面站立」逻辑（stepUp / 落到顶面）自然爬升，
+   不需要任何交互。走到顶部就是下一层的地板高度，
+   配合 updFloors 的「楼层自动检测」，一踏上顶层就换层。
+
+   【保留原交互点作为兜底】如果因为视角/卡位走不上去，
+   按 E 仍然能换层（floorInteract）。两条路并存，不互相冲突。
+
+   o.dirZ 可以指定楼梯朝向（+1 / -1），默认 -1（朝北）。
+   ============================================================ */
 function buildGridStairs(m, y, g, depth){
   if(!m.objs) return;
+  const STEP_H = 0.17;          /* 每级踏步高 */
+  const STEPS_HALF = 10;        /* 每跑 10 级 */
+  const TREAD = 0.28;           /* 每级进深 */
+  const WIDTH = 1.7;            /* 梯段宽 */
+  const RUN = STEPS_HALF * TREAD;   /* 2.8 米 */
+  const LANDING = 1.7;          /* 休息平台边长 */
+
   for(const o of m.objs){
     if(o.t !== 'stairs') continue;
-    const p = gridToWorld(o.x, o.y);
-    const dirZ = -1;
-    for(let i=0;i<4;i++){
-      box(1.6,.18,.55, 0x8f8f8f, p.x, y+.09+i*0.18, p.z - dirZ*i*0.55, true);
+    const p = gridToWorld(o.x, o.y, m);
+    const dir = (o.dirZ === 1) ? 1 : -1;
+
+    /* ---- 第一跑：从地面往「后」升（dir 方向） ---- */
+    for(let i=0;i<STEPS_HALF;i++){
+      const top = (i+1)*STEP_H;
+      const zc = p.z + dir*(i*TREAD + TREAD/2);
+      /* 每级是一块从地面到顶面的实心方块：踩上去就站在顶面 */
+      box(WIDTH, top, TREAD, 0x8f8f8f, p.x, y + top/2, zc);
     }
-    box(.08,.95,.08, 0xa8a8a8, p.x-0.85, y+.48, p.z, false);
-    box(.08,.95,.08, 0xa8a8a8, p.x+0.85, y+.48, p.z, false);
+    /* ---- 休息平台 ---- */
+    const lz = p.z + dir*(RUN + LANDING/2);
+    const lTop = STEPS_HALF*STEP_H;              /* 1.7 */
+    box(WIDTH, lTop, LANDING, 0x8a8a8a, p.x, y + lTop/2, lz);
+    /* ---- 第二跑：从平台继续升到 3.4，方向相反 ---- */
+    for(let i=0;i<STEPS_HALF;i++){
+      const top = lTop + (i+1)*STEP_H;
+      const zc = p.z + dir*(RUN - i*TREAD - TREAD/2);
+      box(WIDTH, top, TREAD, 0x8f8f8f, p.x, y + top/2, zc);
+    }
+    /* ---- 顶部楼板缺口周围的一圈封边，免得走到边上掉下去 ---- */
+    const topZ = p.z + dir*(RUN - TREAD);
+    box(WIDTH, .12, .3, 0x7a7a7a, p.x, y + FLOOR_H - 0.06, topZ - dir*0.2, true);
+
+    /* ---- 扶手：两侧各一条，沿第一跑与平台 ---- */
+    for(const sx of [-1, 1]){
+      const hx = p.x + sx*(WIDTH/2 + 0.06);
+      /* 斜扶手用多段短柱近似（Three 里没有斜 Box，但可以每 2 级放一根） */
+      for(let i=0;i<STEPS_HALF;i+=2){
+        const top = (i+1)*STEP_H;
+        const zc = p.z + dir*(i*TREAD + TREAD/2);
+        box(.06, 1.0, .06, 0xa8a8a8, hx, y + top + 0.5, zc, true);
+      }
+      /* 平台处的立杆 */
+      box(.06, 1.0, .06, 0xa8a8a8, hx, y + lTop + 0.5, lz, true);
+    }
+    /* ---- 楼梯间照明：楼梯口一盏小灯，地下层也能看出楼梯在哪 ---- */
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.7,.08,.7),
+      new THREE.MeshStandardMaterial({color:0xffffff, emissive:0xffe9c4, emissiveIntensity:1.1}));
+    sl.position.set(p.x, y + FLOOR_H - 0.14, p.z);
+    g.add(sl);
   }
 }
-
 function buildFloorContent(fi, g){
   const f = FLOORS[fi];
   const y = f.y;
@@ -515,7 +578,24 @@ function buildFloorContent(fi, g){
   const ceilC  = [0xe0dacc, 0xd6d0c2, 0xc4bdb0, 0xaea89b, 0x96907f][depth] || 0xd6d0c2;
   const bx = (w,h,d,c,px,py,pz,col)=>box(w,h,d,c,px,y+py,pz,col===undefined?true:col);
 
-  bx(X1-X0, .1, Z1-Z0, floorC, (X0+X1)/2, -0.05, (Z0+Z1)/2, true);
+  /* ============ 【地板 bug 的根因】============
+     原来地板和天花板都写死成 X0..X1 / Z0..Z1 = -29..29 / -29..-15（58×14）。
+     但每层地图按 2D 1:1 建出来之后，进深根本不一样：
+       2F / B3 ：16 格 → z 从 -14-(15) = -29 到 -14
+       1F / B1 / B2：18 格 → z 从 -14-(17) = -31 到 -14
+     所以在 1F / B1 / B2 上：
+       · 北边 -31..-29 有墙、有房间、有家具，却没有地板；
+       · 南边 -15..-14 那一格正好是走廊与南墙之间，也悬着。
+     玩家走到那边会「掉出世界」或者看到脚下一片黑 —— 就是「室内地板有 bug」。
+     现在按【当前层地图的真实范围】铺地板和天花板，并对齐到整体座标。
+     ============================================ */
+  const _gmF = (typeof GRID_MAPS!=='undefined') ? GRID_MAPS[f.id] : null;
+  const _mw = _gmF ? _gmF.w : 32;
+  const _mh = _gmF ? _gmF.h : 18;
+  /* 地图宽度居中（与 gridOriginX 一致），进深从 Z_BASE 向前推 */
+  const _fX0 = -_mw/2, _fX1 = _mw/2;
+  const _fZ0 = Z_BASE - (_mh - 1) - 0.5, _fZ1 = Z_BASE + 0.5;
+  bx(_fX1-_fX0, .1, _fZ1-_fZ0, floorC, (_fX0+_fX1)/2, -0.05, (_fZ0+_fZ1)/2, true);
   /* 【贴图 bug #6：天花板从下面看是一整块「反色镜」】
      原来每层的天花板都是「一整块 58×14 的盒子」铺满。
      从下面抬头看到的是它的底面，而 MeshStandardMaterial 默认 FrontSide、
@@ -530,8 +610,9 @@ function buildFloorContent(fi, g){
   const ceilMat = (typeof matGetForSize==='function')
     ? matGetForSize(ceilC, X1-X0, 0.12, Z1-Z0, { side:THREE.DoubleSide })
     : new THREE.MeshStandardMaterial({ color:ceilC, side:THREE.DoubleSide });
-  const ceilMesh = new THREE.Mesh(new THREE.BoxGeometry(X1-X0, .12, Z1-Z0), ceilMat);
-  ceilMesh.position.set((X0+X1)/2, y+FLOOR_H, (Z0+Z1)/2);
+  /* 天花板跟着地板走同一范围（否则头顶会有缺口看得见楼体） */
+  const ceilMesh = new THREE.Mesh(new THREE.BoxGeometry(_fX1-_fX0, .12, _fZ1-_fZ0), ceilMat);
+  ceilMesh.position.set((_fX0+_fX1)/2, y+FLOOR_H, (_fZ0+_fZ1)/2);
   g.add(ceilMesh);
   /* 楼梯间开洞：把「楼梯间」这个房间的矩形范围内、天花板单独补一小块
      再抬 0.001 会造成 z-fighting，所以改成「叠一层深色洞口装饰」，
@@ -695,7 +776,7 @@ function goFloor(idx, reason){
   }catch(e){}
   try{ if(typeof sfxUI==='function') sfxUI(); }catch(e){}
   if(f){
-    try{ toast('🏢 到达 '+f); }catch(e){}
+    try{ toast(T('🏢 到达 ')+f); }catch(e){}
   } else if(reason){
     try{ toast(reason); }catch(e){}
   }
@@ -801,6 +882,46 @@ function updFloors(dt){
       P.onGround = true;
     }
   }
+  /* ============ 【自动上下楼：踩楼梯就走】============
+     需求：「必须有楼梯，不要搞个交互上楼」。
+     buildGridStairs 现在建的是真楼梯（20 级、顶面 = 层高 3.4），
+     所以玩家直接顺着台阶走上去就行，不需要按 E。这里加「走到顶就换层」：
+       · 玩家脚底高度接近本层地板 + FLOOR_H 的 85%（即爬到顶层）
+       · 并且水平位置在某个楼梯点的 1.6 米内
+       · 并且这个楼梯的 to 是「上一层」
+     就自动 goFloor（往下走不需要，因为往下直接走楼梯会自然下落，
+     但下行的楼梯井是贯通的，所以要单独判断：脚底接近本层地板 - 0.3 以下
+     且位于下层楼梯顶部附近 —— 这个由 goFloor 的冷却+位置校正处理，不在这里做）。 */
+  try{
+    if(inB && typeof P === 'object' && P.pos && !window.__floorSwitching){
+      const feetNow = P.pos.y - (P.eyeH||1.7);
+      const baseY = floorY(curFloor);
+      /* 已经爬到本层顶（≥ 层高 85%） */
+      if(feetNow >= baseY + FLOOR_H*0.85){
+        let hitStair = null;
+        for(const sp of STAIR_SPOTS){
+          const dd = Math.hypot(P.pos.x - sp.x, P.pos.z - sp.z);
+          if(dd < 2.0 && sp.to !== curFloor){ hitStair = sp; break; }
+        }
+        if(hitStair){
+          window.__floorSwitching = true;
+          const tgt = hitStair.to;
+          setTimeout(function(){
+            try{ goFloor(tgt, T('爬楼梯上楼')); }catch(e){}
+            /* 换层后把人放到新层地板，但保持水平位置（楼梯位置上下层相近） */
+            try{
+              if(typeof P==='object' && P.pos){
+                P.pos.y = floorY(tgt) + (P.eyeH||1.7);
+                P.vel.y = 0; P.onGround = true;
+              }
+            }catch(e){}
+            setTimeout(function(){ window.__floorSwitching = false; }, 250);
+          }, 0);
+          return;
+        }
+      }
+    }
+  }catch(e){}
   nearFloorThing = inB ? nd : null;
 
   /* 楼内时把玩家的 y 锁在本层地板附近，防止从楼板缝隙掉下去。
@@ -821,7 +942,7 @@ function updFloors(dt){
         el.innerHTML='<b>E</b> 电梯（'+floorGet().name+'）';
       } else {
         const tgt = nearFloorThing.to;
-        const t = (typeof tgt==='number' && tgt>=0 && tgt<FLOORS.length) ? FLOORS[tgt].name : '（无）';
+        const t = (typeof tgt==='number' && tgt>=0 && tgt<FLOORS.length) ? FLOORS[tgt].name : T('（无）');
         el.innerHTML='<b>E</b> 楼梯 → '+t;
       }
     }
@@ -838,14 +959,14 @@ function floorInteract(){
        而且 5 层环形其实就是「按 E 往下走一层」，够用。 */
     let nxt = curFloor + 1;
     if(nxt >= FLOORS.length) nxt = 0;
-    goFloor(nxt, '电梯');
+    goFloor(nxt, T('电梯'));
     return true;
   }
   if(nearFloorThing.kind==='stairs'){
     /* to 直接来自 2D 地图数据的 o.to，例如 1F 的楼梯写 to:'2F' */
     const tgt = nearFloorThing.to;
     if(typeof tgt!=='number' || tgt<0 || tgt>=FLOORS.length){
-      try{ toast('这里没有楼梯可走了'); }catch(e){}
+      try{ toast(T('这里没有楼梯可走了')); }catch(e){}
       return true;
     }
     goFloor(tgt);

@@ -989,6 +989,339 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  ' 盏': ' lights',
+  /* ---------- 3D batch C ---------- */
+  ' 位置': ' slots',
+  ' 格': ' slots',
+  ' 格）': ' slots)',
+  ' 没有 ': ' no ',
+  ' 环': ' ring',
+  ' 画质': ' quality',
+  '] 出错（后续同类错误已静音）：': '] threw (same errors muted): ',
+  '· 学校 3D': '· School 3D',
+  '命 ': ' lives ',
+  '已加密导出 ': 'Encrypted export ',
+  '已导入 ': 'Imported ',
+  '已导出 ': 'Exported ',
+  '已重新扫描：': 'Rescanned: ',
+  '校门': 'School gate',
+  '篮球场': 'Basketball court',
+  '砖墙': 'Brick wall',
+  '触屏': 'Touch',
+  '跑分': 'Benchmark',
+  '环 cash+': ' ring cash+',
+  '（无）': '(none)',
+  '：局内不能换装，回仓库再装备': ': cannot swap gear inside a raid — go back to the stash',
+  '已请求横屏，但设备不允许自动旋转。请从系统快捷开关里打开自动旋转，再把手机横过来。': 'Landscape requested, but auto-rotate is off. Enable auto-rotate in Quick Settings, then turn the phone sideways.',
+  '这个浏览器不允许自动转屏。请手动把手机横过来；如果仍是竖屏，请从系统快捷开关打开「自动旋转」。': 'This browser cannot rotate the screen. Turn the phone sideways; if still portrait, enable auto-rotate in Quick Settings.',
+  '把键位 JSON 粘到上面的框里，或点「选文件」导入': 'Paste the keymap JSON into the box above, or tap Pick file',
+  /* ---------- 3D batch B ---------- */
+  '-1F 车库层': 'B1 Garage',
+  '-2F 工具层': 'B2 Workshop',
+  '1F 小卖部层': '1F Store',
+  '1F 楼梯间': '1F Stairwell',
+  '1F 走廊东端': '1F Corridor East',
+  '1F 回到楼下': '1F Back downstairs',
+  '2F 教室层': '2F Classrooms',
+  '2F 教室扫视': '2F Classroom sweep',
+  '2F 走廊西端': '2F Corridor West',
+  'B1 车库': 'B1 Garage',
+  'B2 工具层': 'B2 Workshop',
+  'B3 地下室': 'B3 Basement',
+  '操场南 · 出发点': 'Field South · start',
+  '教学楼门前': 'School gate',
+  '进门 · 大厅': 'Enter · lobby',
+  '出楼 · 广场': 'Exit · plaza',
+  '校门 · 终点': 'Gate · finish',
+  '校门口': 'Gate area',
+  '地下室 EXIT': 'Basement EXIT',
+  '体育馆侧门': 'Gym side door',
+  '图书馆后院': 'Library backyard',
+  '食堂后门': 'Canteen back door',
+  '西楼后门': 'East wing back door',
+  '传达室': 'Guardhouse',
+  '停车场': 'Car park',
+  '车棚': 'Bike shed',
+  '垃圾站': 'Waste station',
+  '图书馆': 'Library',
+  '宿舍A': 'Dorm A',
+  '宿舍B': 'Dorm B',
+  '宿舍 A': 'Dorm A',
+  '宿舍 B': 'Dorm B',
+  '食堂': 'Canteen',
+  '保安不巡逻，老师慢。三个撤离点全开，适合熟悉地图。': 'Guards do not patrol and the teacher is slow. All three exfils open — good for learning the map.',
+  '1 名保安巡逻。两个撤离点，其中一个在楼内。': '1 guard on patrol. Two exfils, one indoors.',
+  '2 名保安 + 5 名老师。只剩校门一个撤离点，物资更肥。': '2 guards + 5 teachers. Only the school gate exfil remains; loot is richer.',
+  '保安 3 人、老师 7 人，被看见即死，只有一条命。地下室结局解锁。': '3 guards, 7 teachers, seen = dead, one life. Basement ending unlocked.',
+  '教室 / 老师办公室 / 厕所 / 电闸室': 'Classroom / staff room / toilets / breaker room',
+  '小卖部 / 校长办公室 / 厕所': 'Store / principal office / toilets',
+  '工具房 / 制作室 / 主任办公室': 'Tool room / workshop / head office',
+  '地下车库 / 校长的车 / 保安室': 'Garage / principal car / guard post',
+  '通到校外的楼梯（撤离点）': 'Stairs leading outside (exfil)',
+  '这里没有楼梯可走了': 'No stairs lead anywhere from here',
+  '注意：墙体 / 地面 / 天花板 已按格子图重建，别指望能穿墙': 'Walls/floor/ceiling rebuilt from the grid map — no wall clipping',
+  '性能测试开始': 'Benchmark started',
+  'S · 满帧流畅': 'S · Buttery',
+  'A · 很流畅': 'A · Smooth',
+  'B · 能玩': 'B · Playable',
+  'C · 有点卡': 'C · Choppy',
+  'D · 建议降画质': 'D · Lower the quality',
+  '自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，': 'Walks a fixed route through the whole campus (incl. five floors), averaging FPS per segment.',
+  '结束时给出总分、平均 FPS 和每一段的坐标。测试期间不能操作，大约 40 秒。': 'Reports a total score, average FPS and each segment coordinate. No input during the run (~40 s).',
+  '提示：跑分时会暂停游戏逻辑（不刷怪、不倒计时），只测渲染性能，': 'Note: game logic pauses during the benchmark (no spawning, no timer) — render only,',
+  '所以成绩可以跨设备直接对比。': 'so scores are comparable across devices.',
+  '平均 ': 'Avg ',
+  '分辨率 ': 'Res ',
+  '垃圾站': 'Waste station',
+  '画质': 'Graphics',
+  '低': 'Low',
+  '中': 'Mid',
+  '高': 'High',
+  '老设备 / 保帧率': 'Old devices / keep FPS',
+  '大多数手机': 'Most phones',
+  '旗舰 / 截图': 'Flagship / screenshots',
+  '分辨率降到 20%、贴图换成纯色、阴影全关、只留关键点光、藏掉所有小家具。明显变糊、明显变省。': '20% resolution, flat colours, no shadows, 2 lights, all small props hidden. Clearly blurrier, clearly cheaper.',
+  '贴图保留，阴影降到 1024，点光留一半，藏掉书脊/抽屉这类小件。画质和帧率折中。': 'Textures kept, shadows at 1024, half the lights, tiny props hidden. Middle ground.',
+  '满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。': 'Full resolution, 3072 shadows, all lights, 512 textures, nothing culled.',
+  '自动判定为': 'Auto picked',
+  '渲染分辨率': 'Render resolution',
+  '点光源': 'Point lights',
+  '纹理尺寸': 'Texture size',
+  '抗锯齿': 'Anti-aliasing',
+  '不隐藏': 'None hidden',
+  '开（': 'On (',
+  '前 ': 'Top ',
+  '盏': ' lights',
+  '摇杆': 'Stick',
+  '摇杆底盘': 'Stick base',
+  '开火': 'Fire',
+  '开镜': 'Aim',
+  '检视': 'Inspect',
+  '交互 / 开门': 'Interact / door',
+  '奔跑': 'Sprint',
+  '跳跃': 'Jump',
+  '换弹': 'Reload',
+  '趴下': 'Prone',
+  '开门': 'Open',
+  '关门': 'Close',
+  '搜': 'Search',
+  '近战': 'Melee',
+  '移动': 'Move',
+  '转视角': 'Look',
+  '拾取/互动': 'Pick up / interact',
+  '拖动屏幕上的摇杆和按键，摆到自己顺手的为止。退出编辑后位置固定不动。': 'Drag the stick and buttons anywhere comfortable. Positions are fixed once you leave.',
+  '已恢复默认布局': 'Default layout restored',
+  '菜单': 'Menu',
+  '电梯': 'Elevator',
+  '楼梯间': 'Stairwell',
+  '大门厅': 'Main hall',
+  '门厅': 'Lobby',
+  '侧门区': 'Side door area',
+  '杂物间': 'Clutter room',
+  '空教室': 'Empty classroom',
+  '图书角': 'Reading corner',
+  '器材室': 'Equipment room',
+  '器材间': 'Equipment bay',
+  '体育馆前厅': 'Gym lobby',
+  '保安室': 'Guard post',
+  '电子门通道': 'Electronic door passage',
+  '墙后通道': 'Passage behind wall',
+  '车库': 'Garage',
+  '库房': 'Store room',
+  '制作室': 'Workshop',
+  '工具房': 'Tool room',
+  '主任办公室': 'Head office',
+  '校长办公室': 'Principal office',
+  '校长办公室门': 'Principal office door',
+  '老师办公室': 'Staff room',
+  '行政楼': 'Admin building',
+  '主楼': 'Main building',
+  '西楼': 'East wing',
+  '东楼': 'West wing',
+  '体育馆': 'Gym',
+  '教室': 'Classroom',
+  '厕所': 'Toilet',
+  '电闸室': 'Breaker room',
+  '走廊': 'Corridor',
+  '小卖部': 'Store',
+  '地下室门厅': 'Basement lobby',
+  '地下室': 'Basement',
+  '主武器': 'Primary',
+  '副武器': 'Secondary',
+  '手枪': 'Pistol',
+  '战术小刀': 'Tactical knife',
+  '瞄准镜': 'Scope',
+  '前握把': 'Foregrip',
+  '枪托': 'Stock',
+  '枪口': 'Muzzle',
+  '弹匣': 'Magazine',
+  '扳机': 'Trigger',
+  '商店': 'Shop',
+  '当前货币': 'Cash',
+  '货币不足': 'Not enough cash',
+  '点物品选中 · 黄色边框是搜来的（¥溢价）· 点击确认卖出': 'Tap to select · yellow border = looted (¥ premium) · tap again to confirm',
+  '点物品拿取 · 背包 ': 'Tap to take · backpack ',
+  '🌐 中文': '🌐 中文',
+  '🏢 到达 ': '🏢 Reached ',
+  '📦 容器': '📦 Container',
+  '📦 纸箱': '📦 Cardboard box',
+  '🗄️ 铁柜': '🗄️ Locker',
+  '🧰 医疗柜': '🧰 Medical cabinet',
+  '✅ 成功撤离！': '✅ Exfil successful!',
+  '✅ 撤离成功': '✅ Exfil successful',
+  '✅ 撤离成功（': '✅ Exfil successful (',
+  '撤离成功！带回 ': 'Exfil successful! Brought back ',
+  '） · 现金 ¥': ') · cash ¥',
+  '（背包已满，物资没拿到）': ' (backpack full, loot not taken)',
+  '塔科夫 3D': 'Tarkov 3D',
+  '学校 3D': 'School 3D',
+  '设置': 'Settings',
+  '返回': 'Back',
+  '关闭': 'Close',
+  '取消': 'Cancel',
+  '确认': 'Confirm',
+  '卖出': 'Sell',
+  '全部': 'All',
+  '开': 'On',
+  '关': 'Off',
+  '⌨️ WASD 移动 · E 互动 · 左键开火 · 右键瞄准 · Shift/右Shift 趴下 · Space 跳跃 · Ctrl+W 奔跑': '⌨️ WASD move · E interact · LMB fire · RMB aim · Shift/Ctrl prone · Space jump · Ctrl+W sprint',
+  '▶ 开始（进入游戏）': '▶ Start',
+  '测试路线': 'Test route',
+  '🎮 摇杆已激活 · 拖动移动': '🎮 Stick active · drag to move',
+  '📱 右半屏拖动转视角 · 左摇杆移动 · 右下按钮作战': '📱 Right half look · left stick move · bottom-right buttons to fight',
+  '🔭 开镜中 · 再点一次退出': '🔭 Aiming · tap again to exit',
+  'GM 面板已解锁': 'GM panel unlocked',
+  '设定资金（当前 ': 'Set cash (now ',
+  '当前货币 ': 'Cash ',
+  '拖到仓库才能存': 'Drag to stash to store',
+  '没有可用的药': 'No meds available',
+  '提示：': 'Note: ',
+  '读档失败：': 'Load failed: ',
+  '这个槽': 'This slot',
+  '这个位置': 'This position',
+  /* ---------- 3D batch A ---------- */
+  ' FPS · 分数 ': ' FPS · score ',
+  ' FPS · 最慢 ': ' FPS · slowest ',
+  ' · 丢失背包物品 ': ' · items lost ',
+  ' · 倍率 ': ' · multiplier ',
+  ' · 后坐力 ': ' · recoil ',
+  ' · 射速 ': ' · fire rate ',
+  ' · 带回：': ' · brought back: ',
+  ' · 弹匣 ': ' · magazine ',
+  ' · 总时长 ': ' · total time ',
+  ' · 撤离点 ': ' · exfil ',
+  ' · 老师 ': ' · teacher ',
+  ' · 背包是空的': ' · backpack is empty',
+  ' → 仓库': ' → stash',
+  ' 个可隐藏项': ' hideable props',
+  ' 个坐标损坏已用默认值': ' broken coordinates replaced by defaults',
+  ' 个控件位置': ' control positions',
+  ' 个都读不懂），已恢复默认布局': ' all unreadable), default layout restored',
+  ' 件 · +¥': ' items · +¥',
+  ' 件物品': ' items',
+  ' 局内无法直接使用': ' cannot be used inside a raid',
+  ' 名敌人 · 现金 ¥': ' enemies · cash ¥',
+  ' 种物品？共可得 ¥': ' kinds of items? Proceeds ¥',
+  ' 种、装备全部掉光': ' kinds, all gear lost',
+  '(无)': '(none)',
+  '无': 'none',
+  '没进': 'missed',
+  '环': 'ring',
+  '空地': 'open ground',
+  '校园': 'Campus',
+  '机密': 'Confidential',
+  '绝密': 'Top secret',
+  '超星': 'Superstar',
+  '原厂': 'Stock',
+  '战术胸挂': 'Tactical chest rig',
+  '近战 · 永不耗弹 · 出手快': 'Melee · never needs ammo · fast',
+  '3 格快速取用（医疗/弹药/手雷）': '3 quick slots (meds / ammo / grenades)',
+  '5 格快速取用（医疗/弹药/手雷）': '5 quick slots (meds / ammo / grenades)',
+  '8 格快速取用（医疗/弹药/手雷）': '8 quick slots (meds / ammo / grenades)',
+  '球还在飞': 'ball still in flight',
+  '离篮筐太远了': 'Too far from the hoop',
+  '这个位置投不进': 'Cannot score from here',
+  '空心！': 'Swish!',
+  '擦框入网': 'Off the rim',
+  '打板弹进': 'Off the backboard',
+  '本局投篮次数用完了': 'No shots left this raid',
+  '已投掷 ': 'Thrown ',
+  '已搜空 ': 'Searched empty ',
+  '已装备 ': 'Equipped ',
+  '拾取 ': 'Picked up ',
+  '装填 ': 'Reloading ',
+  '切到 ': 'Switched to ',
+  '击杀 ': 'Killed ',
+  '卖出 ': 'Sell ',
+  '买下 ': 'Buy ',
+  '确认卖出 ': 'Confirm sale ',
+  '皮肤已应用 ': 'Skin applied ',
+  '你阵亡了': 'You died',
+  '再试一次': 'Try again',
+  '头盔已损坏': 'Helmet broken',
+  '护甲已损坏': 'Armor broken',
+  '上面太低，站不起来': 'Too low here — cannot stand up',
+  '没有备弹了 — 去买或搜刮子弹': 'No spare ammo — buy or loot some',
+  '没有可用的药': 'No meds available',
+  '生命已满': 'Health already full',
+  '背包满了 · 先清点东西': 'Backpack full · make room first',
+  '背包满了': 'Backpack full',
+  '背包和胸挂都满了': 'Backpack and chest rig are both full',
+  '没有背包，装不了东西': 'No backpack — cannot carry anything',
+  '背包面板缺失（#bag 未找到）': 'Bag panel missing (#bag not found)',
+  '拖到主武器或手枪上才能装': 'Drag onto primary or pistol to attach',
+  '这个槽没装枪': 'No gun in this slot',
+  '没有可切换的武器': 'No weapon to switch to',
+  '槽是空的': 'Slot is empty',
+  '出击背包已满（': 'Loadout full (',
+  '背包装备成功，出击背包 ': 'Item equipped, loadout ',
+  '战术小刀是固定装备，不能出售': 'The tactical knife is fixed gear and cannot be sold',
+  '没有选中物品': 'Nothing selected',
+  '先点物品选中': 'Tap an item first',
+  '先买一把枪再买皮肤': 'Buy a gun first, then a skin',
+  '确认重置所有数据？': 'Reset all data?',
+  '没有内容可导入': 'Nothing to import',
+  '无法识别这段内容': 'Cannot recognise this content',
+  '存档格式不对': 'Wrong save format',
+  '存档已导入': 'Save imported',
+  '格式错误': 'Bad format',
+  '读取文件失败': 'Failed to read file',
+  '把存档内容贴到下面的文本框，再点一次「导入」': 'Paste the save into the box below, then tap Import again',
+  '这台设备上没法选文件，请用文本框粘贴': 'File picking unavailable here — paste into the box',
+  '这份存档不是内置密钥加密的，请输入它原来的密码：': 'This save was not encrypted with the built-in key — enter its original password:',
+  '无法直接下载，已放到下面的文本框，请手动复制': 'Direct download unavailable — content is in the box below, copy it manually',
+  'WebGL 初始化失败：': 'WebGL init failed: ',
+  '。请检查浏览器是否支持 WebGL。': '. Check that the browser supports WebGL.',
+  'Promise 未捕获：': 'Uncaught promise: ',
+  'initWeapon: camera 尚未创建，跳过': 'initWeapon: camera not created yet, skipped',
+  'toggleBag: #bag 容器不存在': 'toggleBag: #bag container missing',
+  '取值异常: ': 'read failed: ',
+  '楼层: ': 'Floor: ',
+  '探测失败': 'probe failed',
+  '未知错误': 'unknown error',
+  '导入失败：': 'Import failed: ',
+  '导出失败：': 'Export failed: ',
+  '读取失败：': 'Read failed: ',
+  '解密失败：': 'Decryption failed: ',
+  '正在读取 ': 'Reading ',
+  '正在调整：': 'Adjusting: ',
+  '文件': 'file',
+  '文件选择器未找到': 'File picker not found',
+  '导入框未找到': 'Import box not found',
+  '没有找到任何按键坐标': 'No key coordinates found',
+  '没有可用的坐标（': 'No usable coordinates (',
+  '这不是键位文件（kind=': 'Not a keymap file (kind=',
+  '不是合法的 JSON': 'Not valid JSON',
+  '内容不是对象': 'Content is not an object',
+  '内容为空': 'Content is empty',
+  '这个浏览器不支持选文件，请手动粘贴': 'This browser cannot pick files — paste manually',
+  '这个浏览器读不了文件，请手动粘贴内容': 'This browser cannot read files — paste the content manually',
+  '这个浏览器不支持直接下载，内容已放在上面的框里，长按全选复制': 'This browser cannot download — content is in the box above, long-press and copy',
+  '导出失败：这个浏览器不支持文件下载': 'Export failed: this browser cannot download files',
+  '导出失败：浏览器不支持文件下载': 'Export failed: browser cannot download files',
+  '（明文 JSON，可直接改）': ' (plain JSON, editable)',
+  '（已按屏幕尺寸换算）': ' (rescaled for this screen)',
+  '字体文件没能加载（fonts/ 要和 index.html 放在一起）': 'Font files failed to load (keep fonts/ next to index.html)',
   /* ---------- 3D 画质档位（g_gfx.js / t_settings.js 画质页）---------- */
   '画质': 'Graphics',
   '自动': 'Auto',
@@ -2524,7 +2857,8 @@ function findNearDoor(f){
     var cy = d.y + (d.axis==='h' ? 0.5 : d.len/2);
     var dd = Math.sqrt(Math.pow(cx-S.px,2)+Math.pow(cy-S.py,2));
     /* 门宽的 1/2 + 1.2 米的交互距离 */
-    var reach = 0.5 + d.len*0.5 + 1.2;
+    /* 交互距离：站在门外一格 + 门半宽，再留 1.4 米容差（斜站、侧站都够） */
+    var reach = 0.5 + d.len*0.5 + 1.4;
     if(dd <= reach && dd < bd){ bd = dd; best = d; }
   }
   return best;
@@ -3688,13 +4022,26 @@ function checkCatch(dt){
   /* 教室是绝对安全区：任何敌人（含保安）都进不去、抓不到 */
   var here=roomAt(fl(),S.px,S.py);
   var inClass = !!(here && here.safe==='class');
-  /* 1) 贴身必抓（保安在教室不生效） */
+  /* ============ 1) 贴身必抓 ============
+     【回合制：老师改成「碰到就死」，没有视野】需求原文：
+       「回合制的地图再小点，然后回合制的老师不要视野范围了，改成碰到就死」。
+     所以回合制下：
+       · 老师【完全不看视野】—— 不算 seeT、不触发「盯着你」那条计时，
+         只要走到同一个格/贴身就立刻死；
+       · 接触半径从 CATCH_RANGE(0.62) 放大到 0.95 —— 格子边长 1 米，
+         0.95 才真正是「同一格就算碰到」。0.62 得挤到很近才触发，
+         和「碰到就死」的直觉对不上。
+     摇杆模式 / 保安维持原样（靠视野，有 3 秒预警）。 */
+  var turnMode = (S.mode2!=='classic');
+  var contactR = turnMode ? 0.95 : CATCH_RANGE;
   for(var i=0;i<S.npcs.length;i++){
     var n=S.npcs[i];
     if(n.floor!==S.floor) continue;
     if(n.kind==='guard' && inClass) continue;
+    /* 回合制下老师无视教室安全区？不 —— 教室仍然是安全区，
+       否则老师追进来教室就没用了。这条保持。 */
     var d=Math.sqrt(Math.pow(n.x-S.px,2)+Math.pow(n.y-S.py,2));
-    if(d<CATCH_RANGE){ if(S.safeT>0) continue; caughtBy(n); return; }
+    if(d<contactR){ if(S.safeT>0) continue; caughtBy(n); return; }
   }
 
   if(S.safeT>0){ S.seeT=0; return; }
@@ -3705,6 +4052,10 @@ function checkCatch(dt){
     var m=S.npcs[j];
     if(m.floor!==S.floor) continue;
     if(m.kind==='guard' && inClass) continue;   /* 保安看不进教室 */
+    /* 【回合制：老师不算视野】它现在是「碰到才死」，
+       如果还让它的视野去累计 seeT，玩家会变成「没碰到却死了」，
+       和需求冲突。所以回合制只跳过老师，保安照旧。 */
+    if(turnMode && m.kind==='teacher') continue;
     if(npcSees(m)){ watchers++; if(!watcher) watcher=m; }
   }
   /* 2b) 监控也算「被看见」：站在有监控的路上，同样会累计 */
@@ -3828,8 +4179,13 @@ function cameraSees(cam){
   var dx=S.px-cam.x, dy=S.py-cam.y;
   var dist=Math.sqrt(dx*dx+dy*dy);
   if(dist>camRange(cam)) return false;
-  var ang=Math.atan2(dy,dx);
-  if(angDiff(ang, cam.dir) > (cam.cone||0.5)) return false;
+  /* 【摇杆模式是整圆】需求：「摇杆模式的监控要一个全圆」。
+     也就是说这一模式不判角度，只看距离 + 视线 —— 一圈 360°。
+     回合制仍然是锥形（配合旋转，逼玩家卡时机）。 */
+  if(S.mode2!=='classic'){
+    var ang=Math.atan2(dy,dx);
+    if(angDiff(ang, cam.dir) > (cam.cone||0.5)) return false;
+  }
   return losClear(fl(), cam.x, cam.y, S.px, S.py);
 }
 /* 【实时视野扫描 —— 给「看得见的范围」用】
@@ -3895,7 +4251,7 @@ function updateCameras(dt){
     var base=c.baseDir;
     var dx=S.px-c.x, dy=S.py-c.y;
     var dist=Math.sqrt(dx*dx+dy*dy);
-    if(dist<c.range*1.2 && S.stealthT<=0){
+    if(dist<camRange(c)*1.2 && S.stealthT<=0){
       var want=Math.atan2(dy,dx);
       var diff=want-c.dir;
       while(diff>Math.PI) diff-=Math.PI*2;
@@ -5163,30 +5519,29 @@ function interact(){
   if(S.inv.knife && nearestNpc(1.4)){
     knifeStab(); return;
   }
-  var o=nearObj(1.15);
-  /* 【普通房门优先于「没有东西」】玩家站在门口按 E，
-     如果先判 nearObj 返回 null，会直接提示「这里没有可以互动的东西」——
-     明明面前有一扇门。所以在 nearObj 为空时再查一次门；
-     有剧情门（gate）时仍然走剧情门的逻辑，两套不冲突。 */
+  /* ============ 【房门优先，放在 nearObj 之前】============
+     上一版是「先算 nearObj，空了才查门」，实测开关不了。
+     原因不是判定错，是【被抢】：走廊上几乎每隔一格就有一个 obj
+     （gate / switch / item / stairs），nearObj(1.15) 一命中就直接走那些分支，
+     门口那扇门永远轮不到 —— 玩家看到的就是「按 E 没反应/在开别的东西」。
+     现在把门提到最前面：只要 1.9 格内有门，按 E 就是开关这扇门。
+     【排斥关系】附近有剧情门（gate）或楼梯时仍然走剧情对象 ——
+     那些地方本来就要按 E 开门/上楼，不能让地板门抢掉。 */
   var _f0 = fl();
+  var _oNear = nearObj(1.15);
   var _gd = (typeof findNearDoor==='function') ? findNearDoor(_f0) : null;
-  if(!o){
-    if(_gd){
-      var _nowOpen = toggleDoorState(_gd);
-      try{ sfxUI(); }catch(e){}
-      toast(_nowOpen ? '门已打开' : '门已关上');
-      return;
-    }
-    toast('这里没有可以互动的东西'); return;
-  }
-  /* 站在门边、但那个门不是剧情门时，也让门优先 ——
-     否则「厕所入口那扇门」会被附近某个 switch/item 抢掉操作。 */
-  if(_gd && o.t!=='gate' && o.t!=='stairs' && o.t!=='stairWin'){
-    var _nowOpen2 = toggleDoorState(_gd);
+  if(_gd && !(_oNear && (_oNear.t==='gate' || _oNear.t==='stairs' || _oNear.t==='stairWin'))){
+    var _nowOpen = toggleDoorState(_gd);
     try{ sfxUI(); }catch(e){}
-    toast(_nowOpen2 ? '门已打开' : '门已关上');
+    toast(_nowOpen ? '门已打开' : '门已关上');
     return;
   }
+  var o=_oNear;
+  /* 【远端空手要早退】把门判定提到前面之后，o 可能是 null，
+     而下面直接就是 `if(o.t==='item')` —— 站在空地上按 E 会抛
+     "Cannot read properties of null"，整个 interact 挂掉。
+     这一行是必须的兜底。 */
+  if(!o){ toast('这里没有可以互动的东西'); return; }
   var f=fl();
 
   if(o.t==='item'){
@@ -6927,13 +7282,21 @@ function computeView(){
   padBot = (CH>620) ? 190 : 172;
   viewH = Math.max(140, CH-padTop-padBot);
 
-  /* 视口大约显示多少格：回合制下要能看清敌人的走位
-     回合制把视野放宽到 24 格，地图看起来更大、能提前看到远处的巡逻路线 */
-  var tiles = 24;
-  /* 经典模式：格子保持看得清（13 格视野），相机跟随玩家 */
+  /* 视口大约显示多少格（tiles 越大 = 格子越小 = 地图看起来越小）。
+     【回合制要「地图再小点」】需求：「回合制的地图再小点」。
+     原来回合制 tiles=24（一屏 24 格），格子只有十几像素，
+     人在屏幕里是一个小点，房间和门的细节全糊在一起。
+     现在收到 15：格子变大将近一倍，一屏看到 15 格，
+     看得出门、看得出桌椅、看得出老师在哪一格 —— 这才是回合制要的。
+     视野变小不影响判断：回合制的巡逻路线本来就靠「已经看过」记在心里，
+     不是靠一屏看全图。
+     经典模式保持 13（连续移动需要更大的周边视野）。 */
+  var tiles = 15;
   if(S.mode2==='classic'){ tiles = 13; }
   scale = Math.min(CW/tiles, viewH/tiles);
-  scale = Math.max(10, Math.min(scale, 34));
+  /* 上限从 34 抬到 56：tiles 收到 15 之后需要更大的格子尺寸，
+     否则 scale 被 34 卡住，tiles 改了等于没改（这正是「地图看起来没变小」的原因之一）。 */
+  scale = Math.max(10, Math.min(scale, 56));
   S._scale = scale;
   return f;
 }
@@ -7186,7 +7549,15 @@ function drawObj(o){
       ctx.beginPath();
       ctx.moveTo(x,y);
       var camRad = Math.round((typeof camRange==='function' ? camRange(o) : (o.range||5)) * scale);
-      ctx.arc(x, y, camRad, o.dir-(o.cone||0.5), o.dir+(o.cone||0.5));
+      /* 【摇杆模式画整圆】需求：「摇杆模式的监控要一个全圆」。
+         判定层（cameraSees）已经不判角度了，画的时候也必须画满 360°，
+         否则玩家看到的扇形和实际判定对不上 —— 站在「扇形外」却被抓，
+         那是最难理解的 bug。回合制保持锥形。 */
+      if(classicMode){
+        ctx.arc(x, y, camRad, 0, Math.PI*2);
+      }else{
+        ctx.arc(x, y, camRad, o.dir-(o.cone||0.5), o.dir+(o.cone||0.5));
+      }
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = watched ? 'rgba(255,214,92,.95)'
                               : (classicMode ? 'rgba(255,90,110,.70)' : 'rgba(255,90,110,.36)');
@@ -7194,8 +7565,8 @@ function drawObj(o){
       ctx.stroke();
       /* 回合制额外画出圆心到边界的两条虚线，
          让「锥形两条边」在复杂地砖上看得出角度。 */
-      if(classicMode){
-        /* 摇杆模式的大片固定区：画出两条夹边，让「这片不能进」的边界一眼可见 */
+      if(!classicMode){
+        /* 回合制的锥形：画出两条夹边，让角度边界一眼可见 */
         ctx.save();
         ctx.setLineDash([4,4]);
         ctx.strokeStyle = watched ? 'rgba(255,214,92,.75)' : 'rgba(255,90,110,.4)';

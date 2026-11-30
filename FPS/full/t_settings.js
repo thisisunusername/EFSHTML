@@ -96,8 +96,15 @@ function buildSettings(){
     for(const fk of FONT_ORDER){
       const f=FONT_FAMILY[fk];
       const on=(fontSel.family===fk);
+      /* 【字体预览格子一直不生效的根因】
+         原来拼出来是：style="font-family:"ZCOOLXiaoWei","PingFang SC",sans-serif"
+         —— style 属性的定界符是双引号，而字体名里也全是双引号，
+         浏览器在第一个 " 处就把属性值截断了，等于写了 style="font-family:"，
+         整条声明无效，格子永远显示系统字体。
+         修法：把字体栈里的双引号统一换成单引号（CSS 里两者等价）。 */
+      const cssOne = String(f.css).replace(/"/g, "'");
       h+='<button class="fontcell'+(on?' on':'')+'" data-font-fam="'+fk+'" '
-        +'style="font-family:'+f.css+'">'+f.name+'</button>';
+        +'style="font-family:'+cssOne+'">'+f.name+'</button>';
     }
     h+='</div>';
     /* 三档字号 */
@@ -165,7 +172,7 @@ function buildSettings(){
     h+='<div class="d" style="margin:10px 0 6px">'
       +T('界面语言。切换后所有界面立即重绘，不需要重开游戏。')
       +'</div>';
-    const langs=[['zh','中文'],['en','English']];
+    const langs=[['zh',T('中文')],['en','English']];
     const cur=(typeof I18N_LANG!=='undefined')?I18N_LANG:'zh';
     for(const [code,name] of langs){
       const on=(cur===code);
@@ -201,7 +208,7 @@ function buildSettings(){
       const L=GFX_LEVELS[id];
       const on = (gfxCur===id);
       h+='<div class="setrow'+(on?' on':'')+'" data-gfx-pick="'+id+'">'
-        +'<div class="setinfo"><div class="setn">'+L.name+' 画质'
+        +'<div class="setinfo"><div class="setn">'+L.name+T(' 画质')
         +'<span style="opacity:.6;font-weight:400;margin-left:6px;font-size:11px">'+L.tag+'</span></div>'
         +'<div class="setd">'+L.desc+'</div></div>'
         +'<div class="setmark">'+(on?'✓':'')+'</div>'
@@ -210,13 +217,13 @@ function buildSettings(){
     /* 实时读数：当前实际渲染分辨率、阴影、点光、被隐藏的小件数 */
     h+='<div class="d" style="margin:12px 0 6px">'+T('当前状态')+'</div>';
     const rows = [
-      ['自动判定为', (typeof gfxIsAuto==='function' && gfxIsAuto()) ? (GFX_LEVELS[gfxAutoPick()].name+' 画质') : '—'],
-      ['渲染分辨率', (typeof gfxResText==='function')? gfxResText() : '-'],
-      ['阴影', cur && cur.shadows ? ('开（'+cur.shadowMap+'²）') : '关'],
-      ['点光源', cur ? (cur.lights>=99 ? '全部' : ('前 '+cur.lights+' 盏')) : '-'],
-      ['纹理尺寸', cur ? (cur.texSize+'px') : '-'],
-      ['抗锯齿', cur && cur.antialias ? '开' : '关'],
-      ['隐藏小件阀值', cur ? (cur.hideSmall>0 ? ('< '+cur.hideSmall.toFixed(2)+'m') : '不隐藏') : '-']
+      [T('自动判定为'), (typeof gfxIsAuto==='function' && gfxIsAuto()) ? (GFX_LEVELS[gfxAutoPick()].name+T(' 画质')) : '—'],
+      [T('渲染分辨率'), (typeof gfxResText==='function')? gfxResText() : '-'],
+      [T('阴影'), cur && cur.shadows ? (T('开（')+cur.shadowMap+'²）') : T('关')],
+      [T('点光源'), cur ? (cur.lights>=99 ? T('全部') : (T('前 ')+cur.lights+T(' 盏'))) : '-'],
+      [T('纹理尺寸'), cur ? (cur.texSize+'px') : '-'],
+      [T('抗锯齿'), cur && cur.antialias ? T('开') : T('关')],
+      [T('隐藏小件阀值'), cur ? (cur.hideSmall>0 ? ('< '+cur.hideSmall.toFixed(2)+'m') : T('不隐藏')) : '-']
     ];
     for(const [k,v] of rows){
       h+='<div class="setrow" style="cursor:default">'
@@ -238,8 +245,8 @@ function buildSettings(){
   }
   if(setTab==='bench'){
     h += '<div class="d" style="margin:10px 0 6px">'
-      + '自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，'
-      + '结束时给出总分、平均 FPS 和每一段的坐标。测试期间不能操作，大约 40 秒。'
+      + T('自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，')
+      + T('结束时给出总分、平均 FPS 和每一段的坐标。测试期间不能操作，大约 40 秒。')
       + '</div>';
     h += '<div class="setrow" style="cursor:default">'
       + '<div class="setinfo"><div class="setn">测试路线</div>'
@@ -251,8 +258,8 @@ function buildSettings(){
       + '<button class="btn ghost small" id="benchLastBtn">查看上次结果</button>'
       + '</div>';
     h += '<div class="d" style="margin-top:10px">'
-      + '提示：跑分时会暂停游戏逻辑（不刷怪、不倒计时），只测渲染性能，'
-      + '所以成绩可以跨设备直接对比。'
+      + T('提示：跑分时会暂停游戏逻辑（不刷怪、不倒计时），只测渲染性能，')
+      + T('所以成绩可以跨设备直接对比。')
       + '</div>';
   }
   /* ---------- 调试 ---------- */
@@ -316,7 +323,7 @@ function bindSettings(){
       if(typeof gfxSmallList!=='undefined') gfxSmallList=null;
       if(typeof gfxCollectSmall==='function') gfxCollectSmall();
       if(typeof gfxApply==='function') gfxApply();
-      toast('已重新扫描：' + (gfxSmallList?gfxSmallList.length:0) + ' 个可隐藏项');
+      toast(T('已重新扫描：') + (gfxSmallList?gfxSmallList.length:0) + T(' 个可隐藏项'));
     }catch(e){}
     buildSettings();
   };

@@ -35,7 +35,7 @@ async function encryptSave(obj,pw){
 
 async function decryptSave(str,pw){
   const parts=str.split('.');
-  if(parts.length!==4||parts[0]!==MAGIC) throw new Error('格式错误');
+  if(parts.length!==4||parts[0]!==MAGIC) throw new Error(T('格式错误'));
   const salt=b642buf(parts[1]);
   const iv=b642buf(parts[2]);
   const ct=b642buf(parts[3]);
@@ -100,7 +100,7 @@ function saveDownload(filename, text){
    这正是旧版「导出没用」的根因。 */
 function exportSave(){
   let snap;
-  try{ snap=autoSaveSnapshot(); }catch(e){ toast('导出失败：'+e.message); return; }
+  try{ snap=autoSaveSnapshot(); }catch(e){ toast(T('导出失败：')+e.message); return; }
   snap.kind='efs-fps-save';
   snap.exportedAt=new Date().toISOString();
   const plain=JSON.stringify(snap,null,2);
@@ -111,15 +111,15 @@ function exportSave(){
   const done=(text,enc)=>{
     const fn='efs-save-'+(enc?'enc':'plain')+'-'+Date.now()+'.json';
     if(saveDownload(fn,text)){
-      toast((enc?'已加密导出 ':'已导出 ')+fn);
+      toast((enc?T('已加密导出 '):T('已导出 '))+fn);
     }else{
       /* 下载通道不可用：显示文本框兜底，让玩家自己复制 */
       const t=$('savebox');
       if(t){
         t.value=text; t.style.display='block'; t.select();
-        toast('无法直接下载，已放到下面的文本框，请手动复制');
+        toast(T('无法直接下载，已放到下面的文本框，请手动复制'));
       }else{
-        toast('导出失败：这个浏览器不支持文件下载');
+        toast(T('导出失败：这个浏览器不支持文件下载'));
       }
     }
   };
@@ -146,10 +146,10 @@ function importSave(){
   const box=$('savebox');
   const file=$('saveFile');
   const finishSafe=(text)=>{
-    if(!text || !text.trim()){ toast('没有内容可导入'); return; }
+    if(!text || !text.trim()){ toast(T('没有内容可导入')); return; }
     const raw=text.trim();
     const parseAndApply=(obj)=>{
-      if(!obj || typeof obj!=='object'){ toast('存档格式不对'); return; }
+      if(!obj || typeof obj!=='object'){ toast(T('存档格式不对')); return; }
       try{
         /* autoSaveApply 内部对每个字段都做了合法性校验，
            坏字段会被忽略而不是把游戏搞崩。 */
@@ -158,9 +158,9 @@ function importSave(){
         if(typeof autoSaveTouch==='function') autoSaveTouch();
         refreshHUD();
         try{ if(typeof buildMenuStats==='function') buildMenuStats(); }catch(e){}
-        toast('存档已导入');
+        toast(T('存档已导入'));
       }catch(e){
-        toast('导入失败：'+e.message);
+        toast(T('导入失败：')+e.message);
       }
     };
     if(raw.indexOf(MAGIC+'.')===0){
@@ -170,16 +170,16 @@ function importSave(){
         .catch(()=>{
           /* 万一不是内置密钥加密的（比如玩家自己设过密码的老档），
              才退回问一次密码 —— 只在真的解不开时才打扰玩家。 */
-          const pw=(typeof prompt==='function')?prompt('这份存档不是内置密钥加密的，请输入它原来的密码：'):null;
+          const pw=(typeof prompt==='function')?prompt(T('这份存档不是内置密钥加密的，请输入它原来的密码：')):null;
           if(!pw) return;
-          decryptSave(raw,pw).then(parseAndApply).catch(e=>toast('解密失败：'+e.message));
+          decryptSave(raw,pw).then(parseAndApply).catch(e=>toast(T('解密失败：')+e.message));
         });
       return;
     }
     let obj=null;
     try{ obj=JSON.parse(raw); }catch(e){}
     if(obj) parseAndApply(obj);
-    else toast('无法识别这段内容');
+    else toast(T('无法识别这段内容'));
   };
 
   /* 优先读文件：手机上从下载目录挑一个 .json 比「复制粘贴一大段」
@@ -188,7 +188,7 @@ function importSave(){
     const f=file.files[0];
     const fr=new FileReader();
     fr.onload=()=>finishSafe(String(fr.result||''));
-    fr.onerror=()=>toast('读取文件失败');
+    fr.onerror=()=>toast(T('读取文件失败'));
     fr.readAsText(f);
     return;
   }
@@ -196,10 +196,10 @@ function importSave(){
   /* 都没有：让玩家先把内容贴进文本框，再点一次导入 */
   if(box){
     box.style.display='block';
-    toast('把存档内容贴到下面的文本框，再点一次「导入」');
+    toast(T('把存档内容贴到下面的文本框，再点一次「导入」'));
     try{ box.focus(); }catch(e){}
   }else{
-    toast('这台设备上没法选文件，请用文本框粘贴');
+    toast(T('这台设备上没法选文件，请用文本框粘贴'));
   }
 }
 /* ============================================================

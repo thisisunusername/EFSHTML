@@ -11,7 +11,7 @@ function safeCall(fn,arg){
        如果 updP 每帧都抛错，玩家当然一动不动，
        而以前这个异常只在控制台里，屏幕上完全看不出来。 */
     window.__lastErr=k+':'+(e&&e.message?e.message.slice(0,40):'?');
-    if(!__errOnce[k]){ __errOnce[k]=true; console.error('['+k+'] 出错（后续同类错误已静音）：',e); }
+    if(!__errOnce[k]){ __errOnce[k]=true; console.error('['+k+T('] 出错（后续同类错误已静音）：'),e); }
   }
 }
 
@@ -211,14 +211,14 @@ try{ if(typeof fontWarmup==='function') fontWarmup(); }catch(e){}
     let txt='';
     try{
       const v3=(typeof P==='object'&&P&&P.pos)?P.pos:null;
-      txt+='P.pos = '+(v3? (v3.x.toFixed(2)+', '+v3.y.toFixed(2)+', '+v3.z.toFixed(2)) : '(无)')+'\n';
+      txt+='P.pos = '+(v3? (v3.x.toFixed(2)+', '+v3.y.toFixed(2)+', '+v3.z.toFixed(2)) : T('(无)'))+'\n';
       txt+='P.eyeH='+((P&&P.eyeH)||0).toFixed(2)+'  onGround='+(P&&P.onGround)+'\n';
       txt+='vel.y = '+((P&&P.vel)?P.vel.y.toFixed(2):'?')+'\n';
       txt+='frames='+(window.__frames||0)+'  fps='+(window.__fps||0)+'\n';
       txt+='ready='+(typeof ready!=='undefined'?ready:'?')+'  inGame='+window.__inGame+'  paused='+(typeof paused!=='undefined'?paused:'?')+'\n';
       txt+='updP='+(typeof updP)+'  moveAndCollide='+(typeof moveAndCollide)+'\n';
-      try{ txt+='curFloor='+curFloor+'  inBuilding='+inBuilding+'  floorY='+floorY(curFloor)+'\n'; }catch(e){ txt+='楼层: '+e.message+'\n'; }
-    }catch(e){ txt+='取值异常: '+e.message+'\n'; }
+      try{ txt+='curFloor='+curFloor+'  inBuilding='+inBuilding+'  floorY='+floorY(curFloor)+'\n'; }catch(e){ txt+=T('楼层: ')+e.message+'\n'; }
+    }catch(e){ txt+=T('取值异常: ')+e.message+'\n'; }
     const tb=cs(get('topbar')), vl=cs(get('viewLayer')), hud=cs(get('hud'));
     txt+='--- 层级 ---\n';
     txt+='hud z='+(hud?hud.zIndex:'?')+' pe='+(hud?hud.pointerEvents:'?')+'\n';
@@ -252,7 +252,7 @@ try{ if(typeof fontWarmup==='function') fontWarmup(); }catch(e){}
     if(jz){
       const r=jz.getBoundingClientRect();
       const csj=cs(jz);
-      txt+='joyZone z='+(csj?csj.zIndex:'?')+' clip='+((csj&&csj.clipPath)||'无')+'\n';
+      txt+='joyZone z='+(csj?csj.zIndex:'?')+' clip='+((csj&&csj.clipPath)||T('无'))+'\n';
       txt+='  rect='+Math.round(r.left)+','+Math.round(r.top)+' '+Math.round(r.width)+'x'+Math.round(r.height)+'\n';
     }
     try{
@@ -268,7 +268,7 @@ try{ if(typeof fontWarmup==='function') fontWarmup(); }catch(e){}
       try{
         const hit=document.elementFromPoint(cx,cy);
         hitName=hit? (hit.id||hit.className||hit.tagName) : 'null';
-      }catch(e){ hitName='探测失败'; }
+      }catch(e){ hitName=T('探测失败'); }
       const okMark=(hitName===id)?'✓':'✗';
       txt+=okMark+' '+id+' @'+cx+','+cy+' -> '+hitName+'\n';
     }

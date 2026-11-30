@@ -989,6 +989,23 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- 3D 画质档位（g_gfx.js / t_settings.js 画质页）---------- */
+  '画质': 'Graphics',
+  '按设备性能选一档。切档立即生效，不用重开；只有「纹理尺寸 / 抗锯齿」需要重新加载页面。':
+    'Pick a level for your device. Switching applies immediately; only texture size / anti-aliasing need a page reload.',
+  '低': 'Low', '中': 'Mid', '高': 'High',
+  '老设备 / 保帧率': 'Old devices / keep FPS',
+  '大多数手机': 'Most phones',
+  '旗舰 / 截图': 'Flagship / screenshots',
+  '当前状态': 'Current state',
+  '渲染分辨率': 'Render resolution',
+  '阴影': 'Shadows', '点光源': 'Point lights', '纹理尺寸': 'Texture size', '抗锯齿': 'Anti-aliasing',
+  '隐藏小件阀值': 'Small-prop threshold',
+  '关': 'Off', '开': 'On', '全部': 'All', '不隐藏': 'None hidden',
+  '以下项目已记下，重新打开页面后按新档位生效：': 'Saved — these take effect after a page reload: ',
+  '重新扫描隐藏项': 'Rescan hidden props',
+  '「隐藏小件」会自动跳过桌椅腿、书脊、树叶这些几乎看不见但很占 draw call 的东西；敌人、战利品、武器模型永远不隐藏。':
+    'Small-prop hiding skips desk legs, book spines and leaves. Enemies, loot and weapon models are never hidden.',
   /* ---------- 2D 开始界面：操作说明 / 五条逃走路线 / 制作名单 ----------
      【为什么这么多短句】说明卡片原来是直接用 HTML 写的，
      里面夹满了 <b> 高亮，所以没法整段当一个 key。

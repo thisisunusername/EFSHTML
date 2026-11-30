@@ -12,6 +12,10 @@ OUT=index.html
   printf '\n'
   # i18n 核心必须第一个：T() 在 b_world 起就被调用（物品名/场景标签）
   cat ../i18n/i18n_core.js; printf '\n'
+  # 画质档位（低/中/高）：必须在 aa_mat 之前 ——
+  #   aa_mat 顶层就执行 MAT_TEX_SIZE=matTexSize()，那一刻要能读到档位。
+  #   同时 b_world 创建 WebGLRenderer 时也要读它的 antialias/阴影设置。
+  cat full/g_gfx.js;     printf '\n'
   # 程序化材质系统：b_world 的 box()/cyl() 要调 matGetForSize，必须排在它之前
   cat full/aa_mat.js;    printf '\n'
   cat full/b_world.js;   printf '\n'

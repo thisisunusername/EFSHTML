@@ -143,7 +143,7 @@ function matToTexture(canvas, repeat){
   t.repeat.set(repeat||1, repeat||1);
   /* 各向异性：斜看地面时纹理不会糊成一片。手机上 4 足够，
      8 以上在移动 GPU 上收益递减而带宽翻倍。 */
-  t.anisotropy=4;
+  t.anisotropy=(typeof gfxLevel==='function')?(gfxLevel().anisotropy||1):4;
   if('colorSpace' in t) t.colorSpace=THREE.SRGBColorSpace;
   t.needsUpdate=true;
   return t;
@@ -152,7 +152,7 @@ function matOrmToTexture(canvas, repeat){
   const t=new THREE.CanvasTexture(canvas);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.repeat.set(repeat||1, repeat||1);
-  t.anisotropy=4;
+  t.anisotropy=(typeof gfxLevel==='function')?(gfxLevel().anisotropy||1):4;
   /* ORM 是数据贴图，必须用线性空间，不能 sRGB —— 
      否则粗糙度会被伽马校正，材质看起来会"发亮得不自然"。 */
   if('colorSpace' in t) t.colorSpace=THREE.NoColorSpace;
@@ -547,7 +547,17 @@ const _matCache={};
    实验室里看纹理好好的，进游戏一远看就没了 —— 这就是最典型的「贴图 bug」。
    512 让 1 米有 146px，砖缝能保留 3px；代价也只是单张生成从 ~45ms 到 ~80ms，
    7 种材质合计约 0.5 秒，只在 loading 付一次。 */
-const MAT_TEX_SIZE=512;
+/* 【尺寸也跟画质档位走】高 512 / 中 384 / 低 256。
+   纹理是启动时一次性烘的，所以档位必须在 buildSchool() 之前就读好
+   —— 见 z_render.js 里的 gfxLoad()，它在 init 之前跑。
+   低档 256：一张砖纹 256px 覆盖 3.5 米，1 米 73px，砖缝会糊，
+   但低档玩家本来就在 750k 像素预算下看，糊与不糊差别不大，
+   而启动时间和显存带宽省下来是真金白银。 */
+function matTexSize(){
+  try{ if(typeof gfxLevel==='function') return gfxLevel().texSize || 512; }catch(e){}
+  return 512;
+}
+const MAT_TEX_SIZE=matTexSize();
 
 function matTexOf(kind, color, variant){
   const key=kind+'|'+color+'|'+(variant||0);

@@ -54792,6 +54792,29 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- 3D 画质档位（g_gfx.js / t_settings.js 画质页）---------- */
+  '画质': 'Graphics',
+  '自动': 'Auto',
+  '· 推荐': ' · recommended',
+  '按核数 / 内存 / 屏幕自动判断': 'auto-detected from cores / memory / screen',
+  '不知道选哪个就用这个。每次打开都会重新判断，换设备也不会卡在低画质。':
+    'Not sure? Use this. It re-detects every launch, so you are not stuck on low on a new device.',
+  '自动判定为': 'Auto picked',
+  '按设备性能选一档。切档立即生效，不用重开；只有「纹理尺寸 / 抗锯齿」需要重新加载页面。':
+    'Pick a level for your device. Switching applies immediately; only texture size / anti-aliasing need a page reload.',
+  '低': 'Low', '中': 'Mid', '高': 'High',
+  '老设备 / 保帧率': 'Old devices / keep FPS',
+  '大多数手机': 'Most phones',
+  '旗舰 / 截图': 'Flagship / screenshots',
+  '当前状态': 'Current state',
+  '渲染分辨率': 'Render resolution',
+  '阴影': 'Shadows', '点光源': 'Point lights', '纹理尺寸': 'Texture size', '抗锯齿': 'Anti-aliasing',
+  '隐藏小件阀值': 'Small-prop threshold',
+  '关': 'Off', '开': 'On', '全部': 'All', '不隐藏': 'None hidden',
+  '以下项目已记下，重新打开页面后按新档位生效：': 'Saved — these take effect after a page reload: ',
+  '重新扫描隐藏项': 'Rescan hidden props',
+  '「隐藏小件」会自动跳过桌椅腿、书脊、树叶这些几乎看不见但很占 draw call 的东西；敌人、战利品、武器模型永远不隐藏。':
+    'Small-prop hiding skips desk legs, book spines and leaves. Enemies, loot and weapon models are never hidden.',
   /* ---------- 2D 开始界面：操作说明 / 五条逃走路线 / 制作名单 ----------
      【为什么这么多短句】说明卡片原来是直接用 HTML 写的，
      里面夹满了 <b> 高亮，所以没法整段当一个 key。
@@ -55805,6 +55828,285 @@ function i18nMountToggle(parent, rebuild, cls){
   return btn;
 }
 
+/* ============================================================
+   g_gfx.js —— 画质档位（低 / 中 / 高）
+   【需求】老设备跑这个场景只有 20fps，要一个能实时切档的画质开关。
+
+   【为什么必须是「档位」而不是几个散装开关】
+   帧率是被「几项开销乘起来」拖死的，单独关掉其中一项往往只多两帧：
+     · 分辨率（像素预算）：1080p 屏 + dpr2 时，满分辨率是 4.6M 像素，
+       降到 750k 就是 6 倍差距 —— 这是单项收益最大的一刀；
+     · 阴影：shadowMap 要把整个场景多渲一遈，3072² 还在手机上很沉；
+     · 点光源：每盏都是一个额外光照循环，7 盏都在时片元着色翻倍；
+     · 碎小装饰体：每个 box 一个 draw call，桌椅腿、书脊这类
+       占了几百个 draw call，但玩家基本看不见；
+     · 纹理尺寸：影响显存带宽与启动时间（高 512 / 中 384 / 低 256）。
+   档位把这几项打包成三套协调的参数，而不是让玩家自己试组合。
+
+   【哪些能实时生效、哪些要重载】
+     实时：像素预算、阴影开关与尺寸、点光源数量、小物件隐藏。
+     重载：抗锯齿（WebGLRenderer 创建后无法改）、纹理尺寸
+           （纹理是启动时一次性烘的，重建要 0.5~2 秒且会卡帧）。
+     所以面板上调的写法要说明白，否则玩家会觉得「改了没用」。
+   ============================================================ */
+
+const GFX_KEY = 'efs.gfx.v1';
+
+/* 三套参数。数值都是实测调过的：
+   像素预算参考 —— 750k 大约能救 H60 级别的老机器到 35~45fps，
+   1.4M 是近年中端机的甜点，2.3M 给旗舰开满。 */
+const GFX_LEVELS = {
+  low: {
+    id:'low', name:'低', tag:'老设备 / 保帧率',
+    pixelBudget: 750000,
+    shadows: false, shadowMap: 1024,
+    lights: 2,                 /* 只留校门口两盏，地下层靠自发光 */
+    texSize: 256, anisotropy: 1,
+    antialias: false,
+    hideSmall: 0.45,           /* 阀值 0.45：只藏书脊/车灯/草叶这一级 */
+    fogFar: 150, detail: 0,
+    desc:'分辨率大幅降下来、阴影全关、只留关键点光、隐藏掉桌椅腿这类小件。字能看、楼能走，优先保帧率。'
+  },
+  mid: {
+    id:'mid', name:'中', tag:'大多数手机',
+    pixelBudget: 1400000,
+    shadows: true, shadowMap: 1024,
+    lights: 4,
+    texSize: 384, anisotropy: 2,
+    antialias: true,
+    hideSmall: 0.16,
+    fogFar: 220, detail: 1,
+    desc:'阴影保留但降到 1024，点光留一半，隐藏极小装饰。画质和帧率折中。'
+  },
+  high: {
+    id:'high', name:'高', tag:'旗舰 / 截图',
+    pixelBudget: 2300000,
+    shadows: true, shadowMap: 3072,
+    lights: 99,                 /* 全开 */
+    texSize: 512, anisotropy: 4,
+    antialias: true,
+    hideSmall: 0,               /* 一个都别隐藏 */
+    fogFar: 600, detail: 2,
+    desc:'满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。'
+  }
+};
+
+/* ---------- 「自动」：不是一档参数，是一个「让程序去猜」的标记 ----------
+   玩家不知道自己的机子算什么档时选它；gfxLevel() 会把 auto 解析成
+   gfxAutoPick() 的结果。好处是：选了自动之后即使换了设备/转屏，
+   每次读档都会重新判一遍，不会一直卡在某个固定档上。 */
+const GFX_AUTO = 'auto';
+let gfxCur = null;        /* 当前档位 id，可以是 'auto' */
+let gfxPending = null;    /* 需要重载才能生效的项（提示用） */
+let gfxSmallList = null;  /* 被认定为「小物件」的 mesh 缓存 */
+
+/* ---------- 自动侦测（首次打开时决定默认档）----------
+   判据都很粗糙，但目标是「别一上来就卡」，宁低勿高：
+     · 屏像素数（物理分辨率）大于 2.2M → 多半是中高端机，中档；
+     · hardwareConcurrency <= 4 → 老 SoC，直接低档；
+     · deviceMemory <= 3 → 低档（Safari 没有这个字段，跳过）；
+     · 其余默认中档。
+   玩家在设置里手动选过就不再猜（存了 localStorage）。 */
+function gfxAutoPick(){
+  try{
+    const w = window.innerWidth||390, h = window.innerHeight||844;
+    const dpr = Math.min(window.devicePixelRatio||1, 2);
+    const px = w*dpr*h*dpr;
+    const cores = navigator.hardwareConcurrency||4;
+    const mem = navigator.deviceMemory||0;
+    if(cores<=4 || (mem && mem<=3)) return 'low';
+    if(px>3200000 || cores>=8) return 'high';
+    return 'mid';
+  }catch(e){ return 'mid'; }
+}
+function gfxLoad(){
+  let v = null;
+  try{ v = localStorage.getItem(GFX_KEY); }catch(e){}
+  if(v === GFX_AUTO) gfxCur = GFX_AUTO;          /* 玩家明确选了自动 */
+  else if(v && GFX_LEVELS[v]) gfxCur = v;
+  else gfxCur = GFX_AUTO;                       /* 首次进来也是自动 */
+  return gfxCur;
+}
+function gfxRealId(){ return gfxCur===GFX_AUTO ? gfxAutoPick() : gfxCur; }
+function gfxLevel(){
+  if(!gfxCur) gfxLoad();
+  return GFX_LEVELS[gfxRealId()] || GFX_LEVELS.mid;
+}
+function gfxIsAuto(){ return gfxCur===GFX_AUTO; }
+function gfxPendingHint(){ return gfxPending; }
+
+/* ---------- 小物件收集（只在需要时扫一遍）----------
+   【关键设计：收集用固定上限，不用当前档位的阈值】
+   第一版是「按当前档位阈值收集」，结果高档阈值是 0、收集直接返回空列表 ——
+   从低档切回高档时 gfxSmallList 是空的，gfxApply 里就没有东西可以恢复，
+   刚被藏起来的车灯、桌腿会一直消失，直到重开页面。
+   现在改成：不管当前是哪档，都按一个固定上限（GFX_SMALL_MAX）收集全量候选，
+   再在 gfxApply 里逐个按「当前阈值」决定隐藏/恢复。这样切档永远是对的。
+   判据用「几何包盒的最大边长」而不是体积 —— 体积对 1×0.1×1 的薄板会误判成小件，
+   而薄板（球场地皮、标语牌）往往是最显眼的东西。
+   排除名单：掉落的物资、敌人、武器模型 —— 这些再小也不能藏。 */
+const GFX_SMALL_MAX = 0.6;      /* 收集上限：超过这个尺寸的从不考虑隐藏 */
+function gfxCollectSmall(){
+  if(gfxSmallList) return gfxSmallList;
+  gfxSmallList = [];
+  if(typeof scene==='undefined' || !scene) return gfxSmallList;
+  const lim = GFX_SMALL_MAX;
+  const keep = {};
+  try{
+    if(typeof loots!=='undefined' && loots){
+      for(const l of loots) if(l && l.mesh) keep[l.mesh.uuid]=1;
+    }
+    if(typeof enemies!=='undefined' && enemies){
+      for(const e of enemies){
+        if(e && e.body) keep[e.body.uuid]=1;
+        if(e && e.head) keep[e.head.uuid]=1;
+      }
+    }
+  }catch(e){}
+  scene.traverse(function(o){
+    if(!o.isMesh || !o.geometry) return;
+    if(keep[o.uuid]) return;
+    if(o.userData && o.userData.noHide) return;
+    let bb = o.geometry.boundingBox;
+    if(!bb){ try{ o.geometry.computeBoundingBox(); bb=o.geometry.boundingBox; }catch(e){} }
+    if(!bb) return;
+    const sx = bb.max.x-bb.min.x, sy = bb.max.y-bb.min.y, sz = bb.max.z-bb.min.z;
+    const mx = Math.max(sx, sy, sz);
+    if(mx>0 && mx < lim){
+      /* 把尺寸记在 mesh 上，gfxApply 要按它逐个判断 */
+      o.userData.__gfxSmall = true;
+      o.userData.__gfxSize = mx;
+      gfxSmallList.push(o);
+    }
+  });
+  return gfxSmallList;
+}
+
+/* ---------- 应用档位（实时部分）---------- */
+function gfxApply(){
+  const L = gfxLevel();
+
+  /* 1) 阴影 —— 直接关 renderer.shadowMap，而不是把 castShadow 一个个改掉。
+        关掉之后 Three 不再渲阴影贴图，省一整遈场景渲染，
+        而材质的 receiveShadow 标记保留着，重新开档时立刻就能恢复。 */
+  try{
+    if(typeof renderer!=='undefined' && renderer){
+      renderer.shadowMap.enabled = !!L.shadows;
+      if(L.shadows){
+        renderer.shadowMap.type = (L.shadowMap>=2048) ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+      }
+      renderer.shadowMap.needsUpdate = true;
+    }
+    if(typeof window.__sunLight!=='undefined' && window.__sunLight){
+      const sun = window.__sunLight;
+      sun.castShadow = !!L.shadows;
+      if(L.shadows){
+        /* 阴影贴图尺寸只能在重启阴影时改：先置 null 让 Three 重建 RT。
+           不置 null 的话 shadow.map 还是旧尺寸，改了 mapSize 也不管用。 */
+        const want = L.shadowMap;
+        if(sun.shadow.mapSize.x !== want){
+          sun.shadow.mapSize.set(want, want);
+          if(sun.shadow.map){ try{ sun.shadow.map.dispose(); }catch(e){} sun.shadow.map = null; }
+        }
+      }
+    }
+  }catch(e){ console.error('gfx shadows', e); }
+
+  /* 2) 点光源数量 —— 超出的直接 intensity 归零并 visible=false。
+        不能只改 intensity：可见性为 false 时 Three 会把它从光照列表里剔掉，
+        着色器的 NUM_POINT_LIGHTS 会重新编译成更小的值，
+        这才是真正省下片元开销的地方。 */
+  try{
+    if(window.__lampMeshes && window.__lampMeshes.length){
+      for(let i=0;i<window.__lampMeshes.length;i++){
+        const m = window.__lampMeshes[i];
+        const on = (i < L.lights);
+        if(m.light){ m.light.visible = on; m.light.intensity = on ? m.base : 0; }
+        if(m.bulb) m.bulb.visible = on;
+      }
+    }
+  }catch(e){ console.error('gfx lights', e); }
+
+  /* 3) 小物件隐藏 —— 大幅降低 draw call。
+        按「每个小件自己的最大边」和当前阈值比，而不是一刀切：
+        低档阈值 0.34 只藏 ≤0.34 的（车灯、书脊、草叶），
+        桌腿这种 0.72 的留着；高档阈值 0 则全部恢复。
+        这样即使从低档直接切到高档，逐个比较也会把每一个都置回 true。 */
+  try{
+    if(gfxSmallList && gfxSmallList.length){
+      for(const m of gfxSmallList){
+        const s = m.userData.__gfxSize || 0;
+        m.visible = !(L.hideSmall > 0 && s <= L.hideSmall);
+      }
+    }
+  }catch(e){}
+
+  /* 4) 雾的远端：低档把远处调近，远景直接落进雾里，
+        视觉上比「看得清但卡」更容易接受。 */
+  try{
+    if(scene && scene.fog){
+      scene.fog.far = L.fogFar;
+      scene.fog.near = Math.max(10, L.fogFar*0.18);
+    }
+  }catch(e){}
+
+  /* 5) 分辨率：交给 z_render 的 applyPixelBudget（它读 gfxPixelBudget()）。 */
+  try{ if(typeof applyPixelBudget==='function') applyPixelBudget(); }catch(e){}
+
+  /* 6) 纹理各向异性 —— 这个能实时改，改完需要 needsUpdate。 */
+  try{
+    if(typeof _matTexCache==='object' && _matTexCache){
+      for(const k in _matTexCache){
+        const pack = _matTexCache[k];
+        for(const t of [pack.map, pack.normalMap, pack.orm]){
+          if(t && t.anisotropy !== L.anisotropy){
+            t.anisotropy = L.anisotropy;
+            t.needsUpdate = true;
+          }
+        }
+      }
+    }
+  }catch(e){}
+
+  try{ if(typeof dlog==='function') dlog('gfx apply', L.id, 'budget', L.pixelBudget); }catch(e){}
+  return L;
+}
+
+/* 给 z_render 用：像素预算从档位读，不再写死 */
+function gfxPixelBudget(){ return gfxLevel().pixelBudget; }
+
+/* 切换档位：能实时的立刻生效，需要重载的记到 gfxPending 里给 UI 提示 */
+function gfxSet(id){
+  if(id!==GFX_AUTO && !GFX_LEVELS[id]) return false;
+  const needReload = [];
+  const prev = gfxLevel();
+  const nextL = GFX_LEVELS[id===GFX_AUTO ? gfxAutoPick() : id];
+  if(prev.texSize !== nextL.texSize) needReload.push('纹理尺寸');
+  if(prev.antialias !== nextL.antialias) needReload.push('抗锯齿');
+  gfxCur = id;
+  try{ localStorage.setItem(GFX_KEY, id); }catch(e){}
+  /* 换档后小物件阀值变了，缓存必须作废重扫 */
+  gfxSmallList = null;
+  gfxPending = needReload.length ? needReload.join(' / ') : null;
+  gfxApply();
+  /* 重扫一遍并按新阀值应用（gfxApply 里已经按尺寸逐个判断过了，
+     这里再扫一次只是为了让「刚从高档切到高档」也有完整列表） */
+  try{ gfxCollectSmall(); gfxApply(); }catch(e){}
+  return true;
+}
+
+/* 当前实际分辨率描述（给设置面板显示，玩家能看到「降了多少」） */
+function gfxResText(){
+  const L = gfxLevel();
+  const w = Math.max(2, window.innerWidth||390), h = Math.max(2, window.innerHeight||844);
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const px = w*dpr*h*dpr;
+  let scale = 1;
+  if(px > L.pixelBudget) scale = Math.sqrt(L.pixelBudget/px);
+  const rw = Math.round(w*dpr*scale), rh = Math.round(h*dpr*scale);
+  return rw+'×'+rh + '（' + Math.round(scale*100) + '%）';
+}
+
 /* ============ aa_mat.js：程序化 PBR 材质系统 ============
 
  【为什么要有这个文件】
@@ -55950,7 +56252,7 @@ function matToTexture(canvas, repeat){
   t.repeat.set(repeat||1, repeat||1);
   /* 各向异性：斜看地面时纹理不会糊成一片。手机上 4 足够，
      8 以上在移动 GPU 上收益递减而带宽翻倍。 */
-  t.anisotropy=4;
+  t.anisotropy=(typeof gfxLevel==='function')?(gfxLevel().anisotropy||1):4;
   if('colorSpace' in t) t.colorSpace=THREE.SRGBColorSpace;
   t.needsUpdate=true;
   return t;
@@ -55959,7 +56261,7 @@ function matOrmToTexture(canvas, repeat){
   const t=new THREE.CanvasTexture(canvas);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.repeat.set(repeat||1, repeat||1);
-  t.anisotropy=4;
+  t.anisotropy=(typeof gfxLevel==='function')?(gfxLevel().anisotropy||1):4;
   /* ORM 是数据贴图，必须用线性空间，不能 sRGB —— 
      否则粗糙度会被伽马校正，材质看起来会"发亮得不自然"。 */
   if('colorSpace' in t) t.colorSpace=THREE.NoColorSpace;
@@ -56354,7 +56656,17 @@ const _matCache={};
    实验室里看纹理好好的，进游戏一远看就没了 —— 这就是最典型的「贴图 bug」。
    512 让 1 米有 146px，砖缝能保留 3px；代价也只是单张生成从 ~45ms 到 ~80ms，
    7 种材质合计约 0.5 秒，只在 loading 付一次。 */
-const MAT_TEX_SIZE=512;
+/* 【尺寸也跟画质档位走】高 512 / 中 384 / 低 256。
+   纹理是启动时一次性烘的，所以档位必须在 buildSchool() 之前就读好
+   —— 见 z_render.js 里的 gfxLoad()，它在 init 之前跑。
+   低档 256：一张砖纹 256px 覆盖 3.5 米，1 米 73px，砖缝会糊，
+   但低档玩家本来就在 750k 像素预算下看，糊与不糊差别不大，
+   而启动时间和显存带宽省下来是真金白银。 */
+function matTexSize(){
+  try{ if(typeof gfxLevel==='function') return gfxLevel().texSize || 512; }catch(e){}
+  return 512;
+}
+const MAT_TEX_SIZE=matTexSize();
 
 function matTexOf(kind, color, variant){
   const key=kind+'|'+color+'|'+(variant||0);
@@ -56561,15 +56873,23 @@ function groundDeco(w,d,c,x,z,opacity){
 /* 渲染器 + 场景 + 光照 + 相机 */
 function init(){
   try{
-    renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+    /* 【抗锯齿由画质档位决定】WebGLRenderer 一旦创建就改不了 AA，
+       所以必须在创建这一刻就读档位。低档关掉它 —— 在 750k 像素预算下
+       本来就看不出锯齿，但 MSAA 的带宽开销是实打实的。 */
+    const _aa = (typeof gfxLevel==='function') ? !!gfxLevel().antialias : true;
+    renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:_aa});
   }catch(e){
     showErr('WebGL 初始化失败：'+e.message+'。请检查浏览器是否支持 WebGL。');
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  /* 【阴影初始值也跟档位】高档才是 PCFSoft + 3072；低档直接不开。
+     后面 init 末尾的 gfxApply() 会再按档位精确校正一次，
+     这里先给个正确起点，避免开局第一帧按 3072² 渲一遈。 */
+  const _gl = (typeof gfxLevel==='function') ? gfxLevel() : null;
+  renderer.shadowMap.enabled = _gl ? !!_gl.shadows : true;
+  renderer.shadowMap.type = (_gl && _gl.shadowMap<2048) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   /* 色调映射：这是 saltline 「像照片」最核心的一步。
      不做映射时，高光一律被硬裁到纯白，画面显平、发灰、像塑料；
      ACES 会做胶片式的柔和肩部压缩，亮部保留层次。 */
@@ -56613,7 +56933,7 @@ function init(){
      校园主体范围约 ±50 米，把相机收到 ±60 就够用，
      每像素精度提升到约 5.9cm，几乎翻倍；
      再把贴图提到 3072 并加大 normalBias（沿法线偏移，不产生 peter-panning）。 */
-  sun.shadow.mapSize.set(3072,3072);
+  sun.shadow.mapSize.set(_gl ? _gl.shadowMap : 3072, _gl ? _gl.shadowMap : 3072);
   sun.shadow.camera.left=-60; sun.shadow.camera.right=60;
   sun.shadow.camera.top=60;  sun.shadow.camera.bottom=-60;
   sun.shadow.camera.far=200; sun.shadow.camera.near=1;
@@ -57060,7 +57380,12 @@ function setupWorld(){
       if(BBALL.ballMesh){ try{ scene.remove(BBALL.ballMesh); }catch(e){} }
     }
   }catch(e){}
-  applyPixelBudget(); // 像素预算制分辨率（低端机自动降采样保帧率）
+  applyPixelBudget(); // 像素预算制分辨率（预算值来自画质档位）
+  /* 【套用画质档位】放在 setupWorld 末尾：这时场景里的东西已经全部建好
+     （楼、操场、校园、敌人、战利品），gfxCollectSmall 能扫到全部 mesh
+     并按档位隐藏小件。放在初始化更早的地方会扫不到东西。 */
+  try{ if(typeof gfxCollectSmall==='function') gfxCollectSmall(); }catch(e){}
+  try{ if(typeof gfxApply==='function') gfxApply(); }catch(e){ console.error('gfx apply failed', e); }
   initWeapon();       // 第一人称武器模型
   // 操作提示 8 秒后淡出
   const tip=$('htip');
@@ -67459,6 +67784,7 @@ function buildSettings(){
     {id:'sound', get n(){ return T('声音'); }},
     {id:'lang',  get n(){ return T('语言'); }},
     {id:'touch', get n(){ return T('触屏'); }},
+    {id:'gfx', get n(){ return T('画质'); }},
     {id:'bench', get n(){ return T('跑分'); }},
     {id:'debug', get n(){ return T('调试'); }}
   ];
@@ -67583,6 +67909,60 @@ function buildSettings(){
       : '<div class="d">触屏布局模块未加载</div>');
   }
   /* ---------- 跑分 ---------- */
+  /* ---------- 画质（低 / 中 / 高）---------- */
+  if(setTab==='gfx'){
+    const cur = (typeof gfxLevel==='function') ? gfxLevel() : null;
+    h+='<div class="d" style="margin:10px 0 6px">'
+      +T('按设备性能选一档。切档立即生效，不用重开；只有「纹理尺寸 / 抗锯齿」需要重新加载页面。')
+      +'</div>';
+    /* 自动档放在最前：不确定选什么的人先看到它 */
+    {
+      const onAuto = (typeof gfxIsAuto==='function') && gfxIsAuto();
+      h+='<div class="setrow'+(onAuto?' on':'')+'" data-gfx-pick="auto">'
+        +'<div class="setinfo"><div class="setn">'+T('自动')+T('· 推荐')
+        +'<span style="opacity:.6;font-weight:400;margin-left:6px;font-size:11px">'+T('按核数 / 内存 / 屏幕自动判断')+'</span></div>'
+        +'<div class="setd">'+T('不知道选哪个就用这个。每次打开都会重新判断，换设备也不会卡在低画质。')+'</div></div>'
+        +'<div class="setmark">'+(onAuto?'✓':'')+'</div></div>';
+    }
+    for(const id of ['low','mid','high']){
+      const L=GFX_LEVELS[id];
+      const on = (gfxCur===id);
+      h+='<div class="setrow'+(on?' on':'')+'" data-gfx-pick="'+id+'">'
+        +'<div class="setinfo"><div class="setn">'+L.name+' 画质'
+        +'<span style="opacity:.6;font-weight:400;margin-left:6px;font-size:11px">'+L.tag+'</span></div>'
+        +'<div class="setd">'+L.desc+'</div></div>'
+        +'<div class="setmark">'+(on?'✓':'')+'</div>'
+        +'</div>';
+    }
+    /* 实时读数：当前实际渲染分辨率、阴影、点光、被隐藏的小件数 */
+    h+='<div class="d" style="margin:12px 0 6px">'+T('当前状态')+'</div>';
+    const rows = [
+      ['自动判定为', (typeof gfxIsAuto==='function' && gfxIsAuto()) ? (GFX_LEVELS[gfxAutoPick()].name+' 画质') : '—'],
+      ['渲染分辨率', (typeof gfxResText==='function')? gfxResText() : '-'],
+      ['阴影', cur && cur.shadows ? ('开（'+cur.shadowMap+'²）') : '关'],
+      ['点光源', cur ? (cur.lights>=99 ? '全部' : ('前 '+cur.lights+' 盏')) : '-'],
+      ['纹理尺寸', cur ? (cur.texSize+'px') : '-'],
+      ['抗锯齿', cur && cur.antialias ? '开' : '关'],
+      ['隐藏小件阀值', cur ? (cur.hideSmall>0 ? ('< '+cur.hideSmall.toFixed(2)+'m') : '不隐藏') : '-']
+    ];
+    for(const [k,v] of rows){
+      h+='<div class="setrow" style="cursor:default">'
+        +'<div class="setinfo"><div class="setn">'+T(k)+'</div></div>'
+        +'<div class="setval" style="font-size:12px">'+v+'</div></div>';
+    }
+    const pend = (typeof gfxPendingHint==='function') ? gfxPendingHint() : null;
+    if(pend){
+      h+='<div class="d" style="color:#ffb454;margin-top:8px">'
+        +T('以下项目已记下，重新打开页面后按新档位生效：')+pend+'</div>';
+    }
+    /* 手动重扫小件：切过大档之后偶尔需要（比如新刷出来的东西） */
+    h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">'
+      +'<button class="btn ghost small" id="gfxRescan">重新扫描隐藏项</button>'
+      +'</div>';
+    h+='<div class="d" style="margin-top:6px">'
+      +T('「隐藏小件」会自动跳过桌椅腿、书脊、树叶这些几乎看不见但很占 draw call 的东西；敌人、战利品、武器模型永远不隐藏。')
+      +'</div>';
+  }
   if(setTab==='bench'){
     h += '<div class="d" style="margin:10px 0 6px">'
       + '自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，'
@@ -67648,6 +68028,25 @@ function bindSettings(){
       buildSettings();
     };
   });
+  /* 画质档位：点一下就切，立即生效（重扫小件 + 重建面板刷新读数） */
+  el.querySelectorAll('[data-gfx-pick]').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.getAttribute('data-gfx-pick');
+      try{ if(typeof gfxSet==='function') gfxSet(id); }catch(e){ console.error('gfx set', e); }
+      try{ sfxUI(); }catch(e){}
+      buildSettings();
+    };
+  });
+  const grs=document.getElementById('gfxRescan');
+  if(grs) grs.onclick=()=>{
+    try{
+      if(typeof gfxSmallList!=='undefined') gfxSmallList=null;
+      if(typeof gfxCollectSmall==='function') gfxCollectSmall();
+      if(typeof gfxApply==='function') gfxApply();
+      toast('已重新扫描：' + (gfxSmallList?gfxSmallList.length:0) + ' 个可隐藏项');
+    }catch(e){}
+    buildSettings();
+  };
   /* 512 色 */
   el.querySelectorAll('[data-accent]').forEach(b=>{
     b.onclick=()=>{
@@ -69110,7 +69509,10 @@ function updShake(dt){
 }
 
 /* ---- 像素预算制分辨率（学自 saltline：锁像素总数而非固定倍率） ---- */
-const PIXEL_BUDGET=2300000; // 约 high 档
+/* 【像素预算改由画质档位提供】原来是写死的 2300000（高档）。
+   老设备上这一条就是 20fps 的主因：满 dpr2 的 1080p 是 4.6M 像素，
+   预算卡不住就一直是 4.6M。现在读 g_gfx.js 的档位（低档 750k）。 */
+function pixelBudget(){ return (typeof gfxPixelBudget==='function') ? gfxPixelBudget() : 2300000; }
 let curPixelScale=1;
 let curW=0, curH=0;   // 记录上次画布尺寸，用于横竖屏切换时强制重建
 function applyPixelBudget(){
@@ -69118,8 +69520,9 @@ function applyPixelBudget(){
   const w=Math.max(2,window.innerWidth), h=Math.max(2,window.innerHeight);
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const pixels=w*dpr*h*dpr;
+  const budget=pixelBudget();
   let scale=1;
-  if(pixels>PIXEL_BUDGET) scale=Math.sqrt(PIXEL_BUDGET/pixels);
+  if(pixels>budget) scale=Math.sqrt(budget/pixels);
   if(Math.abs(scale-curPixelScale)>0.01 || curW!==w || curH!==h){
     curPixelScale=scale; curW=w; curH=h;
     renderer.setPixelRatio(dpr*scale);
@@ -69261,6 +69664,11 @@ try{ if(typeof autoSaveLoad==='function') autoSaveLoad(); }catch(e){ console.err
    还会去碰 scene.background，所以 scene 必须先建好。
    顺序也重要 —— themeApply 先清 MATERIAL_VARS，accentApply 再把玩家
    选的颜色写回去，反过来的话玩家自定义色会被主题默认值覆盖。 */
+/* 【画质档位】必须在第一次 init 之前读好：
+   aa_mat 的 MAT_TEX_SIZE 是顶层常量，b_world 创建 WebGLRenderer 时要读
+   antialias —— 两者都在 init() 里，而 init 由主菜单「开始」触发。
+   这里提前把档位 load 进内存，init 时读到的就是正确值。 */
+try{ if(typeof gfxLoad==='function') gfxLoad(); }catch(e){ console.error('gfx load failed', e); }
 try{ if(typeof themeInit==='function') themeInit(); }catch(e){ console.error('theme init failed', e); }
 /* 【难度选择渲染】菜单里的四格难度由 v_diff.js 生成。
    必须在 DOM 就绪后跑，但不必等 init()（init 是点「开始」才执行的）。

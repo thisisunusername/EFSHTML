@@ -64,15 +64,23 @@ function groundDeco(w,d,c,x,z,opacity){
 /* 渲染器 + 场景 + 光照 + 相机 */
 function init(){
   try{
-    renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+    /* 【抗锯齿由画质档位决定】WebGLRenderer 一旦创建就改不了 AA，
+       所以必须在创建这一刻就读档位。低档关掉它 —— 在 750k 像素预算下
+       本来就看不出锯齿，但 MSAA 的带宽开销是实打实的。 */
+    const _aa = (typeof gfxLevel==='function') ? !!gfxLevel().antialias : true;
+    renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:_aa});
   }catch(e){
     showErr('WebGL 初始化失败：'+e.message+'。请检查浏览器是否支持 WebGL。');
     return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=true;
-  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  /* 【阴影初始值也跟档位】高档才是 PCFSoft + 3072；低档直接不开。
+     后面 init 末尾的 gfxApply() 会再按档位精确校正一次，
+     这里先给个正确起点，避免开局第一帧按 3072² 渲一遈。 */
+  const _gl = (typeof gfxLevel==='function') ? gfxLevel() : null;
+  renderer.shadowMap.enabled = _gl ? !!_gl.shadows : true;
+  renderer.shadowMap.type = (_gl && _gl.shadowMap<2048) ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   /* 色调映射：这是 saltline 「像照片」最核心的一步。
      不做映射时，高光一律被硬裁到纯白，画面显平、发灰、像塑料；
      ACES 会做胶片式的柔和肩部压缩，亮部保留层次。 */
@@ -116,7 +124,7 @@ function init(){
      校园主体范围约 ±50 米，把相机收到 ±60 就够用，
      每像素精度提升到约 5.9cm，几乎翻倍；
      再把贴图提到 3072 并加大 normalBias（沿法线偏移，不产生 peter-panning）。 */
-  sun.shadow.mapSize.set(3072,3072);
+  sun.shadow.mapSize.set(_gl ? _gl.shadowMap : 3072, _gl ? _gl.shadowMap : 3072);
   sun.shadow.camera.left=-60; sun.shadow.camera.right=60;
   sun.shadow.camera.top=60;  sun.shadow.camera.bottom=-60;
   sun.shadow.camera.far=200; sun.shadow.camera.near=1;
@@ -563,7 +571,12 @@ function setupWorld(){
       if(BBALL.ballMesh){ try{ scene.remove(BBALL.ballMesh); }catch(e){} }
     }
   }catch(e){}
-  applyPixelBudget(); // 像素预算制分辨率（低端机自动降采样保帧率）
+  applyPixelBudget(); // 像素预算制分辨率（预算值来自画质档位）
+  /* 【套用画质档位】放在 setupWorld 末尾：这时场景里的东西已经全部建好
+     （楼、操场、校园、敌人、战利品），gfxCollectSmall 能扫到全部 mesh
+     并按档位隐藏小件。放在初始化更早的地方会扫不到东西。 */
+  try{ if(typeof gfxCollectSmall==='function') gfxCollectSmall(); }catch(e){}
+  try{ if(typeof gfxApply==='function') gfxApply(); }catch(e){ console.error('gfx apply failed', e); }
   initWeapon();       // 第一人称武器模型
   // 操作提示 8 秒后淡出
   const tip=$('htip');

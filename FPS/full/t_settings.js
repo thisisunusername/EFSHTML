@@ -57,6 +57,7 @@ function buildSettings(){
     {id:'sound', get n(){ return T('声音'); }},
     {id:'lang',  get n(){ return T('语言'); }},
     {id:'touch', get n(){ return T('触屏'); }},
+    {id:'gfx', get n(){ return T('画质'); }},
     {id:'bench', get n(){ return T('跑分'); }},
     {id:'debug', get n(){ return T('调试'); }}
   ];
@@ -181,6 +182,60 @@ function buildSettings(){
       : '<div class="d">触屏布局模块未加载</div>');
   }
   /* ---------- 跑分 ---------- */
+  /* ---------- 画质（低 / 中 / 高）---------- */
+  if(setTab==='gfx'){
+    const cur = (typeof gfxLevel==='function') ? gfxLevel() : null;
+    h+='<div class="d" style="margin:10px 0 6px">'
+      +T('按设备性能选一档。切档立即生效，不用重开；只有「纹理尺寸 / 抗锯齿」需要重新加载页面。')
+      +'</div>';
+    /* 自动档放在最前：不确定选什么的人先看到它 */
+    {
+      const onAuto = (typeof gfxIsAuto==='function') && gfxIsAuto();
+      h+='<div class="setrow'+(onAuto?' on':'')+'" data-gfx-pick="auto">'
+        +'<div class="setinfo"><div class="setn">'+T('自动')+T('· 推荐')
+        +'<span style="opacity:.6;font-weight:400;margin-left:6px;font-size:11px">'+T('按核数 / 内存 / 屏幕自动判断')+'</span></div>'
+        +'<div class="setd">'+T('不知道选哪个就用这个。每次打开都会重新判断，换设备也不会卡在低画质。')+'</div></div>'
+        +'<div class="setmark">'+(onAuto?'✓':'')+'</div></div>';
+    }
+    for(const id of ['low','mid','high']){
+      const L=GFX_LEVELS[id];
+      const on = (gfxCur===id);
+      h+='<div class="setrow'+(on?' on':'')+'" data-gfx-pick="'+id+'">'
+        +'<div class="setinfo"><div class="setn">'+L.name+' 画质'
+        +'<span style="opacity:.6;font-weight:400;margin-left:6px;font-size:11px">'+L.tag+'</span></div>'
+        +'<div class="setd">'+L.desc+'</div></div>'
+        +'<div class="setmark">'+(on?'✓':'')+'</div>'
+        +'</div>';
+    }
+    /* 实时读数：当前实际渲染分辨率、阴影、点光、被隐藏的小件数 */
+    h+='<div class="d" style="margin:12px 0 6px">'+T('当前状态')+'</div>';
+    const rows = [
+      ['自动判定为', (typeof gfxIsAuto==='function' && gfxIsAuto()) ? (GFX_LEVELS[gfxAutoPick()].name+' 画质') : '—'],
+      ['渲染分辨率', (typeof gfxResText==='function')? gfxResText() : '-'],
+      ['阴影', cur && cur.shadows ? ('开（'+cur.shadowMap+'²）') : '关'],
+      ['点光源', cur ? (cur.lights>=99 ? '全部' : ('前 '+cur.lights+' 盏')) : '-'],
+      ['纹理尺寸', cur ? (cur.texSize+'px') : '-'],
+      ['抗锯齿', cur && cur.antialias ? '开' : '关'],
+      ['隐藏小件阀值', cur ? (cur.hideSmall>0 ? ('< '+cur.hideSmall.toFixed(2)+'m') : '不隐藏') : '-']
+    ];
+    for(const [k,v] of rows){
+      h+='<div class="setrow" style="cursor:default">'
+        +'<div class="setinfo"><div class="setn">'+T(k)+'</div></div>'
+        +'<div class="setval" style="font-size:12px">'+v+'</div></div>';
+    }
+    const pend = (typeof gfxPendingHint==='function') ? gfxPendingHint() : null;
+    if(pend){
+      h+='<div class="d" style="color:#ffb454;margin-top:8px">'
+        +T('以下项目已记下，重新打开页面后按新档位生效：')+pend+'</div>';
+    }
+    /* 手动重扫小件：切过大档之后偶尔需要（比如新刷出来的东西） */
+    h+='<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">'
+      +'<button class="btn ghost small" id="gfxRescan">重新扫描隐藏项</button>'
+      +'</div>';
+    h+='<div class="d" style="margin-top:6px">'
+      +T('「隐藏小件」会自动跳过桌椅腿、书脊、树叶这些几乎看不见但很占 draw call 的东西；敌人、战利品、武器模型永远不隐藏。')
+      +'</div>';
+  }
   if(setTab==='bench'){
     h += '<div class="d" style="margin:10px 0 6px">'
       + '自动沿预设路线走一遍整个校园（含五层楼），每段测一次平均帧率，'
@@ -246,6 +301,25 @@ function bindSettings(){
       buildSettings();
     };
   });
+  /* 画质档位：点一下就切，立即生效（重扫小件 + 重建面板刷新读数） */
+  el.querySelectorAll('[data-gfx-pick]').forEach(b=>{
+    b.onclick=()=>{
+      const id=b.getAttribute('data-gfx-pick');
+      try{ if(typeof gfxSet==='function') gfxSet(id); }catch(e){ console.error('gfx set', e); }
+      try{ sfxUI(); }catch(e){}
+      buildSettings();
+    };
+  });
+  const grs=document.getElementById('gfxRescan');
+  if(grs) grs.onclick=()=>{
+    try{
+      if(typeof gfxSmallList!=='undefined') gfxSmallList=null;
+      if(typeof gfxCollectSmall==='function') gfxCollectSmall();
+      if(typeof gfxApply==='function') gfxApply();
+      toast('已重新扫描：' + (gfxSmallList?gfxSmallList.length:0) + ' 个可隐藏项');
+    }catch(e){}
+    buildSettings();
+  };
   /* 512 色 */
   el.querySelectorAll('[data-accent]').forEach(b=>{
     b.onclick=()=>{

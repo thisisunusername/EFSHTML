@@ -27,7 +27,10 @@ function updShake(dt){
 }
 
 /* ---- 像素预算制分辨率（学自 saltline：锁像素总数而非固定倍率） ---- */
-const PIXEL_BUDGET=2300000; // 约 high 档
+/* 【像素预算改由画质档位提供】原来是写死的 2300000（高档）。
+   老设备上这一条就是 20fps 的主因：满 dpr2 的 1080p 是 4.6M 像素，
+   预算卡不住就一直是 4.6M。现在读 g_gfx.js 的档位（低档 750k）。 */
+function pixelBudget(){ return (typeof gfxPixelBudget==='function') ? gfxPixelBudget() : 2300000; }
 let curPixelScale=1;
 let curW=0, curH=0;   // 记录上次画布尺寸，用于横竖屏切换时强制重建
 function applyPixelBudget(){
@@ -35,8 +38,9 @@ function applyPixelBudget(){
   const w=Math.max(2,window.innerWidth), h=Math.max(2,window.innerHeight);
   const dpr=Math.min(window.devicePixelRatio||1,2);
   const pixels=w*dpr*h*dpr;
+  const budget=pixelBudget();
   let scale=1;
-  if(pixels>PIXEL_BUDGET) scale=Math.sqrt(PIXEL_BUDGET/pixels);
+  if(pixels>budget) scale=Math.sqrt(budget/pixels);
   if(Math.abs(scale-curPixelScale)>0.01 || curW!==w || curH!==h){
     curPixelScale=scale; curW=w; curH=h;
     renderer.setPixelRatio(dpr*scale);
@@ -178,6 +182,11 @@ try{ if(typeof autoSaveLoad==='function') autoSaveLoad(); }catch(e){ console.err
    还会去碰 scene.background，所以 scene 必须先建好。
    顺序也重要 —— themeApply 先清 MATERIAL_VARS，accentApply 再把玩家
    选的颜色写回去，反过来的话玩家自定义色会被主题默认值覆盖。 */
+/* 【画质档位】必须在第一次 init 之前读好：
+   aa_mat 的 MAT_TEX_SIZE 是顶层常量，b_world 创建 WebGLRenderer 时要读
+   antialias —— 两者都在 init() 里，而 init 由主菜单「开始」触发。
+   这里提前把档位 load 进内存，init 时读到的就是正确值。 */
+try{ if(typeof gfxLoad==='function') gfxLoad(); }catch(e){ console.error('gfx load failed', e); }
 try{ if(typeof themeInit==='function') themeInit(); }catch(e){ console.error('theme init failed', e); }
 /* 【难度选择渲染】菜单里的四格难度由 v_diff.js 生成。
    必须在 DOM 就绪后跑，但不必等 init()（init 是点「开始」才执行的）。

@@ -183,7 +183,29 @@ function interact(){
     knifeStab(); return;
   }
   var o=nearObj(1.15);
-  if(!o){ toast('这里没有可以互动的东西'); return; }
+  /* 【普通房门优先于「没有东西」】玩家站在门口按 E，
+     如果先判 nearObj 返回 null，会直接提示「这里没有可以互动的东西」——
+     明明面前有一扇门。所以在 nearObj 为空时再查一次门；
+     有剧情门（gate）时仍然走剧情门的逻辑，两套不冲突。 */
+  var _f0 = fl();
+  var _gd = (typeof findNearDoor==='function') ? findNearDoor(_f0) : null;
+  if(!o){
+    if(_gd){
+      var _nowOpen = toggleDoorState(_gd);
+      try{ sfxUI(); }catch(e){}
+      toast(_nowOpen ? '门已打开' : '门已关上');
+      return;
+    }
+    toast('这里没有可以互动的东西'); return;
+  }
+  /* 站在门边、但那个门不是剧情门时，也让门优先 ——
+     否则「厕所入口那扇门」会被附近某个 switch/item 抢掉操作。 */
+  if(_gd && o.t!=='gate' && o.t!=='stairs' && o.t!=='stairWin'){
+    var _nowOpen2 = toggleDoorState(_gd);
+    try{ sfxUI(); }catch(e){}
+    toast(_nowOpen2 ? '门已打开' : '门已关上');
+    return;
+  }
   var f=fl();
 
   if(o.t==='item'){

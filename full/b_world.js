@@ -8,11 +8,39 @@ var SIGHT_STEP = 3;          /* 视线采样密度 */
 /* 坐标约定：格子(ix,iy)的中心 = (ix+0.5, iy+0.5) */
 
 var DIFF = {
-  easy:   {name:T('简单'),   guards:0, tspeed:0.45, gspeed:0.36, sight:5.0, roam:1, replan:14, see:5.0, lives:2},
-  normal: {name:T('普通'),   guards:1, tspeed:0.62, gspeed:0.50, sight:5.6, roam:2, replan:11, see:3.0, lives:2},
-  hard:   {name:T('困难'),   guards:2, tspeed:0.78, gspeed:0.64, sight:6.2, roam:3, replan:8.5, see:1.0, lives:2},
-  hell:   {name:T('地狱'),   guards:3, tspeed:0.95, gspeed:0.80, sight:6.8, roam:4, replan:6, see:0, lives:1, instant:true, onlyRoute45:true}
-};
+    /* ============ 速度参数：两种模式用两套值，不再混用 ============
+     【为什么必须拆开】原来只有 tspeed/gspeed 一对值，两种模式共用一个数：
+       · 回合制下它被乘 ENEMY_TURN(0.5) 变成「格/回合」；
+       · 摇杆模式下它就是「格/秒」。
+     这两件事差了一个数量级，所以怎么调都是错：
+       调成 0.45（摇杆下合理）→ 回合制变成 0.225 格/回合，
+         玩家走 4~5 步它才挪 1 格，就是玩家说的「2-3 步才 1 步」的加慢版；
+       调成 1.4（回合制下合理）→ 摇杆模式变成 1.4 格/秒 追人时慢死，
+         而一旦想给它提速度、提到超过每帧推进一格，moveNpc 的 while
+         会一口气吃掉多个路径点，看起来就是「瞬移」。
+     现在：
+       · turntspeed / turngspeed：格/回合（直接就是玩家走一步它走几格）
+       · realtspeed / realgspeed：格/秒（摇杆模式真实速度，玩家 PLAYER_SPEED=4.6）
+     ============ 回合制数值怎么定的 ============
+     玩家一步 = 1 格，所以「敌人一回合走几格」直接就是它相对玩家的速度比：
+       简单 0.8（追不上，能跑掉）
+       普通 1.0（同速，要绕路、关门、关电闸）
+       困难 1.2（略快，必须利用门和屏障）
+       地狱 1.4（明显快，只能靠路线与道具）
+     ============ 摇杆模式数值怎么定的 ============
+     按「玩家跑速的百分比」：43% / 57% / 65% / 76%。
+     都慢于玩家，但不会慢到无威胁；超过 70% 之后在空房间直线追逐
+     就变成「必然被抓」，而搜打撤的核心是跑位，不是比速度。
+     ============================================================ */
+  easy:   {name:T('简单'),   guards:0, sight:5.0, roam:1, replan:14, see:5.0, lives:2,
+           turntspeed:0.8,  turngspeed:0.7,  realtspeed:2.0, realgspeed:1.8},
+  normal: {name:T('普通'),   guards:1, sight:5.6, roam:2, replan:11, see:3.0, lives:2,
+           turntspeed:1.0,  turngspeed:0.9,  realtspeed:2.6, realgspeed:2.3},
+  hard:   {name:T('困难'),   guards:2, sight:6.2, roam:3, replan:8.5, see:1.0, lives:2,
+           turntspeed:1.2,  turngspeed:1.1,  realtspeed:3.0, realgspeed:2.7},
+  hell:   {name:T('地狱'),   guards:3, sight:6.8, roam:4, replan:6,   see:0,   lives:1,
+           instant:true, onlyRoute45:true,
+           turntspeed:1.4,  turngspeed:1.3,  realtspeed:3.5, realgspeed:3.2}};
 
 var ITEM = {
   flag:      {name:T('老师工作牌'),   icon:'🪪', color:'#ffd166'},
@@ -264,14 +292,26 @@ function buildWorld(){
   })();
 }/* ================= 地图查询 ================= */
 function fl(){ return W[S.floor]; }
+/* 【门要和墙一起判】isWall/tileBlocked 是玩家移动、NPC 寻路、视线
+   三处唯一的「能不能过」判据，所以把「关着的门」也并进来 ——
+   只在 interact 里挡是没用的，NPC 会直接穿过去。
+   doorBlocked() 在 g_doors.js，运行时一定已定义，用 typeof 兜底。 */
 function isWall(f,x,y){
   var ix=Math.floor(x), iy=Math.floor(y);
   if(ix<0||iy<0||ix>=f.w||iy>=f.h) return true;
-  return f.g[iy][ix]===1;
+  if(f.g[iy][ix]===1) return true;
+  return doorBlockedFast(f, ix, iy);
 }
 function tileBlocked(f,ix,iy){
   if(ix<0||iy<0||ix>=f.w||iy>=f.h) return true;
-  return f.g[iy][ix]===1;
+  if(f.g[iy][ix]===1) return true;
+  return doorBlockedFast(f, ix, iy);
+}
+/* 内联版：f.doors 没建出来时直接返回 false，省一次函数调用开销 */
+function doorBlockedFast(f,ix,iy){
+  if(!f.doors || !f.doors.length) return false;
+  if(typeof doorBlocked!=='function') return false;
+  return doorBlocked(f,ix,iy);
 }
 
 /* ================= BFS 寻路 ================= */

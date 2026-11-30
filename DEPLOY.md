@@ -67,4 +67,4 @@ bash build_single.sh   # 内联 three -> index_single.html（网页版）
 | 网页版 index_single.html | 2077811 | 65ab17d41cb5e19e482d82b6c7a3c025 |
 | 本地版 index.html | 805189 | 49cbbcb41b282d99e37af0fc3f11b439 |
 | three.module.js | 1272972 | a762b8588c6abf23cb87624360d014c4 |
-| 2D 版 index.html | 301431 | 9ee74b62cdf7ef5e860e682ad6000474 |
+| 2D 版 index.html | 320828 | 472a7b7fed9ae72b4af25e6c0b51817f |

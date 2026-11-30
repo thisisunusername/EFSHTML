@@ -147,6 +147,10 @@ function drawAll(){
   ctx.translate(-camX, padTop-camY);
   if(mapCache.cv) ctx.drawImage(mapCache.cv, 0, 0, mapW, mapH);
 
+  /* 【房门】先画门再画物件：门是地上一块，物件可能压在门上（比如门口的物品） */
+  if(f.doors && f.doors.length){
+    for(var _di=0;_di<f.doors.length;_di++) drawDoor(f.doors[_di]);
+  }
   for(var o=0;o<f.objs.length;o++) drawObj(f.objs[o]);
   for(var n=0;n<S.npcs.length;n++){
     if(S.npcs[n].floor===S.floor) drawNpc(S.npcs[n]);
@@ -196,6 +200,58 @@ function roundRect(x,y,w,h,r){
   ctx.closePath();
 }
 
+/* ============ 画一扇门 ============
+   开着的门：两条细线表示门框（贴在地面上，几乎不挡视线）；
+   关着的门：一条实心色块 + 门框，明显挡住那一段。
+   【为什么不做成「斜开的门板」】俯视格子图里，斜开的门板会盖住相邻格，
+   玩家分不清「门是开着还是那格是墙」。横向/纵向的实心段最清楚。 */
+function drawDoor(d){
+  if(!d) return;
+  var s = scale;
+  var x0 = d.x*s, y0 = d.y*s;
+  var w  = (d.axis==='h' ? d.len : 1)*s;
+  var h  = (d.axis==='h' ? 1 : d.len)*s;
+  var MC = themeMapColors();
+  ctx.save();
+  if(d.open){
+    /* 开着：只画一条很淡的门槛线，玩家知道「这里是门」但不挡视野 */
+    ctx.strokeStyle = 'rgba(200,190,160,0.45)';
+    ctx.lineWidth = Math.max(1, s*0.06);
+    ctx.beginPath();
+    if(d.axis==='h'){
+      ctx.moveTo(x0, y0+h/2); ctx.lineTo(x0+w, y0+h/2);
+    }else{
+      ctx.moveTo(x0+w/2, y0); ctx.lineTo(x0+w/2, y0+h);
+    }
+    ctx.stroke();
+    /* 两个小门柱 */
+    ctx.fillStyle = 'rgba(160,150,130,0.55)';
+    if(d.axis==='h'){
+      ctx.fillRect(x0, y0+h/2-s*0.08, s*0.14, s*0.16);
+      ctx.fillRect(x0+w-s*0.14, y0+h/2-s*0.08, s*0.14, s*0.16);
+    }else{
+      ctx.fillRect(x0+w/2-s*0.08, y0, s*0.16, s*0.14);
+      ctx.fillRect(x0+w/2-s*0.08, y0+h-s*0.14, s*0.16, s*0.14);
+    }
+  }else{
+    /* 关着：实心门板 + 描边，一眼看出过不去 */
+    var pad = s*0.16;
+    var dx = (d.axis==='h') ? x0 : x0+pad;
+    var dy = (d.axis==='h') ? y0+pad : y0;
+    var dw = (d.axis==='h') ? w : s-2*pad;
+    var dh = (d.axis==='h') ? s-2*pad : h;
+    ctx.fillStyle = '#8a6a45';
+    ctx.fillRect(dx, dy, dw, dh);
+    ctx.strokeStyle = '#5a4228';
+    ctx.lineWidth = Math.max(1, s*0.05);
+    ctx.strokeRect(dx, dy, dw, dh);
+    /* 门把手 */
+    ctx.fillStyle = '#e8d8a8';
+    if(d.axis==='h') ctx.fillRect(dx+dw-s*0.22, dy+dh*0.35, s*0.1, s*0.1);
+    else             ctx.fillRect(dx+dw*0.35, dy+dh-s*0.22, s*0.1, s*0.1);
+  }
+  ctx.restore();
+}
 function drawObj(o){
   var x=o.x*scale, y=o.y*scale, s=scale;
   ctx.save();
@@ -278,30 +334,38 @@ function drawObj(o){
          现在把底色调到 0.16、边界描成 2px 半透明实线，
          并且按模式区分：回合制画「固定覆盖区」（边界清晰、可预判），
          经典模式画「正在转的扇形」（略淡，重点是动态感）。 */
-      var turnMode = (S.mode2!=='classic');
+      /* 【画哪一圈】turnMode 在这个文件里是「回合制」，
+         但两个模式的画法已经对调了（需求：摇杆版要大片固定区、回合制才转），
+         所以这里的变量含义也跟着改：
+           classicMode=true  → 画「一大片固定扇形」，边界清楚、范围大 40%
+           classicMode=false → 画「正在转的锥形」，略细、强调在动 */
+      var classicMode = (S.mode2==='classic');
+      var turnMode = !classicMode;
       /* 【看得见的范围 = 正在看你的范围】
          window.__camWatching 由 updateSeeHUD 每帧写入（camWatchingList()），
          里面是「当前真的判定看见玩家」的监控。
          命中时整块变亮黄 + 加粗，玩家能立刻知道「我被这只盯着」。 */
       var watched = !!(window.__camWatching && window.__camWatching.indexOf(o)>=0);
-      var baseA = watched ? 0.30 : (turnMode ? 0.16 : 0.10);
+      var baseA = watched ? 0.30 : (classicMode ? 0.18 : 0.12);
       ctx.fillStyle = 'rgba(255,70,90,'+baseA.toFixed(2)+')';
       ctx.beginPath();
       ctx.moveTo(x,y);
-      ctx.arc(x, y, Math.round((o.range||5)*scale), o.dir-(o.cone||0.5), o.dir+(o.cone||0.5));
+      var camRad = Math.round((typeof camRange==='function' ? camRange(o) : (o.range||5)) * scale);
+      ctx.arc(x, y, camRad, o.dir-(o.cone||0.5), o.dir+(o.cone||0.5));
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = watched ? 'rgba(255,214,92,.95)'
-                              : (turnMode ? 'rgba(255,90,110,.62)' : 'rgba(255,90,110,.34)');
-      ctx.lineWidth = watched ? 2.5 : (turnMode ? 2 : 1);
+                              : (classicMode ? 'rgba(255,90,110,.70)' : 'rgba(255,90,110,.36)');
+      ctx.lineWidth = watched ? 2.5 : (classicMode ? 2 : 1);
       ctx.stroke();
       /* 回合制额外画出圆心到边界的两条虚线，
          让「锥形两条边」在复杂地砖上看得出角度。 */
-      if(turnMode){
+      if(classicMode){
+        /* 摇杆模式的大片固定区：画出两条夹边，让「这片不能进」的边界一眼可见 */
         ctx.save();
         ctx.setLineDash([4,4]);
         ctx.strokeStyle = watched ? 'rgba(255,214,92,.75)' : 'rgba(255,90,110,.4)';
         ctx.lineWidth=1;
-        var rr=(o.range||5)*scale, ca=o.dir-(o.cone||0.5), cb=o.dir+(o.cone||0.5);
+        var rr=camRad, ca=o.dir-(o.cone||0.5), cb=o.dir+(o.cone||0.5);
         ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(ca)*rr, y+Math.sin(ca)*rr);
         ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(cb)*rr, y+Math.sin(cb)*rr);
         ctx.stroke();
@@ -478,6 +542,8 @@ function loop(t){
     stairCheck();
     /* 敌人移动：回合制只在玩家走完一格后行动一次；经典模式每帧连续行动 */
     if(S.mode2==='classic'){
+      /* 摇杆模式：老师赶来用真实秒倒计时 */
+      if(typeof teacherHuntTick==='function') teacherHuntTick(dt);
       updateNpcs(dt);
     } else {
       if(S.needEnemyTurn && S.stepT<=0) runEnemyTurn();

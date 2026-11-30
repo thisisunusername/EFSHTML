@@ -4,7 +4,13 @@
    只影响主菜单（.overlay#startScr），游戏内 HUD 保持原样
 */
 var THEME_KEY = 'efs_theme_v1';
-var THEME = { style:'classic', color: 108, custom:false };   /* 108 ≈ 那个熟悉的蓝 */
+/* 【默认主题改成 Material】需求：「默认主题要是 material，原版有点丑」。
+   原来默认 classic（深蓝 + 小圆角），新玩家第一眼看到的就是那个。
+   现在默认 material：深色 M3 表面、28px 大圆角、由种子色派生的整套色调。
+   老玩家已经选过 classic 的，localStorage 里存着 style，
+   themeLoad 会原样读回来 —— 不会被强制改掉。
+   只有「从没选过主题」的新存档才会拿到 material。 */
+var THEME = { style:'material', color: 108, custom:false };   /* 108 ≈ 那个熟悉的蓝 */
 
 var THEME_PALETTE = null;   /* 256 色，惰性生成 */
 

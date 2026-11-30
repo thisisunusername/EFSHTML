@@ -36,6 +36,12 @@ var S = {
   enemyAnimT:0,     /* 敌人回合动画剩余时间 */
   enemyFrom:null,
   mode2:'turn',    /* 玩法模式：turn 回合制 / classic 摇杆+全地图 */
+  /* 【老师赶来】玩家到达一层后，老师会在一小段时间后追到这一层。
+     classical（摇杆）用秒计；回合制用「玩家走了几步」计。 */
+  teacherHunt:false,      /* 是否已进入「赶往玩家楼层」状态 */
+  teacherHuntT:0,         /* 摇杆模式：倒计时秒数 */
+  teacherHuntSteps:0,     /* 回合制：还差几步触发 */
+  teacherHuntFloor:'',    /* 要赶去的那一层 */
   stepVel:0,
   turnDone:false,
   stepDur:0.14,    /* 一格移动的时长 */
@@ -505,6 +511,7 @@ function startGame(diff){
   S.stepT=0; S.stepDur=0.14;
   S.stepLocked=false; S.stepKey=''; S.needEnemyTurn=false; S.turnDone=false;
   S.turnBusy=false; S.enemyAnimT=0; S.enemyFrom=null;
+  S.teacherHunt=false; S.teacherHuntT=0; S.teacherHuntSteps=0;
   S.flashLike=false; S.flashFloor=''; S.flashOn=false; S.usedFlashPick=false;
   /* 新开一局：作弊状态重置（作弊只在本局生效，重开需要重新连点标题） */
   CHEAT.noClip=false; CHEAT.god=false; CHEAT.fast=false; CHEAT.torchAll=false; CHEAT.on=false; CHEAT.banned=false;
@@ -513,7 +520,19 @@ function startGame(diff){
   S.camsOff=false; S.carBroken=false; S.elecOpen=false; S.wallBroken=false;
   S.moving=false; S.bobCur=0; S.eyeX=0; S.eyeY=0;
   S.seeT=0; S.seenBy=''; S.safeT=0;
+  /* 【房门】每局重建完 W 之后给每层推导一遍门洞（门默认全开） */
+  try{
+    for(var _fk in W){ if(W[_fk] && typeof doorsBuild==='function') doorsBuild(W[_fk]); }
+  }catch(e){}
   S.npcs=spawnNpcs(S.diff);
+  /* 开局就起「老师赶来」计时器：玩家出生在 2F，老师也在 2F，
+     所以 teacherHuntReset 会判成「同层、不用赶」，
+     这时手动让它从别的层出发 —— 否则简单模式下开局永远零压力。 */
+  try{
+    var _t0 = teacherOf();
+    if(_t0){ _t0.floor = '1F'; _t0.x = 3.5; _t0.y = 13.5; _t0.plan='2F'; }
+    teacherHuntReset();
+  }catch(e){}
   S._noCam=true;
   for(var k in input) input[k]=false;
 
@@ -571,6 +590,8 @@ function rollPlan(n){
   var d=DIFF[S.diff] || DIFF.normal;
   /* 难度越高，越爱跨层（1F/2F 是玩家主要活动层，更容易被盯上） */
   var span = d.roam || 2;
+  /* 简单模式只有一个老师：给它更大的跨层范围，别老在 2F 打转 */
+  if(d.guards===0) span = 4;
   var pick=cur+(Math.random()<0.5?-1:1)*Math.ceil(Math.random()*span);
   pick=clampi(pick, lo, hi);
   if(pick===cur) pick=clampi(cur+(Math.random()<0.5?-1:1), lo, hi);
@@ -592,7 +613,10 @@ function spawnNpcs(diff){
   out.push({
     kind:'teacher', name:'班主任', floor:'2F',
     home:{x:11.5, y:2.5},
-    sight:d.sight, cone:0.66, speed:d.tspeed
+    sight:d.sight, cone:0.66,
+    /* 两套速度都存下来：moveNpc 按模式挑。
+       turnSpeed 是「格/回合」，realSpeed 是「格/秒」。 */
+    turnSpeed:d.turntspeed, realSpeed:d.realtspeed
   });
   /* 保安从各层楼梯口开始巡逻 */
   var gset=[
@@ -605,7 +629,8 @@ function spawnNpcs(diff){
     out.push({
       kind:'guard', name:'保安'+(i+1), floor:gs.floor,
       home:{x:gs.home.x, y:gs.home.y},
-      sight:d.sight+0.6, cone:0.58, speed:d.gspeed
+      sight:d.sight+0.6, cone:0.58,
+      turnSpeed:d.turngspeed, realSpeed:d.realgspeed
     });
   }
 
@@ -725,6 +750,7 @@ function movePlayer(dt){
   S.moving=true;
   S.stepLocked=true;                     /* 必须松开按键才能走下一格 */
   S.turnDone=true;                       /* 这一步结束 → 轮到敌人行动一回合 */
+  try{ teacherHuntStep(); }catch(e){}     /* 回合制按「步」计老师赶来的倒计时 */
   S.needEnemyTurn=true;
 }
 
@@ -831,81 +857,132 @@ function moveNpc(n,dt){
   var f=W[n.floor];
   if(!f || !n.path || n.path.length===0) return;
 
-  /* 回合制：玩家一回合走 1 格，NPC 也必须按「格」推进，而不是按秒。
-     dt 是这一回合的等效秒数（ENEMY_TURN=0.5）。
-     【原来为什么飞快】原写法 Math.max(1, Math.round(speed*dt))，
-     而 speed 在 1.7~2.55 时 round(speed*0.5) 全是 1，Math.max 又把 0 抬成 1，
-     于是 tspeed 这一整列参数完全失效：简单和地狱都是「每回合固定走 1 格」，
-     和玩家一步一格同速，看起来就是一顿一顿紧咬不放。
-     【现在】本回合可走格数 = speed * dt，余量跨回合累积，
-     走不满一格时这回合就不动，攒够了再走——速度差才能如实体现。
-     注意：绝不能在这里给「不足一格」做概率补偿，那会把 0.2 格/回合
-     补偿成 0.4 格/回合，难度档位又会被抹平。 */
-  /* 【经典模式：连续移动，不分格】
-     原来 moveNpc 里那套「预算攒够 1 格才动」是给回合制写的。
-     经典模式下每帧的 dt≈0.016，speed 1.7~2.55 时
-     budget = speed*0.016 ≈ 0.027~0.041，永远小于 1 ——
-     于是 carry 一直往上加、攒到 1 才走一跳：≈ 25~37 帧 = 0.4~0.6 秒，
-     然后瞬间平移一整格（1 米）。表现出来就是 NPC 一卡一卡地「跳格子」，
-     而不是平滑地走。
-     现在按模式分流：经典模式直接按 speed*dt 连续推进（可以走零点几格），
-     回合制才走预算累积那套。 */
+  /* ============ 两种模式，两套推进方式 ============
+     【回合制】玩家走 1 格 = 1 回合。敌人这一回合走
+        turnSpeed 格（directly 就是「玩家一步它走几格」）。
+        turnSpeed=1.0 → 同速；0.8 → 玩家 5 步它 4 步；1.4 → 玩家 5 步它 7 步。
+        【为什么不跨回合累积余量】上一版用「预算攒够 1 格才动」，
+        0.8 格/回合 的余量会攒到 1.6 然后突然走 2 格，
+        玩家看到的就是「它有时半天不动、有时一下跳两格」。
+        现在改成：允许走小数格（0.8 格 = 走到格心前 80% 处停下），
+        下一回合从那里继续。这样每回合推进量恒定，视觉上就是匀速挪。
+        这也是玩家报的「2-3 步才 1 步」的根因：
+        旧的 0.45 乘 ENEMY_TURN(0.5) = 0.225 格/回合，玩家 4~5 步它才 1 格。
+     【摇杆模式】dt 是真实秒数，realSpeed 直接是格/秒。
+        关键改动：单帧推进量必须夹在「不超过一格」以下，
+        否则一帧吃掉多个路径点，中间没有任何插值 → 就是瞬移。
+        60fps 下 3.5 格/秒 = 0.058 格/帧，远小于 1，本来就安全；
+        但卡帧/切后台回来时 dt 可能一下子到 0.05，配合 3.5 就是 0.175，
+        仍然安全；真正危险的是 dt 没被夹住的情况。这里做双保险：
+        ① 每帧最多走 0.9 格（保证每格至少有一帧过渡）；
+        ② 一帧最多吃 1 个路径点（不再一次 while 掉好几格）。 */
   if(S.mode2==='classic'){
-    var spC = (n.speed||1.4) * dt;
-    var guardC=0;
-    while(spC>0 && n.path && n.path.length>0 && guardC<16){
+    var budget = (n.realSpeed || 2.4) * dt;
+    if(budget > 0.9) budget = 0.9;          /* 双保险①：单帧不超过 0.9 格 */
+    var guardC = 0;
+    while(budget > 0 && n.path && n.path.length > 0){
       guardC++;
-      var tC=n.path[0];
-      var gxC=tC.x+0.5, gyC=tC.y+0.5;
-      var dxC=gxC-n.x, dyC=gyC-n.y;
-      var dC=Math.sqrt(dxC*dxC+dyC*dyC);
-      if(dC<0.0005){ n.path.shift(); continue; }
-      if(spC>=dC){
-        n.x=gxC; n.y=gyC; n.dir=Math.atan2(dyC,dxC);
-        spC-=dC; n.path.shift();
-      } else {
-        n.x+=dxC/dC*spC; n.y+=dyC/dC*spC;
-        n.dir=Math.atan2(dyC,dxC);
-        spC=0;
-      }
+      if(guardC > 2) break;                 /* 双保险②：一帧最多吃 2 个点（拐角） */
+      var tC = n.path[0];
+      var gxC = tC.x+0.5, gyC = tC.y+0.5;
+      var dxC = gxC-n.x, dyC = gyC-n.y;
+      var dC = Math.sqrt(dxC*dxC+dyC*dyC);
+      if(dC < 0.0005){ n.path.shift(); continue; }
+      var stepC = Math.min(budget, dC);
+      n.x += dxC/dC*stepC;
+      n.y += dyC/dC*stepC;
+      n.dir = Math.atan2(dyC, dxC);
+      budget -= stepC;
+      if(stepC >= dC-0.0005) n.path.shift();
     }
-    n.budget=0; n.budgetCarry=0;
-    return;
-  }
-  n.budget = (n.budgetCarry||0) + n.speed * dt;
-  n.budgetCarry = 0;
-  if(n.budget < 1){
-    /* 攒得还不够走一格：原地等，余量留到下一回合继续攒 */
-    n.budgetCarry = n.budget;
-    n.budget = 0;
+    n.budget = 0; n.budgetCarry = 0;
     return;
   }
 
-  var guard=0;
-  while(n.budget>0 && n.path && n.path.length>0 && guard<16){
+  /* ---------- 回合制 ---------- */
+  var per = (typeof n.turnSpeed === 'number') ? n.turnSpeed : 1.0;
+  /* 允许小数格：per=0.8 就是这一回合走 0.8 格。
+     【不能简单 per*dt】dt 在这里是 ENEMY_TURN(0.5) 这个「等效秒数」，
+     它只是为了让 updateNpcs 里那套按秒写的逻辑能跑，
+     真正的推进量应该直接由 per 决定，否则又变成 0.8*0.5=0.4 格/回合。 */
+  var budget2 = per;
+  var guard = 0;
+  while(budget2 > 0 && n.path && n.path.length > 0){
     guard++;
-    var t=n.path[0];
-    var gx=t.x+0.5, gy=t.y+0.5;
-    var dx=gx-n.x, dy=gy-n.y;
-    var d=Math.sqrt(dx*dx+dy*dy);
-    if(d<0.001){ n.path.shift(); continue; }   /* 已在格心，吃掉这个点 */
-
-    if(n.budget>=d){
-      /* 本回合还有足够预算走到格心 → 直接落到格心并消耗一个路径点 */
-      n.x=gx; n.y=gy;
-      n.dir=Math.atan2(dy,dx);
-      n.budget-=d;
-      n.path.shift();
-    } else {
-      /* 预算不够走完这一格 → 按预算推进一段（通常是刚好一格的情况） */
-      var sp=n.budget;
-      n.x+=dx/d*sp;
-      n.y+=dy/d*sp;
-      n.dir=Math.atan2(dy,dx);
-      n.budget=0;
-    }
+    if(guard > 8) break;
+    var t = n.path[0];
+    var gx = t.x+0.5, gy = t.y+0.5;
+    var dx = gx-n.x, dy = gy-n.y;
+    var d = Math.sqrt(dx*dx+dy*dy);
+    if(d < 0.001){ n.path.shift(); continue; }
+    var step = Math.min(budget2, d);
+    n.x += dx/d*step;
+    n.y += dy/d*step;
+    n.dir = Math.atan2(dy, dx);
+    budget2 -= step;
+    if(step >= d-0.001) n.path.shift();
   }
-  if(n.budget<0.05) n.budget=0;
+  n.budget = 0; n.budgetCarry = 0;
+}
+
+/* ============ 老师赶来：玩家到了某层，老师一段时间后追过来 ============
+   【为什么需要】需求原文：「简单模式只有一个老师的情况下还是太简单了，
+   必须玩家到那层，老师会在 3 秒后赶来所在的楼层，回合制就三步以后赶来」。
+   原来 easy 只有一个老师、guards=0，玩家不撞上它就永远安全 ——
+   因为老师只在 2F 自己那片巡，根本不会主动找人。
+   【机制】
+     玩家换层后，起一个计时器：
+       摇杆模式 = 3 秒（连续时间），回合制 = 玩家再走 3 步。
+     计时到点 → 老师把 plan 设成玩家当前层并立即开始往楼梯走。
+     到层之后如果玩家又换层，重新起计时器。
+   【只在简单模式开吗】不。全难度都开，但只有「老师数量 = 1」的简单模式
+     是全速赶来；更高难度本来就有保安在多层铺开，老师的 subsid 职责重复了，
+     所以给一个随难度变长的延时（普通 4 步 / 5 秒，困难地狱 6 步 / 7 秒），
+     避免高难度下变成两个人一直贴脸。 */
+var TEACHER_HUNT_CFG = {
+  easy:   { sec:3, steps:3 },
+  normal: { sec:5, steps:4 },
+  hard:   { sec:7, steps:6 },
+  hell:   { sec:7, steps:6 }
+};
+function teacherOf(){
+  for(var i=0;i<S.npcs.length;i++) if(S.npcs[i].kind==='teacher') return S.npcs[i];
+  return null;
+}
+/* 重置计时器（玩家换层时调用） */
+function teacherHuntReset(){
+  var t=teacherOf();
+  if(!t || t.floor===S.floor) { S.teacherHunt=false; return; }
+  var cfg=TEACHER_HUNT_CFG[S.diff] || TEACHER_HUNT_CFG.normal;
+  S.teacherHunt=true;
+  S.teacherHuntFloor=S.floor;
+  S.teacherHuntT=cfg.sec;
+  S.teacherHuntSteps=cfg.steps;
+}
+/* 回合制：玩家每走一格调一次 */
+function teacherHuntStep(){
+  if(!S.teacherHunt) return;
+  S.teacherHuntSteps-=1;
+  if(S.teacherHuntSteps<=0) teacherHuntFire();
+}
+/* 摇杆模式：每帧跑一次（dt 秒） */
+function teacherHuntTick(dt){
+  if(!S.teacherHunt) return;
+  S.teacherHuntT-=dt;
+  if(S.teacherHuntT<=0) teacherHuntFire();
+}
+/* 时间到 → 让老师把玩家所在的层设成目标层 */
+function teacherHuntFire(){
+  var t=teacherOf();
+  S.teacherHunt=false;
+  if(!t || t.floor===S.floor) return;
+  t.plan = S.floor;
+  t.planT = 30;              /* 别让 rollPlan 立刻把它改掉 */
+  t.stairCd = 0;             /* 立刻允许碰楼梯 */
+  t.stairGo = null;
+  t.path = null;
+  t.state = 'patrol';
+  toast('班主任正在赶来这一层');
 }
 
 function updateNpcs(dt){
@@ -913,6 +990,9 @@ function updateNpcs(dt){
   if(typeof DEV!=='undefined' && DEV.freeze) return;   /* DevTest: freeze on */
   for(var i=0;i<S.npcs.length;i++){
     var n=S.npcs[i];
+    /* 玩家刚把门关上、NPC 正好在门格上：先把它推到一侧，
+       否则它会永远卡在那格（doorBlocked 挡住了寻路，它又已经在里面） */
+    try{ if(typeof doorUnstick==='function') doorUnstick(n, W[n.floor]); }catch(e){}
     if(n.flash>0) n.flash-=dt;
     if(n.alertT>0) n.alertT-=dt;
     if(n.stuckT>0) n.stuckT-=dt;
@@ -1156,6 +1236,8 @@ function goFloor(to,tx,ty){
   S.stepT=0;
   S.stairLock=1.0;      /* 1 秒内不触发楼梯，避免来回传送 */
   S._noCam=true;
+  /* 换层 → 重新起「老师赶来」计时器（同一层不重复起） */
+  try{ teacherHuntReset(); }catch(e){}
   updateHUD();
   toast('来到 '+W[to].name);
 }
@@ -1181,7 +1263,7 @@ function cameraSees(cam){
   if(S.stealthT>0) return false;      /* 隐身针：监控看不见你 */
   var dx=S.px-cam.x, dy=S.py-cam.y;
   var dist=Math.sqrt(dx*dx+dy*dy);
-  if(dist>cam.range) return false;
+  if(dist>camRange(cam)) return false;
   var ang=Math.atan2(dy,dx);
   if(angDiff(ang, cam.dir) > (cam.cone||0.5)) return false;
   return losClear(fl(), cam.x, cam.y, S.px, S.py);
@@ -1227,8 +1309,8 @@ function camerasWatcher(){
                有人靠近就缓慢转向玩家（角速度 1.35 rad/s 上限，
                转得比人跑得慢，跑得快就能甩开）。
    共同点：c.dir 初始化时都用 baseDir 记账，读档/换层不会乱转。 */
-var CAM_TURN_SPEED = 1.35;      /* 经典模式：监控最大角速度（弧度/秒） */
-var CAM_SWEEP_AMP  = 0.42;      /* 经典模式：无目标时左右扫的幅度 */
+var CAM_TURN_SPEED = 0.75;      /* 回合制：监控最大角速度（弧度/秒） */
+var CAM_SWEEP_AMP  = 0.30;      /* 回合制：无目标时左右扫的幅度（很小，只做「在动」提示） */
 function updateCameras(dt){
   if(S.camsOff) return;
   var f=fl(); if(!f) return;
@@ -1236,22 +1318,20 @@ function updateCameras(dt){
   for(var i=0;i<f.objs.length;i++){
     var c=f.objs[i];
     if(c.t!=='camera') continue;
-    /* baseDir 是「安装朝向」，第一次进来记下来 */
+    /* baseDir 是「安装朝向」，第一次进来记下来，从此不变 */
     if(c.baseDir===undefined) c.baseDir=c.dir;
-    if(!classic){
-      /* ---------- 回合制：钉死不动 ---------- */
+    if(classic){
+      /* ---------- 摇杆模式：钉死，一片固定覆盖区 ---------- */
       c.dir = c.baseDir;
       c.sweep = 0;
-      c.seesPlayer = false;
       continue;
     }
-    /* ---------- 经典模式：旋转 ---------- */
+    /* ---------- 回合制：旋转 ---------- */
     c.sweep=(c.sweep||0)+dt;
     var base=c.baseDir;
     var dx=S.px-c.x, dy=S.py-c.y;
     var dist=Math.sqrt(dx*dx+dy*dy);
-    if(dist<c.range*1.2 && !S.camsOff && S.stealthT<=0){
-      /* 有人靠近：朝玩家方向转，但每帧最多转 CAM_TURN_SPEED*dt */
+    if(dist<c.range*1.2 && S.stealthT<=0){
       var want=Math.atan2(dy,dx);
       var diff=want-c.dir;
       while(diff>Math.PI) diff-=Math.PI*2;
@@ -1261,10 +1341,16 @@ function updateCameras(dt){
       else if(diff<-maxStep) diff=-maxStep;
       c.dir += diff;
     } else {
-      /* 没人：以安装朝向为中心左右扫 */
       c.dir = base + Math.sin(c.sweep*0.35)*CAM_SWEEP_AMP;
     }
   }
+}
+/* 【视野半径按模式给】摇杆模式是「一大片」，铺开 40%；回合制维持原值。
+   cameraSees() 里读的是有效半径，所以这里只改口径，不动数据表 ——
+   切模式时覆盖面立刻跟着变，切回来也立刻恢复。 */
+function camRange(c){
+  var r = c.range || 4;
+  return (S.mode2==='classic') ? r*1.4 : r;
 }
 
 /* ================= 排行榜（只存本地 cookie） =================

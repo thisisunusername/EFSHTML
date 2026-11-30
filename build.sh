@@ -14,6 +14,9 @@ OUT=index.html
   cat i18n/i18n_core.js; printf '\n'
 # b_world.js 自带 'use strict';，这里不再重复输出
   cat full/b_world.js;   printf '\n'
+  # 房门（可开关）：b_world 的 isWall/tileBlocked 会调 doorBlockedFast，
+  # 必须在 b_world 之后、c_logic 之前（c_logic 的 interact 链和执行逻辑都要用）。
+  cat full/g_doors.js;   printf '\n'
   cat full/c_logic.js;   printf '\n'
   cat full/d_actions.js; printf '\n'
   cat full/f_theme.js;   printf '\n'

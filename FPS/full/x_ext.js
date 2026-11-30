@@ -668,6 +668,12 @@ function buildSideBuildings(){
   const MAIN_ENABLED = false;
   const mainZ0=-29, mainZ1=-15;        // 内部可用范围
   const mainX0=-29, mainX1=29;
+  /* 【必须提到 if 外面】这两个色是主楼课桌用的，但【块外】也用到：
+     第 727 行东西楼课桌、第 742 行行政楼办公桌。
+     放在 if(MAIN_ENABLED) 里面的话，false 时它们就是未声明，
+     buildSideBuildings 跑到东西楼那一步直接 ReferenceError，
+     init 整个中断 → 画面全黑。这是「一进游戏地图直接黑」的真因。 */
+  const deskC=0x9a7b52, chairC=0x7a6a52;
   if(MAIN_ENABLED){
   /* ---- 主教学楼一层（x:-30..30，z:-30..-14） ----
      门洞在 x=0、z=-14，所以正对门的中轴要留出通道。
@@ -685,7 +691,6 @@ function buildSideBuildings(){
     lamp.position.set(lx, 3.3, -22); scene.add(lamp);
   }
   /* 课桌：两排，避开中间 x=-2..2 的走廊 */
-  const deskC=0x9a7b52, chairC=0x7a6a52;
   for(let r=0;r<3;r++){
     const dz=-27+r*4.2;
     for(const dx of [-24,-18,-12,-7, 7,12,18,24]){

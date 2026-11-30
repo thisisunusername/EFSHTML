@@ -4,7 +4,7 @@
 
 ## 一、网页发布（内置单文件）
 
-产物：`FPS/index_single.html`（约 2.01 MB）
+产物：`FPS/index_single.html`（约 2.02 MB）
 
 Three.js 已经内联进 HTML，**没有任何外部依赖**，直接传一个文件就能用。
 
@@ -21,7 +21,7 @@ Three.js 已经内联进 HTML，**没有任何外部依赖**，直接传一个�
 产物：
 
 ```
-FPS/index.html          816 KB
+FPS/index.html          821 KB
 FPS/three.module.js     1.27 MB
 fonts/                  字体（可选）
 ```
@@ -64,7 +64,7 @@ bash build_single.sh   # 内联 three -> index_single.html（网页版）
 
 | 产物 | 大小 | md5 |
 |---|---|---|
-| 网页版 index_single.html | 2107826 | f25f2fbc282905ce6d1933e4c8484759 |
-| 本地版 index.html | 835204 | 28bff2e93b257af5cb089fc35c0fc482 |
+| 网页版 index_single.html | 2113478 | 2218bbdce103c3bb8cdf6544904a1506 |
+| 本地版 index.html | 840856 | 83ab99bf9fb44ad2dc9864531ab9e8d6 |
 | three.module.js | 1272972 | a762b8588c6abf23cb87624360d014c4 |
-| 2D 版 index.html | 340433 | d7f649998dd9bc08d946707465b367f7 |
+| 2D 版 index.html | 340904 | 869f794ac4514588773d9966d65e15d4 |

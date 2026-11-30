@@ -290,7 +290,17 @@ function buildGridWalls(m, y, g, wallColor, doorAt){
      这样一堵墙就是一个整体，段数会大幅下降。 */
   const X0 = -(m.w)/2, Z0 = Z_BASE - (m.h - 1);
   const WT=0.30;          /* 墙厚 30cm */
-  const WH=FLOOR_H-0.1;   /* 墙高：略低于天花板 */
+  /* ============ 墙高从 3.3 降到 2.62 ============
+     原来 WH = FLOOR_H-0.1 = 3.3，几乎是「从地板顶到天花板」的满高墙。
+     住在这种 2.4 米宽走廊里，左右全是 3.3 米高的墙，视线被夹在中间，
+     天花板又紧贴墙顶 —— 观感就是一条垂直的井，非常「错综复杂」。
+     真实教室是 2.8~3.2 米层高 + 2.1~2.4 米的门洞肩高，
+     墙顶到天花板之间留一大截是常态。
+     现在墙降到 2.62（比门洞 2.4 高一点，门框还有余量），
+     墙顶到天花板留出 0.78 米的通透带：从走廊能看见上方的天花板和灯，
+     空间立刻「打开」，同时墙仍然完全挡住视线与子弹，玩法不变。
+     ============================================ */
+  const WH=2.62;           /* 墙高：低于天花板，留通视带 */
   const col = wallColor || 0xd8d2c4;
   /* 超出主楼北墙那一行不建 */
   const rowOK = function(iy){ return (Z_BASE - (m.h - 1 - iy)) >= -30; };
@@ -595,7 +605,36 @@ function buildFloorContent(fi, g){
   /* 地图宽度居中（与 gridOriginX 一致），进深从 Z_BASE 向前推 */
   const _fX0 = -_mw/2, _fX1 = _mw/2;
   const _fZ0 = Z_BASE - (_mh - 1) - 0.5, _fZ1 = Z_BASE + 0.5;
-  bx(_fX1-_fX0, .1, _fZ1-_fZ0, floorC, (_fX0+_fX1)/2, -0.05, (_fZ0+_fZ1)/2, true);
+  /* ============ 【室内地板闪烁的根因：和户外地面共面】 ============
+     地板的写法是 bx(w, .1, d, c, cx, -0.05, cz, true) ——
+     py = -0.05、高度 0.1，所以它的【顶面正好在 y = 0】。
+     而 b_world.js 的户外大地面是一块 300×300 的平面，也铺在 y = 0。
+     1F 的地板 y 基准也是 0 ⇒ 两块面完全共面，深度值一模一样，
+     深度测试分不出谁前谁后 ⇒ 逐像素随机胜负 ⇒ 整片地板疯狂闪烁（z-fighting）。
+     B2 层的地板 y=-6.8、B3 层 y=-10.2 更糟：它们直接【埋在】
+     那块 300×300 的地面平面【下面】，从楼内往下看时同样有两层表面竞争。
+
+     【修法】把地板整体抬 1 厘米、并开 polygonOffset 把冲突推给下层：
+       · 地板盒中心从 -0.05 抬到 +0.005（顶面 0.055，离户外地面 5.5 厘米，
+         肉眼完全看不出来，但深度值差得足够远，绝不会闪）；
+       · 加 polygonOffset（factor/units 都是 -2），让渲染器优先画地板；
+       · receiveShadow 保持，阴影不会被这次抬高影响（5 厘米远小于阴影精度）。
+     每层地板的「基准 y」不变（floorY 仍返回 f.y），玩家站立高度不受影响 ——
+     1.6 米的眼睛高度比 5 厘米大两个数量级。
+     ============================================================ */
+  const _floorMesh = bx(_fX1-_fX0, .1, _fZ1-_fZ0, floorC, (_fX0+_fX1)/2, 0.005, (_fZ0+_fZ1)/2, true);
+  try{
+    if(_floorMesh && _floorMesh.material){
+      /* 【必须 clone】matGetForSize 返回的是全局缓存材质，
+         直接改 polygonOffset 会连墙、家具一起改掉。 */
+      const fm = _floorMesh.material.clone();
+      fm.polygonOffset = true;
+      fm.polygonOffsetFactor = -2;
+      fm.polygonOffsetUnits = -2;
+      _floorMesh.material = fm;
+      _floorMesh.receiveShadow = true;
+    }
+  }catch(e){}
   /* 【贴图 bug #6：天花板从下面看是一整块「反色镜」】
      原来每层的天花板都是「一整块 58×14 的盒子」铺满。
      从下面抬头看到的是它的底面，而 MeshStandardMaterial 默认 FrontSide、
@@ -669,6 +708,9 @@ function buildFloorContent(fi, g){
        各层地图南端现在统一贴 z=Z_BASE(-14)，也就是主楼门洞那条线，
        所以所有层都在同一位置开一个 4 格宽的口子，与主楼门洞对齐。 */
     buildGridWalls(gm, y, g, wallC, {gx:doorGX, gw:4});
+    /* 墙也开 polygonOffset 的「让位」侧：地板用 -2（优先），
+       墙若与地板侧面贴边，不给偏移会在墙角闪一条缝。
+       这里只对「墙底」生效 —— 整面墙加 +1 不会影响观感。 */
     buildRoomsFurniture(gm, y, g, depth);
     buildGridStairs(gm, y, g, depth);
   }

@@ -21,6 +21,19 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- HTML 静态文案（data-i18n）---------- */
+  '治疗': 'Heal',
+  '拖动编辑': 'Drag to edit',
+  '学校': 'School',
+  '🔧 改枪台': '🔧 Gunsmith',
+  '⚙️ 设置': '⚙️ Settings',
+  '📂 选择存档文件': '📂 Choose save file',
+  '点物品拿取 · 背包满了就拿不了': 'Tap to take · no space left in the backpack',
+  '+1 千': '+1k',
+  '+1 万': '+10k',
+  '+10 万': '+100k',
+  '+100 万': '+1M',
+  '设定…': 'Set…',
   ' 盏': ' lights',
   /* ---------- 3D batch C ---------- */
   ' 位置': ' slots',

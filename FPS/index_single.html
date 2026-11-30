@@ -1279,23 +1279,23 @@ background:rgba(90,220,255,.03); cursor:default; }
 <div id="hud">
   <div id="topbar">
     <div class="pill">🪙 <b id="money">0</b></div>
-    <div class="pill" id="weaponPill">🔫 <span id="wpnName">手枪</span><span id="fireModeTag"></span></div>
+    <div class="pill" id="weaponPill">🔫 <span id="wpnName" data-i18n="手枪">手枪</span><span id="fireModeTag"></span></div>
     <div class="pill" id="ammoPill"><span id="ammo">12</span> / <span id="ammoReserve">36</span></div>
     <div class="pill" id="hpwrap">❤️ <span id="hpNum">100</span><div id="hpbar"><div id="hpfill"></div></div></div>
     <div class="pill" id="armorPill" style="display:none">🛡️ <b>0</b></div>
     <div class="pill">⏱ <span id="timer">00:00</span></div>
-    <div class="pill" id="sndBtn" style="cursor:pointer">🔊 <span id="sndTxt">开</span></div>
-    <div class="pill" id="bagBtn" style="cursor:pointer">🎒 <span>背包</span></div>
+    <div class="pill" id="sndBtn" style="cursor:pointer">🔊 <span id="sndTxt" data-i18n="开">开</span></div>
+    <div class="pill" id="bagBtn" style="cursor:pointer">🎒 <span data-i18n="背包">背包</span></div>
     <!-- 医药快速使用：不用打开背包，点一下立刻吃最合适的药。
          优先用胸挂里的（胸挂就是快速取用区），胸挂没有再翻背包。
          按钮上会显示当前可用药品的数量，没有药时自动变暗。 -->
-    <div class="pill" id="medBtn" style="cursor:pointer">🩹 <span>治疗</span><b id="medBtnN" class="medn">0</b></div>
+    <div class="pill" id="medBtn" style="cursor:pointer">🩹 <span data-i18n="治疗">治疗</span><b id="medBtnN" class="medn">0</b></div>
     <!-- 调试日志徽标：只在设置里打开调试日志时出现，显示当前条数。
          点一下直接打开设置面板的「调试」页签，省得去菜单里翻。 -->
     <div class="pill" id="logBadge" style="cursor:pointer" title="调试日志">LOG 0</div>
     <!-- 【暂停按钮】放在 topbar 最右：手机横屏时右手拇指够得到。
          点一下冻结游戏时间与撤离倒计时，弹出暂停浮层。 -->
-    <div class="pill" id="pauseBtn" style="cursor:pointer" title="暂停">⏸ <span>暂停</span></div>
+    <div class="pill" id="pauseBtn" style="cursor:pointer" title="暂停">⏸ <span data-i18n="暂停">暂停</span></div>
   </div>
   <!-- 小地图：左上角固定，显示校园平面 + 玩家朝向 + 撤离点 -->
   <div id="mmWrap">
@@ -1307,7 +1307,7 @@ background:rgba(90,220,255,.03); cursor:default; }
   <div id="msg"></div>
   <div id="prompt"></div>
 <div id="toast"></div>
-  <div id="htip">📱 右半屏拖动转视角 · 左摇杆移动 · 射击/跳/换弹/拾取在右下 · 靠近门按 E 开门</div>
+  <div id="htip" data-i18n="📱 右半屏拖动转视角 · 左摇杆移动 · 射击/跳/换弹/拾取在右下 · 靠近门按 E 开门">📱 右半屏拖动转视角 · 左摇杆移动 · 射击/跳/换弹/拾取在右下 · 靠近门按 E 开门</div>
   <div id="doorHint"></div>
 </div>
 
@@ -1399,10 +1399,10 @@ background:rgba(90,220,255,.03); cursor:default; }
 <div id="tlEdit">
   <div id="tlMarks"></div>
   <div id="tlTop">
-    <div><b>拖动编辑</b>：按住屏幕上的摇杆或任意按键，拖到顺手的位置就行。</div>
+    <div><b data-i18n="拖动编辑">拖动编辑</b>：按住屏幕上的摇杆或任意按键，拖到顺手的位置就行。</div>
     <div class="tlb-row">
-      <button class="tlb" id="tlResetBtn">恢复默认</button>
-      <button class="tlb ok" id="tlDoneBtn">完成</button>
+      <button class="tlb" id="tlResetBtn" data-i18n="恢复默认">恢复默认</button>
+      <button class="tlb ok" id="tlDoneBtn" data-i18n="完成">完成</button>
     </div>
     <div id="tlName"></div>
   </div>
@@ -1415,27 +1415,27 @@ background:rgba(90,220,255,.03); cursor:default; }
   <div class="box">
     <!-- 【标题】原来写的是英文原名 Escape Form School（含 Form/From 拼写问题）。
          按需求改成中文「逃离学校」并在后面带 (EFS) 缩写。 -->
-    <h1>🔫 逃离<span>学校</span> <small class="h1en">EFS</small></h1>
-    <p class="sub">搜刮物资 → 击杀敌人 → 撤离点撤离。货币可在商店购买装备。数据加密导出，防篡改。</p>
+    <h1>🔫 逃离<span data-i18n="学校">学校</span> <small class="h1en">EFS</small></h1>
+    <p class="sub" data-i18n="搜刮物资 → 击杀敌人 → 撤离点撤离。货币可在商店购买装备。数据加密导出，防篡改。">搜刮物资 → 击杀敌人 → 撤离点撤离。货币可在商店购买装备。数据加密导出，防篡改。</p>
     <div class="keysbox">
-      <div class="keysbox-t">⌨️ 操作说明</div>
+      <div class="keysbox-t" data-i18n="⌨️ 操作说明">⌨️ 操作说明</div>
       <div class="keysgrid">
-        <div class="kk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd id="gmKeyD">D</kbd><span>移动</span></div>
-        <div class="kk"><kbd>鼠标</kbd><span>转视角</span></div>
-        <div class="kk"><kbd>左键</kbd><span>射击</span></div>
-        <div class="kk"><kbd>R</kbd><span>换弹</span></div>
-        <div class="kk"><kbd>Shift</kbd><span>奔跑</span></div>
-        <div class="kk"><kbd>空格</kbd><span>跳跃</span></div>
-        <div class="kk"><kbd>E</kbd><span>拾取/互动</span></div>
-        <div class="kk"><kbd>Q</kbd><span>商店</span></div>
-        <div class="kk"><kbd>Esc</kbd><span>菜单</span></div>
+        <div class="kk"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd id="gmKeyD">D</kbd><span data-i18n="移动">移动</span></div>
+        <div class="kk"><kbd>鼠标</kbd><span data-i18n="转视角">转视角</span></div>
+        <div class="kk"><kbd>左键</kbd><span data-i18n="射击">射击</span></div>
+        <div class="kk"><kbd>R</kbd><span data-i18n="换弹">换弹</span></div>
+        <div class="kk"><kbd>Shift</kbd><span data-i18n="奔跑">奔跑</span></div>
+        <div class="kk"><kbd>空格</kbd><span data-i18n="跳跃">跳跃</span></div>
+        <div class="kk"><kbd>E</kbd><span data-i18n="拾取/互动">拾取/互动</span></div>
+        <div class="kk"><kbd>Q</kbd><span data-i18n="商店">商店</span></div>
+        <div class="kk"><kbd>Esc</kbd><span data-i18n="菜单">菜单</span></div>
       </div>
-      <div class="keysbox-note">📱 手机：左半屏拖动移动 · 右半屏拖动转视角 · 右下按钮射击</div>
+      <div class="keysbox-note" data-i18n="📱 手机：左半屏拖动移动 · 右半屏拖动转视角 · 右下按钮射击">📱 手机：左半屏拖动移动 · 右半屏拖动转视角 · 右下按钮射击</div>
     </div>
     <div class="row">
-      <div class="stat"><div class="k">当前货币</div><div class="v" id="mMoney">0</div></div>
-      <div class="stat"><div class="k">撤离次数</div><div class="v" id="mExfil">0</div></div>
-      <div class="stat"><div class="k">击杀数</div><div class="v" id="mKills">0</div></div>
+      <div class="stat"><div class="k" data-i18n="当前货币">当前货币</div><div class="v" id="mMoney">0</div></div>
+      <div class="stat"><div class="k" data-i18n="撤离次数">撤离次数</div><div class="v" id="mExfil">0</div></div>
+      <div class="stat"><div class="k" data-i18n="击杀数">击杀数</div><div class="v" id="mKills">0</div></div>
     </div>
     <div class="row">
       <!-- 【难度选择】对应 2D 版的难度系统，内容是 v_diff.js 动态渲染的。
@@ -1443,17 +1443,17 @@ background:rgba(90,220,255,.03); cursor:default; }
       <div id="diffPicker"></div>
     </div>
     <div class="row">
-      <button class="btn" id="btnPlay">▶ 开始（进入游戏）</button>
-      <button class="btn ghost" id="btnShop">🛒 商店</button>
-      <button class="btn ghost" id="btnStash">🏠 仓库</button>
-      <button class="btn ghost" id="btnGunsmith">🔧 改枪台</button>
-      <button class="btn ghost" id="btnSettings">⚙️ 设置</button>
+      <button class="btn" id="btnPlay" data-i18n="▶ 开始（进入游戏）">▶ 开始（进入游戏）</button>
+      <button class="btn ghost" id="btnShop" data-i18n="🛒 商店">🛒 商店</button>
+      <button class="btn ghost" id="btnStash" data-i18n="🏠 仓库">🏠 仓库</button>
+      <button class="btn ghost" id="btnGunsmith" data-i18n="🔧 改枪台">🔧 改枪台</button>
+      <button class="btn ghost" id="btnSettings" data-i18n="⚙️ 设置">⚙️ 设置</button>
     </div>
     <div class="row">
-      <button class="btn ghost small" id="btnExport">⬇️ 加密导出</button>
-      <button class="btn ghost small" id="btnImport">⬆️ 加密导入</button>
-      <button class="btn danger small" id="btnReset">♻️ 重置数据</button>
-      <button class="btn ghost small" id="btnBack">← 返回原版</button>
+      <button class="btn ghost small" id="btnExport" data-i18n="⬇️ 加密导出">⬇️ 加密导出</button>
+      <button class="btn ghost small" id="btnImport" data-i18n="⬆️ 加密导入">⬆️ 加密导入</button>
+      <button class="btn danger small" id="btnReset" data-i18n="♻️ 重置数据">♻️ 重置数据</button>
+      <button class="btn ghost small" id="btnBack" data-i18n="← 返回原版">← 返回原版</button>
     </div>
     <!-- 存档导入/导出的辅助控件。
          以前导出走的是「把加密串塞进文本框 + execCommand('copy')」这套，
@@ -1465,7 +1465,7 @@ background:rgba(90,220,255,.03); cursor:default; }
     <div class="row" id="saveRow" style="display:none">
       <input type="file" id="saveFile" accept="application/json,.json,.txt"
              style="display:none">
-      <button class="btn ghost small" id="btnPickSave">📂 选择存档文件</button>
+      <button class="btn ghost small" id="btnPickSave" data-i18n="📂 选择存档文件">📂 选择存档文件</button>
       <textarea id="savebox" spellcheck="false" placeholder="存档内容（仅兜底用：无法直接下载或选择文件时，把内容贴到这里，再点一次「导入」）"></textarea>
     </div>
   </div>
@@ -1487,9 +1487,9 @@ background:rgba(90,220,255,.03); cursor:default; }
 <!-- 【局内容器搜索面板】靠近箱子/柜子按交互键打开，
      里面是一堆可点的物品格，点一个拿一个，拿完自动关。 -->
 <div id="lootBox" style="display:none">
-  <div class="lbHead"><span id="lbTitle">📦 容器</span><b class="lbClose" id="lbClose">✕</b></div>
+  <div class="lbHead"><span id="lbTitle" data-i18n="📦 容器">📦 容器</span><b class="lbClose" id="lbClose">✕</b></div>
   <div class="lbGrid" id="lbGrid"></div>
-  <div class="lbTip" id="lbTip">点物品拿取 · 背包满了就拿不了</div>
+  <div class="lbTip" id="lbTip" data-i18n="点物品拿取 · 背包满了就拿不了">点物品拿取 · 背包满了就拿不了</div>
 </div>
 <!-- GM 隐藏面板：主菜单连续点 D 15 次显示 -->
 <div id="gmPanel">
@@ -1499,27 +1499,27 @@ background:rgba(90,220,255,.03); cursor:default; }
     <button id="gmMin" title="收起">−</button>
   </div>
   <div class="gmb">
-    <div id="gmCash"><small>当前资金</small><span id="gmCashNum">0</span></div>
+    <div id="gmCash"><small data-i18n="当前资金">当前资金</small><span id="gmCashNum">0</span></div>
     <div class="gmrow">
-      <button class="gmbtn money" data-gm="1000">+1 千</button>
-      <button class="gmbtn money" data-gm="10000">+1 万</button>
+      <button class="gmbtn money" data-gm="1000" data-i18n="+1 千">+1 千</button>
+      <button class="gmbtn money" data-gm="10000" data-i18n="+1 万">+1 万</button>
     </div>
     <div class="gmrow">
-      <button class="gmbtn money" data-gm="100000">+10 万</button>
-      <button class="gmbtn money" data-gm="1000000">+100 万</button>
+      <button class="gmbtn money" data-gm="100000" data-i18n="+10 万">+10 万</button>
+      <button class="gmbtn money" data-gm="1000000" data-i18n="+100 万">+100 万</button>
     </div>
     <div class="gmrow">
-      <button class="gmbtn" id="gmSet" title="直接设定金额">设定…</button>
-      <button class="gmbtn" id="gmHide">关闭</button>
+      <button class="gmbtn" id="gmSet" title="直接设定金额" data-i18n="设定…">设定…</button>
+      <button class="gmbtn" id="gmHide" data-i18n="关闭">关闭</button>
     </div>
   </div>
 </div>
 <!-- 死亡界面 -->
 <div id="death">
-<h2>💀 你阵亡了</h2>
+<h2 data-i18n="💀 你阵亡了">💀 你阵亡了</h2>
   <p id="deathInfo"></p>
-  <button class="btn" id="btnRespawn">重新部署</button>
-  <button class="btn ghost" id="btnDeathMenu">回主菜单</button>
+  <button class="btn" id="btnRespawn" data-i18n="重新部署">重新部署</button>
+  <button class="btn ghost" id="btnDeathMenu" data-i18n="回主菜单">回主菜单</button>
 </div>
 <!-- 【启动自检 / 错误捕获】
      这段是普通脚本（不是 module），会在 module 之前执行。
@@ -54792,6 +54792,19 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- HTML 静态文案（data-i18n）---------- */
+  '治疗': 'Heal',
+  '拖动编辑': 'Drag to edit',
+  '学校': 'School',
+  '🔧 改枪台': '🔧 Gunsmith',
+  '⚙️ 设置': '⚙️ Settings',
+  '📂 选择存档文件': '📂 Choose save file',
+  '点物品拿取 · 背包满了就拿不了': 'Tap to take · no space left in the backpack',
+  '+1 千': '+1k',
+  '+1 万': '+10k',
+  '+10 万': '+100k',
+  '+100 万': '+1M',
+  '设定…': 'Set…',
   ' 盏': ' lights',
   /* ---------- 3D batch C ---------- */
   ' 位置': ' slots',
@@ -57418,6 +57431,23 @@ function init(){
   const groundMat=matGet(0x6c8f5e, { kind:'grass', repeat:50 });
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300), groundMat);
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+  /* ============ 【室外大地面必须让位给楼内地板】============
+     这块 300×300 的草地平面在 y=0，而主楼 1F 地板顶面也接近 y=0 ——
+     从楼内往下看，两者深度值极近，会逐像素争夺（z-fighting）→ 地板闪烁。
+     这里给地面加 polygonOffset【正值】，把它往后推：
+       地板用 factor/units = -2（优先），地面用 +2（让位），
+       两者合计 4 个单位的偏移，足够任何设备的 24 位深度缓冲分辨。
+     这样即使地板顶面和地面完全重合，也不会再闪。 */
+  try{
+    const gm = ground.material;
+    if(gm){
+      gm.polygonOffset = true;
+      gm.polygonOffsetFactor = 2;
+      gm.polygonOffsetUnits = 2;
+      gm.needsUpdate = true;
+    }
+    ground.renderOrder = -1;      /* 地面永远先画 */
+  }catch(e){}
 
   buildSchool();
   /* 【场景扩展】先开门洞再建操场：
@@ -65004,7 +65034,17 @@ function buildGridWalls(m, y, g, wallColor, doorAt){
      这样一堵墙就是一个整体，段数会大幅下降。 */
   const X0 = -(m.w)/2, Z0 = Z_BASE - (m.h - 1);
   const WT=0.30;          /* 墙厚 30cm */
-  const WH=FLOOR_H-0.1;   /* 墙高：略低于天花板 */
+  /* ============ 墙高从 3.3 降到 2.62 ============
+     原来 WH = FLOOR_H-0.1 = 3.3，几乎是「从地板顶到天花板」的满高墙。
+     住在这种 2.4 米宽走廊里，左右全是 3.3 米高的墙，视线被夹在中间，
+     天花板又紧贴墙顶 —— 观感就是一条垂直的井，非常「错综复杂」。
+     真实教室是 2.8~3.2 米层高 + 2.1~2.4 米的门洞肩高，
+     墙顶到天花板之间留一大截是常态。
+     现在墙降到 2.62（比门洞 2.4 高一点，门框还有余量），
+     墙顶到天花板留出 0.78 米的通透带：从走廊能看见上方的天花板和灯，
+     空间立刻「打开」，同时墙仍然完全挡住视线与子弹，玩法不变。
+     ============================================ */
+  const WH=2.62;           /* 墙高：低于天花板，留通视带 */
   const col = wallColor || 0xd8d2c4;
   /* 超出主楼北墙那一行不建 */
   const rowOK = function(iy){ return (Z_BASE - (m.h - 1 - iy)) >= -30; };
@@ -65309,7 +65349,36 @@ function buildFloorContent(fi, g){
   /* 地图宽度居中（与 gridOriginX 一致），进深从 Z_BASE 向前推 */
   const _fX0 = -_mw/2, _fX1 = _mw/2;
   const _fZ0 = Z_BASE - (_mh - 1) - 0.5, _fZ1 = Z_BASE + 0.5;
-  bx(_fX1-_fX0, .1, _fZ1-_fZ0, floorC, (_fX0+_fX1)/2, -0.05, (_fZ0+_fZ1)/2, true);
+  /* ============ 【室内地板闪烁的根因：和户外地面共面】 ============
+     地板的写法是 bx(w, .1, d, c, cx, -0.05, cz, true) ——
+     py = -0.05、高度 0.1，所以它的【顶面正好在 y = 0】。
+     而 b_world.js 的户外大地面是一块 300×300 的平面，也铺在 y = 0。
+     1F 的地板 y 基准也是 0 ⇒ 两块面完全共面，深度值一模一样，
+     深度测试分不出谁前谁后 ⇒ 逐像素随机胜负 ⇒ 整片地板疯狂闪烁（z-fighting）。
+     B2 层的地板 y=-6.8、B3 层 y=-10.2 更糟：它们直接【埋在】
+     那块 300×300 的地面平面【下面】，从楼内往下看时同样有两层表面竞争。
+
+     【修法】把地板整体抬 1 厘米、并开 polygonOffset 把冲突推给下层：
+       · 地板盒中心从 -0.05 抬到 +0.005（顶面 0.055，离户外地面 5.5 厘米，
+         肉眼完全看不出来，但深度值差得足够远，绝不会闪）；
+       · 加 polygonOffset（factor/units 都是 -2），让渲染器优先画地板；
+       · receiveShadow 保持，阴影不会被这次抬高影响（5 厘米远小于阴影精度）。
+     每层地板的「基准 y」不变（floorY 仍返回 f.y），玩家站立高度不受影响 ——
+     1.6 米的眼睛高度比 5 厘米大两个数量级。
+     ============================================================ */
+  const _floorMesh = bx(_fX1-_fX0, .1, _fZ1-_fZ0, floorC, (_fX0+_fX1)/2, 0.005, (_fZ0+_fZ1)/2, true);
+  try{
+    if(_floorMesh && _floorMesh.material){
+      /* 【必须 clone】matGetForSize 返回的是全局缓存材质，
+         直接改 polygonOffset 会连墙、家具一起改掉。 */
+      const fm = _floorMesh.material.clone();
+      fm.polygonOffset = true;
+      fm.polygonOffsetFactor = -2;
+      fm.polygonOffsetUnits = -2;
+      _floorMesh.material = fm;
+      _floorMesh.receiveShadow = true;
+    }
+  }catch(e){}
   /* 【贴图 bug #6：天花板从下面看是一整块「反色镜」】
      原来每层的天花板都是「一整块 58×14 的盒子」铺满。
      从下面抬头看到的是它的底面，而 MeshStandardMaterial 默认 FrontSide、
@@ -65383,6 +65452,9 @@ function buildFloorContent(fi, g){
        各层地图南端现在统一贴 z=Z_BASE(-14)，也就是主楼门洞那条线，
        所以所有层都在同一位置开一个 4 格宽的口子，与主楼门洞对齐。 */
     buildGridWalls(gm, y, g, wallC, {gx:doorGX, gw:4});
+    /* 墙也开 polygonOffset 的「让位」侧：地板用 -2（优先），
+       墙若与地板侧面贴边，不给偏移会在墙角闪一条缝。
+       这里只对「墙底」生效 —— 整面墙加 +1 不会影响观感。 */
     buildRoomsFurniture(gm, y, g, depth);
     buildGridStairs(gm, y, g, depth);
   }

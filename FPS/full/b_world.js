@@ -208,6 +208,23 @@ function init(){
   const groundMat=matGet(0x6c8f5e, { kind:'grass', repeat:50 });
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300), groundMat);
   ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+  /* ============ 【室外大地面必须让位给楼内地板】============
+     这块 300×300 的草地平面在 y=0，而主楼 1F 地板顶面也接近 y=0 ——
+     从楼内往下看，两者深度值极近，会逐像素争夺（z-fighting）→ 地板闪烁。
+     这里给地面加 polygonOffset【正值】，把它往后推：
+       地板用 factor/units = -2（优先），地面用 +2（让位），
+       两者合计 4 个单位的偏移，足够任何设备的 24 位深度缓冲分辨。
+     这样即使地板顶面和地面完全重合，也不会再闪。 */
+  try{
+    const gm = ground.material;
+    if(gm){
+      gm.polygonOffset = true;
+      gm.polygonOffsetFactor = 2;
+      gm.polygonOffsetUnits = 2;
+      gm.needsUpdate = true;
+    }
+    ground.renderOrder = -1;      /* 地面永远先画 */
+  }catch(e){}
 
   buildSchool();
   /* 【场景扩展】先开门洞再建操场：

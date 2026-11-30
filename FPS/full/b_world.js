@@ -26,8 +26,10 @@ function box(w,h,d,c,x,y,z,noCol){
   return solid(m);
 }
 /* 圆柱（路灯/树/柱子） */
-function cyl(rt,rb,h,c,x,y,z,noCol){
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),
+/* 第 9 个参数 segs 可选：柱子越细越需要更多边，
+   否则 12 边形在 10cm 直径上会看出明显的「方」。默认仍是 12。 */
+function cyl(rt,rb,h,c,x,y,z,noCol,segs){
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segs||12),
     matGetForSize(c, rt*2, h, rt*2, { plain:noCol?true:false }));
   m.position.set(x,y,z);
   if(noCol){ scene.add(m); return m; }
@@ -416,12 +418,23 @@ function buildSchool(){
   const trees=[[-50,-38],[-40,-38],[-30,-38],[-20,-38],[-10,-38],[-8,-36],[8,-36],[10,-38],[20,-38],[30,-38],[40,-38],[50,-38],[-55,14],[-55,30],[-55,42],[55,14],[55,30],[55,42],[-40,46],[-20,46],[0,46],[20,46],[40,46]];
   for(const t of trees) tree(t[0],t[1]);
 
-  /* ---- 路灯（主干道两侧） ---- */
-  for(const lx of[-14,0,14]){
+  /* ---- 路灯（主干道两侧） ----
+     【x=0 那盏要挪开】主干道在 x=0、宽 8 米，正中一盏灯杆正好立在路上，
+     玩家直着走会被「看不见的柱子」挡住（杆只有 10 厘米但正对中线）。
+     改成只放两侧，并往路肩外挪到 ±5.2（人行道外侧）。 */
+  for(const lx of[-5.2, 5.2]){
     /* 【修了个旧 bug】这里原来写的是 0x555 —— 那是 0x000555，#000555，
        实际是近乎黑的深蓝，不是想要的深灰。路灯杆一直有点偏蓝就是这个原因。
        正确写法是 0x555555。 */
-    const pole=cyl(.1,.14,4.5,0x555555,lx,2.25,0,true);
+    /* 【路灯太粗】原来底面半径 0.14（直径 28cm）、只有 12 边形，
+       在正门口看起来是一根水泥柱，不是灯杆。
+       真实路灯杆下段约 10cm，现在收到 0.075/0.05（直径 15/10cm），
+       并把柱段精度提到 16 边（cyl 默认 12 边在细杆上会显得很方）。 */
+    const pole=cyl(.05,.075,4.5,0x555555,lx,2.25,0,true,16);
+    /* 灯杆碰撞：一个 14cm 见方、到膝盖高的细柱。
+       整根杆做碰撞会挡住视线（人也站不上去），只做底部一段就够 ——
+       玩家撞到会停，但不会觉得一堵墙。 */
+    box(.14, .95, .14, 0x555555, lx, .475, 0);
     const lamp=new THREE.Mesh(new THREE.SphereGeometry(.4,8,8),new THREE.MeshStandardMaterial({color:0xfff5d0,emissive:0xffeaa0,emissiveIntensity:.5}));
     lamp.position.set(lx,4.6,0); scene.add(lamp);
   }

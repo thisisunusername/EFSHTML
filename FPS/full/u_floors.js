@@ -109,19 +109,19 @@ const GRID_MAPS = (function(){
   /* ---------- 2F 教室层（42 x 16） ---------- */
   (function(){
     const w=42,h=16,g=gridNew(w,h);
-    gridCarve(g,1,1,7,5);    gridCarve(g,4,6,4,6);
-    gridCarve(g,9,1,14,5);   gridCarve(g,11,6,11,6);
-    gridCarve(g,16,1,20,5);  gridCarve(g,18,6,18,6);
-    gridCarve(g,22,1,27,5);  gridCarve(g,24,6,24,6);
-    gridCarve(g,29,1,34,5);  gridCarve(g,31,6,31,6);
-    gridCarve(g,36,1,42,5);  gridCarve(g,39,6,39,6);
+    gridCarve(g,1,1,7,5);    gridCarve(g,4,6,5,6);
+    gridCarve(g,9,1,14,5);   gridCarve(g,11,6,12,6);
+    gridCarve(g,16,1,20,5);  gridCarve(g,18,6,19,6);
+    gridCarve(g,22,1,27,5);  gridCarve(g,24,6,25,6);
+    gridCarve(g,29,1,34,5);  gridCarve(g,31,6,32,6);
+    gridCarve(g,36,1,42,5);  gridCarve(g,39,6,40,6);
     gridCarve(g,1,7,42,8);
-    gridCarve(g,1,10,8,16);  gridCarve(g,4,9,4,9);
-    gridCarve(g,11,10,16,16);gridCarve(g,13,9,13,9);
-    gridCarve(g,19,10,24,16);gridCarve(g,21,9,21,9);
-    gridCarve(g,26,10,30,16);gridCarve(g,28,9,28,9);
-    gridCarve(g,32,10,36,16);gridCarve(g,34,9,34,9);
-    gridCarve(g,38,10,42,16);gridCarve(g,40,9,40,9);
+    gridCarve(g,1,10,8,16);  gridCarve(g,4,9,5,9);
+    gridCarve(g,11,10,16,16);gridCarve(g,13,9,14,9);
+    gridCarve(g,19,10,24,16);gridCarve(g,21,9,22,9);
+    gridCarve(g,26,10,30,16);gridCarve(g,28,9,29,9);
+    gridCarve(g,32,10,36,16);gridCarve(g,34,9,35,9);
+    gridCarve(g,38,10,42,16);gridCarve(g,40,9,41,9);
     M["2F"]={ w:w, h:h, g:g, rooms:[
       {name:T("教室"),       x0:1, y0:1,  x1:7,  y1:5,  style:"class"},
       {name:T("老师办公室"), x0:9, y0:1,  x1:14, y1:5,  style:"office"},
@@ -150,15 +150,20 @@ const GRID_MAPS = (function(){
   /* ---------- 1F 小卖部层（32 x 18） ---------- */
   (function(){
     const w=32,h=18,g=gridNew(w,h);
-    gridCarve(g,1,1,7,5);     gridCarve(g,4,6,4,6);
+    gridCarve(g,1,1,7,5);     gridCarve(g,4,6,5,6);
     gridCarve(g,9,1,15,5);
-    gridCarve(g,17,1,20,5);   gridCarve(g,18,6,18,6);
-    gridCarve(g,22,1,25,5);   gridCarve(g,23,6,23,6);
+    /* 【校长办公室门口】原来 y=6 这一整行是实墙、没有任何开口，
+       而 gate('office') 就摆在 (12.5,6.5) —— 正落在墙格上，
+       玩家永远走不到那儿，工作牌也就永远用不上。
+       现在在 x=11..12、y=6 开一个 2 格宽的门洞。 */
+    gridCarve(g,11,6,12,6);
+    gridCarve(g,17,1,20,5);   gridCarve(g,18,6,19,6);
+    gridCarve(g,22,1,25,5);   gridCarve(g,23,6,24,6);
     gridCarve(g,1,7,30,8);
-    gridCarve(g,1,10,7,16);   gridCarve(g,3,9,3,9);
-    gridCarve(g,9,10,15,16);  gridCarve(g,12,9,12,9);
-    gridCarve(g,17,10,22,16); gridCarve(g,19,9,19,9);
-    gridCarve(g,24,10,30,16); gridCarve(g,27,9,27,9);
+    gridCarve(g,1,10,7,16);   gridCarve(g,3,9,4,9);
+    gridCarve(g,9,10,15,16);  gridCarve(g,12,9,13,9);
+    gridCarve(g,17,10,22,16); gridCarve(g,19,9,20,9);
+    gridCarve(g,24,10,30,16); gridCarve(g,27,9,28,9);
     M["1F"]={ w:w, h:h, g:g, rooms:[
       {name:T("小卖部"),     x0:1, y0:1,  x1:7,  y1:5,  style:"shop"},
       {name:T("校长办公室"), x0:9, y0:1,  x1:15, y1:5,  style:"office"},
@@ -193,6 +198,12 @@ const GRID_MAPS = (function(){
     gridCarve(g,1,11,14,16);  gridCarve(g,4,10,5,10);
     gridCarve(g,17,11,19,16); gridCarve(g,15,13,16,13);
     gridCarve(g,21,11,24,16);
+    /* 【电子门 / 砖墙门口】两个 gate 分别摆在 (20.5,13.5) 和 (25.5,13.5)，
+       而 x=20 与 x=25 两格在 y=13 处是隔墙 —— gate 落在墙上，
+       玩家永远站不到那儿，电闸和锤子也就用不上。
+       在 y=13 打开这两格，让人能走到门前。 */
+    gridCarve(g,20,13,20,13);
+    gridCarve(g,25,13,25,13);
     gridCarve(g,26,11,28,16);
     M["B1"]={ w:w, h:h, g:g, rooms:[
       {name:T("楼梯间"),     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
@@ -226,10 +237,10 @@ const GRID_MAPS = (function(){
     gridCarve(g,21,1,24,5);   gridCarve(g,22,6,23,7);
     gridCarve(g,26,1,28,5);   gridCarve(g,27,6,28,7);
     gridCarve(g,1,8,28,9);
-    gridCarve(g,1,11,7,16);   gridCarve(g,4,10,4,10);
-    gridCarve(g,9,11,13,16);  gridCarve(g,11,10,11,10);
-    gridCarve(g,15,11,20,16); gridCarve(g,17,10,17,10);
-    gridCarve(g,22,11,27,16); gridCarve(g,24,10,24,10);
+    gridCarve(g,1,11,7,16);   gridCarve(g,4,10,5,10);
+    gridCarve(g,9,11,13,16);  gridCarve(g,11,10,12,10);
+    gridCarve(g,15,11,20,16); gridCarve(g,17,10,18,10);
+    gridCarve(g,22,11,27,16); gridCarve(g,24,10,25,10);
     M["B2"]={ w:w, h:h, g:g, rooms:[
       {name:T("楼梯间"),     x0:1, y0:1,  x1:6,  y1:6,  style:"stairs"},
       {name:T("工具房"),     x0:8, y0:1,  x1:12, y1:5,  style:"utility"},

@@ -47,19 +47,27 @@ function mkDoor(x,z,w,h,color,axis){
           门板自身沿宽度方向偏移 w/2，使门板一端正好贴在铰链上；
        2) 之后只转 pivot。门板就会像真门一样，以一侧为轴甩开门洞。
      碰撞体仍然用「摘出/塞回 colliders」控制，不依赖旋转后的 AABB。 */
-  const hingeX = (axis==='x') ? (x - w/2) : x;
-  const hingeZ = (axis==='x') ? z : (z - w/2);
-  const pivot=new THREE.Group();
-  pivot.position.set(hingeX, 0, hingeZ);
-  scene.add(pivot);
-  /* 门板在 pivot 局部坐标里的偏移：宽度方向挪半个门宽 */
-  panel.position.set((axis==='x') ? w/2 : 0, h/2, (axis==='x') ? 0 : w/2);
-  pivot.add(panel);
-  /* panel 不再直接挂在 scene 下，从 scene 移除避免双份 */
-  if(panel.parent && panel.parent!==pivot) panel.parent.remove(panel);
+  /* ============ 【碰撞体的坐标必须留在世界系】============
+     上一版把门板挂进 pivot(Group)、位置写成 pivot 的局部坐标 (w/2, h/2, 0)，
+     然后 colliders.push(panel)。
+     但 c_player.js 的碰撞检测读的是 m.position —— 那是【局部坐标】，
+     只有 (w/2, h/2, 0)，跟门真正的位置毫无关系，
+     于是碰撞体全部缩在原点附近一片，门洞处根本没有碰撞体，
+     人走过去自然是直接穿模。
+     现在改成：
+       · 门板【不挂进 pivot】，直接留在 scene 下，position 写世界坐标；
+       · 开合动画由 setDoor 直接改 panel.rotation.y + 位置（见下），
+         绕铰链算的，同样没有局部坐标问题；
+       · colliders 里放的是门板本身，position 就是世界坐标，检测正确。
+     ============================================ */
+  panel.position.set(x, h/2, z);
+  scene.add(panel);
   panel.castShadow=true; panel.receiveShadow=true;
   colliders.push(panel);
-  const d={x,z,w,h,panel,pivot,hingeX,hingeZ,axis,open:false,anim:0};
+  const hingeX = (axis==='x') ? (x - w/2) : x;
+  const hingeZ = (axis==='x') ? z : (z - w/2);
+  /* pivot 变量已经删掉了，这里不能再引用，否则建门直接 ReferenceError */
+  const d={x,z,w,h,panel,hingeX,hingeZ,axis,open:false,anim:0};
   DOORS.push(d);
   return d;
 }
@@ -119,21 +127,40 @@ function updDoors(dt){
     // 轻微发亮表示可交互
     if(nearDoor.panel.material.emissive) nearDoor.panel.material.emissive.setHex(nearDoor.open?0x000000:0x223311);
   }
-  /* 动画：绕铰链把门板甩开 95°（见 mkDoor 里的 pivot 说明）。
-     门板在 pivot 局部已经偏出半个门宽，所以这里转的是 pivot，
-     门板会像真门一样从门洞一侧让开，而不是原地打转。 */
+  /* ============ 开合动画：绕铰链手算，全程世界坐标 ============
+     【为什么不用 pivot】上一版把门板挂进 Group 后 position 变成局部坐标，
+     碰撞检测（读 m.position）全部失效、门能穿模。现在门板留在 scene 下、
+     position 是世界坐标，所以旋转要自己算：
+       门板中心相对铰链的偏移 = (x-hingeX, z-hingeZ)，
+       乘上旋转量 ang 得到新偏移，再加回铰链 —— 这就是绕点旋转。
+     同时把 rotation.y 转过去，让门板朝向跟着甩开，看起来才是开门。
+     门板宽 w：竖直方向的门（axis='z'）旋转方向相反，用符号修正。
+     ============================================================ */
   for(const d of DOORS){
     const want=d.open?1:0;
     if(Math.abs(d.anim-want)>0.001){
       d.anim += (want-d.anim)*Math.min(1,dt*8);
       if(Math.abs(d.anim-want)<0.01) d.anim=want;
-      const tgt=d.pivot||d.panel;
-      tgt.rotation.y = d.anim * (Math.PI/2) * 0.94;
-      /* 门板一直留在 pivot 里，不参与碰撞判定（已从 colliders 摘出）。
-         但关门时要保证它回到原位，避免动画残影。 */
+      const sgn = (d.axis==='x') ? 1 : -1;
+      const ang = d.anim * (Math.PI/2) * 0.94 * sgn;
+      /* 门板中心相对铰链的偏移（用建门时记下的原始中心） */
+      const ox = d.x - d.hingeX;
+      const oz = d.z - d.hingeZ;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const nx = ox*ca - oz*sa;
+      const nz = ox*sa + oz*ca;
+      if(d.panel){
+        d.panel.position.set(d.hingeX + nx, d.h/2, d.hingeZ + nz);
+        d.panel.rotation.y = ang;
+      }
       if(!d.open && Math.abs(d.anim)<0.001){
-        if(d.panel && d.panel.material && d.panel.material.emissive)
-          d.panel.material.emissive.setHex(0x000000);
+        if(d.panel){
+          /* 关门收尾：精确回到门洞中心，避免浮点残差累积 */
+          d.panel.position.set(d.x, d.h/2, d.z);
+          d.panel.rotation.y = 0;
+          if(d.panel.material && d.panel.material.emissive)
+            d.panel.material.emissive.setHex(0x000000);
+        }
       }
     }
   }

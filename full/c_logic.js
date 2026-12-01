@@ -445,6 +445,25 @@ function updateSeeHUD(){
   var pct = Math.max(0, Math.min(1, (S.seeT||0)/lim));
   if(pct>0.001){ wrap.classList.add('on'); } else { wrap.classList.remove('on'); }
   if(bar) bar.style.width = Math.round(pct*100)+'%';
+  /* 【隐身状态条】扎针之后必须有反馈 —— 原来界面上一点提示都没有，
+     玩家根本不知道还剩几秒、也不知道有没有生效，
+     自然就得出「隐身针没用」的结论。
+     这里显示剩余秒数 + 一条倒着走的青色进度条。 */
+  try{
+    var sw = document.getElementById('stealthWrap');
+    var sb = document.getElementById('stealthBar');
+    var st = document.getElementById('stealthTxt');
+    if(sw){
+      if(S.stealthT > 0){
+        sw.classList.add('on');
+        var stMax = 30;
+        if(sb) sb.style.width = Math.round(Math.max(0, Math.min(1, S.stealthT/stMax))*100) + '%';
+        if(st) st.textContent = '隐身中 ' + S.stealthT.toFixed(1) + 's';
+      }else{
+        sw.classList.remove('on');
+      }
+    }
+  }catch(e){}
   if(txt && pct>0.001){
     txt.textContent = (S.seenBy?('⚠ '+S.seenBy+' 盯着你 '):'⚠ 被发现 ')
       + Math.max(0,lim-S.seeT).toFixed(1) + 's';
@@ -827,8 +846,20 @@ function tickEnemyAnim(dt){
 }
 
 /* ================= NPC ================= */
+/* 玩家到 NPC 的平面距离（npcSees 前后都要用，抽出来） */
+function dist2(n){ return Math.hypot(S.px - n.x, S.py - n.y); }
 function npcSees(n){
   if(n.floor!==S.floor) return false;
+  /* ============ 【隐身针的主 bug 就在这里】============
+     隐身针的文案写的是「监控看不见你」，实现里也【只】改了 cameraSees，
+     npcSees 里一条判断都没有 —— 所以老师保安照样一眼看穿，
+     玩家扎完针发现完全没用，就是这个原因。
+     现在在这儿补上：隐身期间 NPC 的视野锥完全失效。
+     但【贴身仍然会被发现】——只有 0.9 米内才生效，
+     否则贴着老师脸站着他都不扭头，假得很。
+     想连贴身也免疫的，是下面的免死金牌（CHEAT.god），不是隐身针。
+     ==================================================== */
+  if(S.stealthT>0 && dist2(n) >= 0.9) return false;
   if(S.gogglesT>0) return false;   /* 护目镜：暂时不被发现 */
   var f=W[n.floor];
   if(!f) return false;
@@ -1136,6 +1167,12 @@ function checkCatch(dt){
      摇杆模式 / 保安维持原样（靠视野，有 3 秒预警）。 */
   var turnMode = (S.mode2!=='classic');
   var contactR = turnMode ? 0.95 : CATCH_RANGE;
+  /* 【隐身时贴身半径也要缩小】npcSees 已经让隐身免疫视野了，
+     但下面这段「贴身必抓」走的是独立的距离判断，同样会把隐身的玩家抓走。
+     隐身的意义就是「能从人身边走过去」，所以这里也要一并缩到 0.42 ——
+     这个值只到「擦肩而过」，不会在还有半个身位时就把人抓住。
+     仍然保留一点点贴身判定，否则隐身=无敌穿人，太强。 */
+  if(S.stealthT>0) contactR = Math.min(contactR, 0.42);
   for(var i=0;i<S.npcs.length;i++){
     var n=S.npcs[i];
     if(n.floor!==S.floor) continue;

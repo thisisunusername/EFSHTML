@@ -32,6 +32,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1519;color:#e8eef7;
   background:linear-gradient(90deg,rgba(255,190,60,.85),rgba(255,70,70,.95));transition:width .06s linear}
 #seeTxt{position:relative;width:100%;text-align:center;font-size:10.5px;font-weight:700;
   color:#0a1220;letter-spacing:.4px}
+/* 隐身针状态条：和「被发现」并排，但常亮青色，一眼能看出还在隐身 */
+#stealthWrap{position:relative;height:16px;border-radius:999px;
+  background:rgba(10,40,48,.85);border:1px solid rgba(34,211,238,.5);
+  overflow:hidden;display:none;align-items:center}
+#stealthWrap.on{display:flex}
+#stealthBar{position:absolute;left:0;top:0;bottom:0;width:100%;
+  background:linear-gradient(90deg,rgba(34,211,238,.85),rgba(14,116,144,.95));
+  transition:width .1s linear}
+#stealthTxt{position:relative;width:100%;text-align:center;font-size:10.5px;
+  font-weight:700;color:#06222b;letter-spacing:.4px}
 #floorName{font-size:13px;font-weight:700;color:#9fe6ff;background:rgba(15,40,60,.85);
   border-color:rgba(90,200,255,.4)}
 .hint{font-size:11.5px;color:#b9c9dd;background:rgba(12,18,28,.78);border:1px solid rgba(120,160,220,.2);
@@ -827,6 +837,7 @@ html[data-lang="en"] #startScr .bigbtn{ font-size:15px; }
     </div>
     <div class="rowline" id="invRow"></div>
     <div id="seeWrap"><div id="seeBar"></div><span id="seeTxt">被发现 0.0s / 3s</span></div>
+    <div id="stealthWrap"><div id="stealthBar"></div><span id="stealthTxt" data-i18n="隐身中">隐身中 30.0s</span></div>
     <div class="hint" id="hintText">WASD / 方向键移动</div>
   </div>
 

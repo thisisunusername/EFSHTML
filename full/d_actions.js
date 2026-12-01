@@ -12,7 +12,7 @@ function showPanel(title, bodyHtml){
 
 function openShop(){
   var items=[
-    {id:'stealth',   desc:T('打一针：监控看不见你，被发现所需的 3 秒延长到 5 秒')},
+    {id:'stealth',   desc:T('打一针：30 秒内监控、老师和保安都看不见你，能从他们身边走过去。贴身（0.9 米内）仍会被发现')},
     {id:'yellowkey', desc:T('能打开一层的侧门（结局三）')},
     {id:'cola',      desc:T('喝下去：移动速度提升 45%')},
     {id:'knife',     desc:T('可以雕刻，也能按 E 捅人（25% 概率解决一名敌人）')},
@@ -74,7 +74,7 @@ else if(id==='knife')   toast('拿到小刀：合成黑钥匙要用，也能按 
 /* ================= 道具使用：可乐 / 隐身针 ================= */
 var USE_TIME = 3.0;          /* 可乐、隐身针都要 3 秒才能用上 */
 var COLA_TIME = 10.0;        /* 可乐加速持续 10 秒 */
-var STEALTH_TIME = 30.0;     /* 隐身针 30 秒内监控看不见 */
+var STEALTH_TIME = 30.0;     /* 隐身针 30 秒：监控 + NPC 视野全部失效（见 npcSees） */
 
 function startUse(id){
   if(S.mode!=='play') return;
@@ -112,7 +112,7 @@ function updateUse(dt){
     toast('喝完了：10 秒内跑得更快');
   } else if(id==='stealth'){
     S.stealthT=STEALTH_TIME; S.seeLimit=5.0;
-    toast('隐身针生效：30 秒内监控看不见你，被发现要 5 秒');
+    toast('隐身针生效：30 秒内监控 / 老师 / 保安都看不见你');
   }
   updateHUD();
 }

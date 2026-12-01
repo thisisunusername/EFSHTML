@@ -21,6 +21,10 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- 隐身针 ---------- */
+'隐身中': 'Cloaked',
+'打一针：30 秒内监控、老师和保安都看不见你，能从他们身边走过去。贴身（0.9 米内）仍会被发现': 'Inject: 30s where cameras, teachers and guards cannot see you — walk right past. Still spotted within 0.9m.',
+'隐身针生效：30 秒内监控 / 老师 / 保安都看不见你': 'Cloaked: cameras, teachers and guards cannot see you for 30s',
   /* ---------- HTML 静态文案（data-i18n）---------- */
   '治疗': 'Heal',
   '拖动编辑': 'Drag to edit',

@@ -32,6 +32,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0e1519;color:#e8eef7;
   background:linear-gradient(90deg,rgba(255,190,60,.85),rgba(255,70,70,.95));transition:width .06s linear}
 #seeTxt{position:relative;width:100%;text-align:center;font-size:10.5px;font-weight:700;
   color:#0a1220;letter-spacing:.4px}
+/* 隐身针状态条：和「被发现」并排，但常亮青色，一眼能看出还在隐身 */
+#stealthWrap{position:relative;height:16px;border-radius:999px;
+  background:rgba(10,40,48,.85);border:1px solid rgba(34,211,238,.5);
+  overflow:hidden;display:none;align-items:center}
+#stealthWrap.on{display:flex}
+#stealthBar{position:absolute;left:0;top:0;bottom:0;width:100%;
+  background:linear-gradient(90deg,rgba(34,211,238,.85),rgba(14,116,144,.95));
+  transition:width .1s linear}
+#stealthTxt{position:relative;width:100%;text-align:center;font-size:10.5px;
+  font-weight:700;color:#06222b;letter-spacing:.4px}
 #floorName{font-size:13px;font-weight:700;color:#9fe6ff;background:rgba(15,40,60,.85);
   border-color:rgba(90,200,255,.4)}
 .hint{font-size:11.5px;color:#b9c9dd;background:rgba(12,18,28,.78);border:1px solid rgba(120,160,220,.2);
@@ -827,6 +837,7 @@ html[data-lang="en"] #startScr .bigbtn{ font-size:15px; }
     </div>
     <div class="rowline" id="invRow"></div>
     <div id="seeWrap"><div id="seeBar"></div><span id="seeTxt">被发现 0.0s / 3s</span></div>
+    <div id="stealthWrap"><div id="stealthBar"></div><span id="stealthTxt" data-i18n="隐身中">隐身中 30.0s</span></div>
     <div class="hint" id="hintText">WASD / 方向键移动</div>
   </div>
 
@@ -989,6 +1000,10 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- 隐身针 ---------- */
+'隐身中': 'Cloaked',
+'打一针：30 秒内监控、老师和保安都看不见你，能从他们身边走过去。贴身（0.9 米内）仍会被发现': 'Inject: 30s where cameras, teachers and guards cannot see you — walk right past. Still spotted within 0.9m.',
+'隐身针生效：30 秒内监控 / 老师 / 保安都看不见你': 'Cloaked: cameras, teachers and guards cannot see you for 30s',
   /* ---------- HTML 静态文案（data-i18n）---------- */
   '治疗': 'Heal',
   '拖动编辑': 'Drag to edit',
@@ -3356,6 +3371,25 @@ function updateSeeHUD(){
   var pct = Math.max(0, Math.min(1, (S.seeT||0)/lim));
   if(pct>0.001){ wrap.classList.add('on'); } else { wrap.classList.remove('on'); }
   if(bar) bar.style.width = Math.round(pct*100)+'%';
+  /* 【隐身状态条】扎针之后必须有反馈 —— 原来界面上一点提示都没有，
+     玩家根本不知道还剩几秒、也不知道有没有生效，
+     自然就得出「隐身针没用」的结论。
+     这里显示剩余秒数 + 一条倒着走的青色进度条。 */
+  try{
+    var sw = document.getElementById('stealthWrap');
+    var sb = document.getElementById('stealthBar');
+    var st = document.getElementById('stealthTxt');
+    if(sw){
+      if(S.stealthT > 0){
+        sw.classList.add('on');
+        var stMax = 30;
+        if(sb) sb.style.width = Math.round(Math.max(0, Math.min(1, S.stealthT/stMax))*100) + '%';
+        if(st) st.textContent = '隐身中 ' + S.stealthT.toFixed(1) + 's';
+      }else{
+        sw.classList.remove('on');
+      }
+    }
+  }catch(e){}
   if(txt && pct>0.001){
     txt.textContent = (S.seenBy?('⚠ '+S.seenBy+' 盯着你 '):'⚠ 被发现 ')
       + Math.max(0,lim-S.seeT).toFixed(1) + 's';
@@ -3738,8 +3772,20 @@ function tickEnemyAnim(dt){
 }
 
 /* ================= NPC ================= */
+/* 玩家到 NPC 的平面距离（npcSees 前后都要用，抽出来） */
+function dist2(n){ return Math.hypot(S.px - n.x, S.py - n.y); }
 function npcSees(n){
   if(n.floor!==S.floor) return false;
+  /* ============ 【隐身针的主 bug 就在这里】============
+     隐身针的文案写的是「监控看不见你」，实现里也【只】改了 cameraSees，
+     npcSees 里一条判断都没有 —— 所以老师保安照样一眼看穿，
+     玩家扎完针发现完全没用，就是这个原因。
+     现在在这儿补上：隐身期间 NPC 的视野锥完全失效。
+     但【贴身仍然会被发现】——只有 0.9 米内才生效，
+     否则贴着老师脸站着他都不扭头，假得很。
+     想连贴身也免疫的，是下面的免死金牌（CHEAT.god），不是隐身针。
+     ==================================================== */
+  if(S.stealthT>0 && dist2(n) >= 0.9) return false;
   if(S.gogglesT>0) return false;   /* 护目镜：暂时不被发现 */
   var f=W[n.floor];
   if(!f) return false;
@@ -4047,6 +4093,12 @@ function checkCatch(dt){
      摇杆模式 / 保安维持原样（靠视野，有 3 秒预警）。 */
   var turnMode = (S.mode2!=='classic');
   var contactR = turnMode ? 0.95 : CATCH_RANGE;
+  /* 【隐身时贴身半径也要缩小】npcSees 已经让隐身免疫视野了，
+     但下面这段「贴身必抓」走的是独立的距离判断，同样会把隐身的玩家抓走。
+     隐身的意义就是「能从人身边走过去」，所以这里也要一并缩到 0.42 ——
+     这个值只到「擦肩而过」，不会在还有半个身位时就把人抓住。
+     仍然保留一点点贴身判定，否则隐身=无敌穿人，太强。 */
+  if(S.stealthT>0) contactR = Math.min(contactR, 0.42);
   for(var i=0;i<S.npcs.length;i++){
     var n=S.npcs[i];
     if(n.floor!==S.floor) continue;
@@ -5362,7 +5414,7 @@ function showPanel(title, bodyHtml){
 
 function openShop(){
   var items=[
-    {id:'stealth',   desc:T('打一针：监控看不见你，被发现所需的 3 秒延长到 5 秒')},
+    {id:'stealth',   desc:T('打一针：30 秒内监控、老师和保安都看不见你，能从他们身边走过去。贴身（0.9 米内）仍会被发现')},
     {id:'yellowkey', desc:T('能打开一层的侧门（结局三）')},
     {id:'cola',      desc:T('喝下去：移动速度提升 45%')},
     {id:'knife',     desc:T('可以雕刻，也能按 E 捅人（25% 概率解决一名敌人）')},
@@ -5424,7 +5476,7 @@ else if(id==='knife')   toast('拿到小刀：合成黑钥匙要用，也能按 
 /* ================= 道具使用：可乐 / 隐身针 ================= */
 var USE_TIME = 3.0;          /* 可乐、隐身针都要 3 秒才能用上 */
 var COLA_TIME = 10.0;        /* 可乐加速持续 10 秒 */
-var STEALTH_TIME = 30.0;     /* 隐身针 30 秒内监控看不见 */
+var STEALTH_TIME = 30.0;     /* 隐身针 30 秒：监控 + NPC 视野全部失效（见 npcSees） */
 
 function startUse(id){
   if(S.mode!=='play') return;
@@ -5462,7 +5514,7 @@ function updateUse(dt){
     toast('喝完了：10 秒内跑得更快');
   } else if(id==='stealth'){
     S.stealthT=STEALTH_TIME; S.seeLimit=5.0;
-    toast('隐身针生效：30 秒内监控看不见你，被发现要 5 秒');
+    toast('隐身针生效：30 秒内监控 / 老师 / 保安都看不见你');
   }
   updateHUD();
 }

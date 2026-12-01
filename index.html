@@ -5592,16 +5592,40 @@ function interact(){
      现在把门提到最前面：只要 1.9 格内有门，按 E 就是开关这扇门。
      【排斥关系】附近有剧情门（gate）或楼梯时仍然走剧情对象 ——
      那些地方本来就要按 E 开门/上楼，不能让地板门抢掉。 */
+  var o=nearObj(1.15);
+  /* ============ 【门和物品的先后，按距离决定】============
+     上一版是「只要 1.9 格内有门就一律开关门」，于是站在门口时
+     【地上的物品永远拿不到】—— 工具房的道具就摆在门口一格，
+     玩家走过去按 E 只会「门已关上/门已打开」，东西怎么都捡不起来。
+     反过来「物品优先」也不对：门关着的时候站门外按 E 会变成反复捡空气。
+
+     所以改成【比距离】：谁近听谁的。
+       · 物品在 1.15 格内，门在 1.9 格内，但物品更近 → 捡物品；
+       · 门更近 → 开关门；
+       · 只是「有门在附近」而物品明显更近时，也不会再进门的分支。
+     gate / stairs / stairWin 这几个剧情对象仍然无脑优先 ——
+     它们本来就是要按 E 开门/上楼，而且不会和「地上的东西」混淆。 */
   var _f0 = fl();
-  var _oNear = nearObj(1.15);
   var _gd = (typeof findNearDoor==='function') ? findNearDoor(_f0) : null;
-  if(_gd && !(_oNear && (_oNear.t==='gate' || _oNear.t==='stairs' || _oNear.t==='stairWin'))){
-    var _nowOpen = toggleDoorState(_gd);
-    try{ sfxUI(); }catch(e){}
-    toast(_nowOpen ? '门已打开' : '门已关上');
-    return;
+  var _gateFirst = !!(o && (o.t==='gate' || o.t==='stairs' || o.t==='stairWin'));
+  if(_gd && !_gateFirst){
+    /* 算出「门到玩家的距离」和「物品到玩家的距离」比一比 */
+    var _dDoor = 1e9, _dObj = 1e9;
+    try{
+      var _cx = _gd.x + (_gd.axis==='h' ? _gd.len/2 : 0.5);
+      var _cy = _gd.y + (_gd.axis==='h' ? 0.5 : _gd.len/2);
+      _dDoor = Math.hypot(_cx - S.px, _cy - S.py);
+    }catch(e){}
+    if(o){ _dObj = Math.hypot(o.x - S.px, o.y - S.py); }
+    /* 物品必须【明显更近】才让物品优先（留 0.35 格余量，
+       免得站在门正中间时因为浮点抖动来回跳） */
+    if(!(o && _dObj + 0.35 < _dDoor)){
+      var _nowOpen = toggleDoorState(_gd);
+      try{ sfxUI(); }catch(e){}
+      toast(_nowOpen ? '门已打开' : '门已关上');
+      return;
+    }
   }
-  var o=_oNear;
   /* 【远端空手要早退】把门判定提到前面之后，o 可能是 null，
      而下面直接就是 `if(o.t==='item')` —— 站在空地上按 E 会抛
      "Cannot read properties of null"，整个 interact 挂掉。

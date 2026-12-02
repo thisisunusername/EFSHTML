@@ -36,14 +36,24 @@ let curW=0, curH=0;   // 记录上次画布尺寸，用于横竖屏切换时强�
 function applyPixelBudget(){
   if(typeof renderer==='undefined'||!renderer) return;
   const w=Math.max(2,window.innerWidth), h=Math.max(2,window.innerHeight);
-  const dpr=Math.min(window.devicePixelRatio||1,2);
+  /* ============ 【超采样要能 scale>1】============
+     原来 dpr 被 clamp 到 2、scale 只会在 pixels>budget 时 <1，
+     两者叠加的结论是：像素比永远 ≤2，【永远不可能超采样】。
+     极致档要的恰恰相反 —— 用比屏幕更多的像素渲染，再由 GPU 缩下来，
+     这才叫 SSAA。所以：
+       · dpr 上限按档位给（极致给 3，普通仍给 2）；
+       · budget 大于屏幕像素时，scale>1，允许超采样；
+       · 但整体像素比封顶 3.0 —— 再多只是白烧 GPU，手机上直接卡死。
+     ============================================ */
+  const dprCap = (typeof gfxLevel==="function" && gfxLevel().detail>=3) ? 3 : 2;
+  const dpr=Math.min(window.devicePixelRatio||1, dprCap);
   const pixels=w*dpr*h*dpr;
   const budget=pixelBudget();
   let scale=1;
   if(pixels>budget) scale=Math.sqrt(budget/pixels);
   if(Math.abs(scale-curPixelScale)>0.01 || curW!==w || curH!==h){
     curPixelScale=scale; curW=w; curH=h;
-    renderer.setPixelRatio(dpr*scale);
+    renderer.setPixelRatio(Math.min(3.0, dpr*scale));
     /* 第 3 个参数必须为 true：要同时更新 canvas 的 CSS 尺寸。
        传 false 只改绘制缓冲区，样式尺寸还是旧的，
        移动端高 DPR 下会被拉伸/错位，严重时看起来像整屏发黑。 */

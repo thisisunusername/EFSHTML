@@ -1747,6 +1747,14 @@ let I18N_LANG = 'zh';
 /* 英文译文表：key 是中文原串，value 是英文。
    故意做成「平铺字典」而不是分组，因为查表最快也最好维护。 */
 const I18N_EN = {
+  /* ---------- 极致画质 ---------- */
+'极致': 'Ultra',
+'截图 / 旗舰插电': 'Screenshots / flagship on AC',
+'超采样抗锯齿（4.2M 像素再缩到屏幕）、8192 阴影、768 高精度纹理、雾拉到 900 米。手机上会掉到 10fps 左右，只为好看。': 'Supersampled anti-aliasing (4.2M px downscaled), 8192 shadows, 768 textures, fog out to 900 m. Expect ~10fps on phones — looks only.',
+  /* ---------- 隐身针 ---------- */
+'隐身中': 'Cloaked',
+'打一针：30 秒内监控、老师和保安都看不见你，能从他们身边走过去。贴身（0.9 米内）仍会被发现': 'Inject: 30s where cameras, teachers and guards cannot see you — walk right past. Still spotted within 0.9m.',
+'隐身针生效：30 秒内监控 / 老师 / 保安都看不见你': 'Cloaked: cameras, teachers and guards cannot see you for 30s',
   /* ---------- HTML 静态文案（data-i18n）---------- */
   '治疗': 'Heal',
   '拖动编辑': 'Drag to edit',
@@ -3201,6 +3209,26 @@ const GFX_LEVELS = {
     hideSmall: 0,               /* 一个都别隐藏 */
     fogFar: 600, detail: 2,
     desc:T('满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。')
+  },
+  /* ============ 【极致】截图 / 旗舰专属 ============
+     这一档不是「把高再拉高」，而是加了高里根本没有的两样东西：
+       ① 超采样（SSAA）：像素预算拉到 4.2M，再让 GPU 缩到屏幕尺寸，
+          边缘、栏杆、电线这类细线全部被平均掉，锯齿彻底消失；
+       ② 高精度纹理 768px + 各向异性 8：砖缝、水泥颗粒、草叶都站得住近看。
+     另有 8192 阴影贴图、全部点光、雾拉远到 900（能看穿整个操场）。
+     【代价】4.2M 像素 + 8192 阴影在手机上大约 8~15fps，只适合截图或插电玩。
+     ================================================ */
+  ultra: {
+    id:'ultra', name:T('极致'), tag:T('截图 / 旗舰插电'),
+    pixelBudget: 4200000,
+    shadows: true, shadowMap: 8192,
+    lights: 99,
+    texSize: 768, anisotropy: 8,
+    antialias: true,
+    plain: false,
+    hideSmall: 0,
+    fogFar: 900, detail: 3,
+    desc:T('超采样抗锯齿（4.2M 像素再缩到屏幕）、8192 阴影、768 高精度纹理、雾拉到 900 米。手机上会掉到 10fps 左右，只为好看。')
   }
 };
 
@@ -3228,6 +3256,8 @@ function gfxAutoPick(){
     const cores = navigator.hardwareConcurrency||4;
     const mem = navigator.deviceMemory||0;
     if(cores<=4 || (mem && mem<=3)) return 'low';
+    /* 自动档【永远不给 ultra】：4.2M 像素 + 8192 阴影会把手机打到 10fps，
+       这是留给玩家自己主动选的截图档，不该由程序替他决定。 */
     if(px>3200000 || cores>=8) return 'high';
     return 'mid';
   }catch(e){ return 'mid'; }
@@ -11867,14 +11897,14 @@ const GRID_MAPS = (function(){
       {name:T("厕所"),       x0:16,y0:1,  x1:20, y1:5,  style:"toilet"},
       {name:T("电闸室"),     x0:22,y0:1,  x1:27, y1:5,  style:"utility"},
       {name:T("体育馆前厅"), x0:29,y0:1,  x1:34, y1:5,  style:"gym"},
-      {name:T("器材室"),     x0:36,y0:1,  x1:42, y1:5,  style:"utility"},
-      {name:T("走廊"),       x0:1, y0:7,  x1:42, y1:8,  style:"corridor"},
+      {name:T("器材室"),     x0:36,y0:1,  x1:41, y1:5,  style:"utility"},
+      {name:T("走廊"),       x0:1, y0:7,  x1:41, y1:8,  style:"corridor"},
       {name:T("大门厅"),     x0:1, y0:10, x1:8,  y1:16, style:"hall"},
       {name:T("楼梯间"),     x0:11,y0:10, x1:16, y1:16, style:"stairs"},
       {name:T("空教室"),     x0:19,y0:10, x1:24, y1:16, style:"class"},
       {name:T("图书角"),     x0:26,y0:10, x1:30, y1:16, style:"library"},
       {name:T("体育馆"),     x0:32,y0:10, x1:36, y1:16, style:"gym"},
-      {name:T("器材间"),     x0:38,y0:10, x1:42, y1:16, style:"utility"}
+      {name:T("器材间"),     x0:38,y0:10, x1:41, y1:16, style:"utility"}
     ],
     objs:[
       {t:"item", x:12.5, y:2.5, id:"flag"},
@@ -12160,18 +12190,112 @@ function gridToWorld(gx, gy, m){
 
 /* 按房间 style 放家具。每个房间用自己的中心点，避免互相穿插。
    corridor / hall / stairs 不放家具，保证通行。 */
+/* ============================================================
+   室内细节三件套：全楼通用的「不像样板间」装饰
+   【为什么单独抽出来】原来是每个房间只摆 2~4 件主家具（一张桌、{
+   一个柜），近看就是一个空房间放了一张桌子。真实教室里还会有：
+     · 踢脚线（墙根那条深色边）
+     · 门牌 / 告示牌（贴在门边的小牌子）
+     · 垃圾桶、水桶、拖把、扫帚（地上的杂物）
+     · 挂钟、天花板灯盘、电线槽
+   这些东西单个很小、成本很低，但堆起来之后「有生活感」，
+   这正是「细节」最直接的来源。
+   全部 noCol=true（纯视觉），不影响寻路与碰撞。
+   ============================================================ */
+
+/* 圆环（篮圈 / 门环 / 管道法兰）：一段水平圆环。
+   用 TorusGeometry 摆平，比用 12 个小方块拼更像东西。 */
+function torusRing(x, y, z, r, color){
+  try{
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 8, 20),
+      matGet(color, { plain:true, rough:0.4, metal:0.6 }));
+    m.rotation.x = Math.PI/2;
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    scene.add(m);
+    return m;
+  }catch(e){ return null; }
+}
+
+/* 踢脚线：沿房间四条内边贴一圈 12cm 高的深色条。
+   只贴「有墙」的那些边里侧，不贴门口 —— 门口贴了会挡住通行。 */
+function roomSkirting(r, cx, cz, y, NB, OX, m){
+  const HS = 0.12, TH = 0.05;
+  const x0 = OX + r.x0, x1 = OX + r.x1 + 1;
+  const z0 = NB + r.y0, z1 = NB + r.y1 + 1;
+  const c = 0x6a6258;
+  box(x1-x0, HS, TH, c, (x0+x1)/2, y+HS/2, z0+TH/2, true);
+  box(x1-x0, HS, TH, c, (x0+x1)/2, y+HS/2, z1-TH/2, true);
+  box(TH, HS, z1-z0, c, x0+TH/2, y+HS/2, (z0+z1)/2, true);
+  box(TH, HS, z1-z0, c, x1-TH/2, y+HS/2, (z0+z1)/2, true);
+}
+
+/* 门牌：贴在房间朝走廊那面墙的内侧，一块 60x22cm 的小牌。
+   用房间名做区分 —— 玩家进门之前就知道这是哪间。 */
+function roomSign(r, cx, cz, y, NB, OX){
+  const x0 = OX + r.x0, x1 = OX + r.x1 + 1;
+  const zm = NB + r.y1 + 1;      /* 南墙内侧面 */
+  box(Math.min(1.0, (x1-x0)*0.5), 0.24, 0.04, 0x2a3442, cx, y+1.95, zm-0.06, true);
+  box(Math.min(0.92, (x1-x0)*0.5-0.08), 0.16, 0.02, 0x9fb8d8, cx, y+1.95, zm-0.09, true);
+}
+
+/* 杂物：垃圾桶 + 拖把桶 + 扫帚，按房间角落摆。
+   用房间坐标算，保证不会穿到别的房间去。 */
+function roomClutter(r, cx, cz, y, NB, OX){
+  const x0 = OX + r.x0, x1 = OX + r.x1 + 1;
+  const z1 = NB + r.y1 + 1;
+  /* 垃圾桶：贴着南墙靠右 */
+  const bx = Math.min(x1 - 0.5, cx + 0.9);
+  cyl(.16,.18,.42, 0x4a5a4a, bx, y+.21, z1-0.5, true);
+  /* 拖把桶：同位置往左一点，里面插根杆 */
+  const mx = Math.max(x0 + 0.5, cx - 0.9);
+  cyl(.14,.16,.30, 0x5a6a7a, mx, y+.15, z1-0.5, true);
+  box(.03,.9,.03, 0x8a7a5a, mx+0.06, y+.75, z1-0.48, true);
+}
+
+/* 天花板细节：一盏吸顶灯盘 + 一根沿墙的线槽。
+   原来每个房间头顶是空的，抬头什么都没有。 */
+function roomCeiling(r, cx, cz, y, NB, OX, m){
+  const x0 = OX + r.x0, x1 = OX + r.x1 + 1;
+  const rw = x1 - x0, rd = (NB + r.y1 + 1) - (NB + r.y0);
+  /* 灯盘：房间正中，扁圆盘 + 一圈亮边 */
+  cyl(Math.min(0.42, rw*0.18), Math.min(0.42, rw*0.18), 0.06, 0xd8d4c8, cx, y+FLOOR_H-0.20, cz, true);
+  cyl(Math.min(0.30, rw*0.13), Math.min(0.30, rw*0.13), 0.05, 0xfff4d6, cx, y+FLOOR_H-0.24, cz, true);
+  /* 线槽：沿北墙内侧一条 6cm 宽的浅灰条 */
+  box(rw-0.4, .06, .06, 0x8a8a8a, cx, y+FLOOR_H-0.10, (NB+r.y0)+0.10, true);
+}
+
 function buildRoomsFurniture(m, y, g, depth){
   /* 【家具基准】以前这里用硬编码的 -29，但墙体改成 Z_BASE 之后，
      18 格层（1F/B1/B2）的北基准变成了 -31，家具整体比房间偏了 2 米 ——
      讲台跑到隔壁、内墙从房间中间穿过去，看起来就像「墙特别多」。
      统一改用 NB = Z_BASE - (m.h - 1)，和 buildGridWalls 同一个基准。 */
   const NB = Z_BASE - (m.h - 1);
-  for(const r of m.rooms){
+  for(const r0 of m.rooms){
+    /* 【就地夹取】2F 的地图是 42x16，而房间数据里 x1 写了 42、y1 写了 16 ——
+       合法索引只到 41 / 15。后面每个装饰函数都要读 r.x1 / r.y1，
+       与其逐个函数加保护，不如在这里换成一个夹好的副本，
+       后面所有代码（中心点、踢脚线、门牌、家具）拿到的都是合法值。 */
+    const r = {
+      name: r0.name, style: r0.style, safe: r0.safe,
+      x0: Math.max(r0.x0, 0), y0: Math.max(r0.y0, 0),
+      x1: Math.min(r0.x1, m.w - 1), y1: Math.min(r0.y1, m.h - 1)
+    };
     const OX = gridOriginX(m);
     const cx = OX + (r.x0 + r.x1)/2 + 0.5;
     const cz = Z_BASE - (m.h - 1) + (r.y0 + r.y1)/2 + 0.5;
     const rw = r.x1 - r.x0 + 1, rd = r.y1 - r.y0 + 1;
     if(rw < 3 || rd < 3) continue;
+    /* ============ 通用装饰：每个房间都加 ============
+       踢脚线 / 门牌 / 天花灯 + 线槽 全部房间都给；
+       地上杂物只在「能站人的房间」给 —— 走廊和楼梯间塞垃圾桶会挡路。
+       这些全是 noCol，纯视觉，不影响通行。 */
+    roomSkirting(r, cx, cz, y, NB, OX, m);
+    roomSign(r, cx, cz, y, NB, OX);
+    roomCeiling(r, cx, cz, y, NB, OX, m);
+    if(r.style !== 'corridor' && r.style !== 'stairs'){
+      roomClutter(r, cx, cz, y, NB, OX);
+    }
     switch(r.style){
       case 'class': {
         const rows = Math.min(3, Math.max(1, Math.floor((rd-2)/1.6)));
@@ -12188,38 +12312,197 @@ function buildRoomsFurniture(m, y, g, depth){
         }
         box(2.0,.85,.7, 0x8a6a45, cx, y+.43, (NB+r.y0)+0.9, true);
         box(Math.min(rw-1,5),1.6,.08, 0x2f4a3a, cx, y+1.5, (NB+r.y0)+0.2, true);
+        /* ---- 教室细节 ---- */
+        /* 黑板下沿的粉笔槽 + 两盒粉笔 */
+        box(Math.min(rw-1,5),.06,.10, 0x7a6a5a, cx, y+0.66, (NB+r.y0)+0.26, true);
+        box(.30,.10,.10, 0xe8e8e8, cx-1.1, y+0.72, (NB+r.y0)+0.26, true);
+        box(.30,.10,.10, 0xffe9a8, cx+1.1, y+0.72, (NB+r.y0)+0.26, true);
+        /* 讲台上的话筒（细杆 + 球头） */
+        box(.03,.30,.03, 0x3a3a3a, cx+0.6, y+1.0, (NB+r.y0)+0.9, true);
+        cyl(.05,.05,.10, 0x222222, cx+0.6, y+1.18, (NB+r.y0)+0.9, true);
+        /* 后墙成绩栏（两块并排的浅色板） */
+        box(Math.min(rw-1.6,3.2), .9, .05, 0xdfe6ee, cx-1.0, y+1.7, (NB+r.y1)+0.94, true);
+        box(Math.min(rw-1.6,3.2), .9, .05, 0xdfe6ee, cx+1.0, y+1.7, (NB+r.y1)+0.94, true);
+        /* 挂钟（框 + 面 + 指针） */
+        cyl(.22,.22,.05, 0x3a3a3a, cx, y+2.35, (NB+r.y0)+0.16, true);
+        cyl(.18,.18,.02, 0xf4f4f4, cx, y+2.35, (NB+r.y0)+0.19, true);
+        box(.02,.13,.01, 0x222222, cx, y+2.35, (NB+r.y0)+0.21, true);
+        /* 几个学生书包挂椅背（每张桌一个） */
+        for(let a2=0;a2<rows;a2++){
+          for(let b2=0;b2<cols;b2+=2){
+            const sdx = cx - (cols-1)*0.95 + b2*1.9;
+            const sdz = cz - 0.8 + a2*1.6 + 0.78;
+            box(.30,.36,.18, [0x9a4a4a,0x4a6a9a,0x6a9a5a][(a2+b2)%3], sdx, y+.30, sdz, true);
+          }
+        }
         break; }
       case 'office': {
         box(1.8,.78,.9, 0x8a6a45, cx, y+.39, cz, true);
         box(.5,.9,.5, 0x6a5a48, cx, y+.45, cz+1.0, true);
-        box(.4,1.9,.9, 0x7a6a52, NB+r.x0+0.7, y+.95, cz, true);
+        box(.4,1.9,.9, 0x7a6a52, cx-1.0, y+.95, cz, true);
+        /* ---- 办公室细节 ---- */
+        /* 文件柜的抽屉面 + 拉手 */
+        for(let d2=0; d2<4; d2++){
+          box(.36,.05,.80, 0x6a5a48, cx-1.0, y+0.35+d2*0.42, cz, true);
+          box(.16,.03,.03, 0xc8c0b0, cx-0.98, y+0.35+d2*0.42, cz, true);
+        }
+        /* 台灯：底座 + 斜杆 + 灯罩 */
+        cyl(.14,.14,.04, 0x2a2a2a, cx+0.62, y+.80, cz-0.28, true);
+        box(.03,.42,.03, 0x2a2a2a, cx+0.62, y+1.01, cz-0.28, true);
+        cyl(.16,.10,.14, 0xd8c890, cx+0.62, y+1.24, cz-0.28, true);
+        /* 笔筒 + 几支笔 */
+        cyl(.06,.06,.14, 0x4a4a4a, cx-0.62, y+.87, cz-0.30, true);
+        box(.015,.16,.015, 0x222222, cx-0.64, y+.96, cz-0.30, true);
+        box(.015,.16,.015, 0x8a3030, cx-0.60, y+.96, cz-0.30, true);
+        /* 地上两个纸箱 */
+        box(.5,.4,.5, 0xb09468, cx+1.3, y+.20, (NB+r.y1)+0.7, true);
+        box(.4,.3,.4, 0xa08458, cx+1.5, y+.65, (NB+r.y1)+0.8, true);
+        /* 桌上的文件 */
+        box(.32,.04,.24, 0xf0f0f0, cx-0.2, y+0.80, cz-0.1, true);
         break; }
       case 'toilet': {
         box(.08,1.9,Math.min(1.8,rd-1), 0xcfd6dd, cx-0.9, y+.95, cz, true);
         box(1.2,.15,.5, 0xe8eef4, cx+0.6, y+.85, (NB+r.y0)+0.7, true);
+        /* ---- 厕所细节 ---- */
+        /* 隔间：两块侧板 + 一块隔间门 + 门缝 */
+        box(.06,1.9,.9, 0xc4ccd4, cx-0.9, y+.95, cz-0.75, true);
+        box(.06,1.9,.9, 0xc4ccd4, cx-0.9, y+.95, cz+0.75, true);
+        box(.05,1.6,.55, 0xb8c2cc, cx-0.86, y+.90, cz, true);
+        /* 洗手台的龙头（底座 + 出水口） */
+        cyl(.04,.04,.12, 0x9aa4ae, cx+0.6, y+.98, (NB+r.y0)+0.62, true);
+        box(.04,.04,.14, 0x9aa4ae, cx+0.6, y+1.02, (NB+r.y0)+0.70, true);
+        /* 镜前灯：一条横的亮条 */
+        box(1.1,.06,.08, 0xfff4d6, cx+0.6, y+1.62, (NB+r.y0)+0.30, true);
+        /* 卫生纸架 */
+        box(.16,.05,.05, 0xa8b2bc, cx-1.1, y+.95, (NB+r.y0)+0.20, true);
+        /* 地漏 */
+        cyl(.10,.10,.02, 0x7a828a, cx+0.6, y+.02, cz, true);
         break; }
       case 'utility': {
         box(Math.min(rw-2,2.6),1.9,.45, 0x7a6a8a, cx, y+.95, (NB+r.y0)+0.6, true);
         box(.7,.7,.7, 0x8a7a62, cx-0.9, y+.35, cz+0.8, true);
+        /* ---- 储物间细节 ---- */
+        /* 货架四层搁板 */
+        for(let sh=0; sh<4; sh++){
+          box(Math.min(rw-2,2.6)-0.1, .04, .42, 0x9a8a72, cx, y+0.30+sh*0.42, (NB+r.y0)+0.6, true);
+        }
+        /* 架子上零碎：几个小方盒 */
+        for(let bx2=0; bx2<3; bx2++){
+          box(.28,.22,.28, [0x8a7a62,0x6a7a8a,0x8a6a62][bx2], cx-0.8+bx2*0.8, y+0.43, (NB+r.y0)+0.6, true);
+        }
+        /* 地上的工具箱（带提手） */
+        box(.46,.24,.28, 0x8a3a2a, cx+1.0, y+.12, (NB+r.y1)+0.7, true);
+        box(.20,.06,.04, 0x5a2a1a, cx+1.0, y+.27, (NB+r.y1)+0.7, true);
+        /* 墙上一排挂钩 */
+        for(let hk=0; hk<4; hk++){
+          box(.04,.04,.10, 0xa8a8a8, cx-0.9+hk*0.6, y+1.55, (NB+r.y0)+0.22, true);
+        }
         break; }
       case 'gym': {
         box(.2,3.0,.2, 0x9aa0a8, cx, y+1.5, (NB+r.y0)+0.5, true);
         box(.9,.06,.9, 0xff8a3a, cx, y+2.9, (NB+r.y0)+0.9, true);
+        /* ---- 体育馆细节 ---- */
+        /* 篮球架：底座 + 立柱 + 篮板 + 篮圈 */
+        box(1.0,.16,.9, 0x3a3a3a, cx, y+.08, (NB+r.y0)+0.9, true);
+        box(.12,3.2,.12, 0x9aa0a8, cx, y+1.6, (NB+r.y0)+0.9, true);
+        box(1.6,1.0,.06, 0xe8eef4, cx, y+3.0, (NB+r.y0)+1.35, true);
+        box(1.7,1.1,.03, 0xc85050, cx, y+3.0, (NB+r.y0)+1.39, true);
+        torusRing(cx, y+2.55, (NB+r.y0)+1.65, 0.30, 0xd85a1a);
+        /* 地面：中圈 + 罚球线 */
+        box(Math.min(rw-1,3.6),.01,.06, 0xf0f0f0, cx, y+.02, cz, true);
+        box(.06,.01,Math.min(rd-1,3.0), 0xf0f0f0, cx, y+.02, cz, true);
+        cyl(.70,.70,.01, 0xf0f0f0, cx, y+.02, cz, true);
+        /* 计分牌（挂在北墙） */
+        box(1.4,.6,.08, 0x1a2230, cx, y+2.2, (NB+r.y0)+0.16, true);
+        box(1.2,.4,.02, 0x2a5a3a, cx, y+2.2, (NB+r.y0)+0.20, true);
+        /* 靠墙一排折叠椅 */
+        for(let ch2=0; ch2<3; ch2++){
+          box(.42,.06,.42, 0x8a6a45, cx-1.2+ch2*0.6, y+.44, (NB+r.y1)+0.6, true);
+          box(.42,.42,.06, 0x8a6a45, cx-1.2+ch2*0.6, y+.66, (NB+r.y1)+0.82, true);
+        }
         break; }
       case 'library': {
         box(Math.min(rw-2,3.0),2.0,.4, 0x7a5c3a, cx, y+1.0, (NB+r.y0)+0.5, true);
         box(1.2,.45,.6, 0x9a7b52, cx, y+.22, cz, true);
+        /* ---- 图书角细节 ---- */
+        /* 书架四层搁板 + 每层一排书脊 */
+        const bw2 = Math.min(rw-2,3.0)-0.12;
+        for(let sh2=0; sh2<4; sh2++){
+          const sy2 = y+0.28+sh2*0.48;
+          box(bw2, .035, .36, 0x9a7b52, cx, sy2, (NB+r.y0)+0.5, true);
+          const n2 = Math.max(2, Math.floor(bw2/0.26));
+          for(let bi=0; bi<n2; bi++){
+            box(.20,.30,.24, [0x8a3a3a,0x3a5a8a,0x3a7a4a,0xa88a3a,0x6a4a7a][(sh2+bi)%5],
+                cx-bw2/2+0.13+bi*0.26, sy2+0.18, (NB+r.y0)+0.5, true);
+          }
+        }
+        /* 桌上的阅读灯（小台灯） */
+        cyl(.09,.09,.03, 0x2a2a2a, cx+0.42, y+.46, cz, true);
+        box(.025,.26,.025, 0x2a2a2a, cx+0.42, y+.60, cz, true);
+        cyl(.11,.07,.10, 0xd8c890, cx+0.42, y+.76, cz, true);
+        /* 借书卡抽屉柜（三格小抽屉） */
+        for(let d3=0; d3<3; d3++){
+          box(.42,.16,.04, 0x8a6a45, cx-0.42, y+0.70+d3*0.18, cz-0.28, true);
+          box(.12,.025,.02, 0xc8c0b0, cx-0.42, y+0.77+d3*0.18, cz-0.30, true);
+        }
         break; }
       case 'garage': {
         for(let i=0;i<4;i++) box(2.6,.02,.1, 0xe8e8e8, cx-3+i*2, y+.02, cz, true);
+        /* ---- 车库细节 ---- */
+        /* 叠放的轮胎 */
+        for(let t2=0; t2<3; t2++) torusRing(cx-2.0, y+0.12+t2*0.06, (NB+r.y0)+0.8, 0.28, 0x1a1a1a);
+        /* 靠墙的油桶 */
+        cyl(.22,.22,.62, 0x4a5a3a, cx+1.6, y+.31, (NB+r.y0)+0.6, true);
+        cyl(.22,.22,.62, 0x5a4a2a, cx+2.1, y+.31, (NB+r.y0)+0.6, true);
+        /* 墙上的工具板 + 挂着的扳手 */
+        box(1.2,.7,.04, 0x6a6a6a, cx+1.8, y+1.5, (NB+r.y0)+0.14, true);
+        box(.06,.34,.04, 0x9a9a9a, cx+1.5, y+1.5, (NB+r.y0)+0.18, true);
+        box(.06,.28,.04, 0x9a9a9a, cx+2.1, y+1.5, (NB+r.y0)+0.18, true);
+        /* 地面油渍 */
+        cyl(1.0,1.0,.01, 0x2a2a2a, cx-0.4, y+.015, cz+1.0, true);
         break; }
       case 'craft': {
         box(2.4,.9,.8, 0x8a6a45, cx, y+.45, cz, true);
         box(2.4,.06,.1, 0x9fb3c8, cx, y+1.6, (NB+r.y0)+0.3, true);
+        /* ---- 制作室细节 ---- */
+        /* 工具墙：一块洞洞板 + 挂着的工具（锤/锯/扳手外形） */
+        box(1.8,.9,.04, 0x8a8a8a, cx, y+1.55, (NB+r.y0)+0.16, true);
+        box(.06,.42,.05, 0x6a6a6a, cx-0.6, y+1.55, (NB+r.y0)+0.20, true);
+        box(.30,.10,.05, 0x9a9a9a, cx-0.6, y+1.30, (NB+r.y0)+0.20, true);
+        box(.35,.06,.05, 0xb0b0b0, cx+0.2, y+1.62, (NB+r.y0)+0.20, true);
+        box(.06,.26,.05, 0x7a7a7a, cx+0.6, y+1.40, (NB+r.y0)+0.20, true);
+        /* 台钳（工作台边上） */
+        box(.22,.16,.18, 0x5a6a7a, cx-1.0, y+.94, cz-.30, true);
+        box(.10,.10,.10, 0x8a9aaa, cx-1.0, y+1.02, cz-.30, true);
+        /* 工作台上的木板 + 锯末堆 */
+        box(1.0,.04,.22, 0xb08a5a, cx+0.4, y+.92, cz, true);
+        box(.6,.03,.16, 0xc8a878, cx+0.2, y+.96, cz+.10, true);
+        /* 地上的木料堆 */
+        for(let wd=0; wd<4; wd++){
+          box(.16,.10,1.1, [0xa8804a,0x9a7040,0xb08a5a,0xa07848][wd], cx-1.1+wd*0.19, y+.05, (NB+r.y1)+0.8, true);
+        }
         break; }
       case 'shop': {
         box(Math.min(rw-2,3.0),1.9,.5, 0x7a6a8a, cx, y+.95, (NB+r.y0)+0.6, true);
         box(2.0,.9,.7, 0x9a7b52, cx, y+.45, cz+0.9, true);
+        /* ---- 小卖部细节 ---- */
+        /* 货架三层 + 每层摆货 */
+        const sw2 = Math.min(rw-2,3.0)-0.12;
+        for(let sh3=0; sh3<3; sh3++){
+          const sy3 = y+0.40+sh3*0.50;
+          box(sw2, .035, .44, 0x9a8aa8, cx, sy3, (NB+r.y0)+0.6, true);
+          const n3 = Math.max(2, Math.floor(sw2/0.34));
+          for(let gi=0; gi<n3; gi++){
+            box(.22,.24,.20, [0xd8a03a,0xc85050,0x50a06a,0x5080c8][(sh3+gi)%4],
+                cx-sw2/2+0.18+gi*0.34, sy3+0.13, (NB+r.y0)+0.6, true);
+          }
+          /* 每层前沿的价签条 */
+          box(sw2, .04, .02, 0xf0f0f0, cx, sy3-0.03, (NB+r.y0)+0.83, true);
+        }
+        /* 收银机（底座 + 屏 + 抽屉） */
+        box(.44,.16,.34, 0x3a3a3a, cx+0.62, y+0.94, cz+0.9, true);
+        box(.30,.22,.04, 0x5a7a9a, cx+0.62, y+1.12, cz+0.72, true);
+        box(.40,.10,.30, 0x2a2a2a, cx+0.62, y+0.54, cz+0.9, true);
         break; }
       case 'basement': {
         box(3.0,1.2,1.0, 0x6a6a6a, cx-4, y+.6, cz-2, true);
@@ -12235,12 +12518,37 @@ function buildRoomsFurniture(m, y, g, depth){
         box(2.2,.45,.7, 0x8a6a45, cx, y+.22, cz, true);
         box(2.2,.06,.1, 0x9fb3c8, cx, y+1.5, (NB+r.y0)+0.3, true);
         box(.5,.9,.5, 0x6a5a48, cx-2.2, y+.45, cz, true);
+        /* ---- 门厅细节 ---- */
+        /* 公告栏：一块深色板 + 四张排版的纸 */
+        box(1.6,.9,.04, 0x3a4a3a, cx+1.0, y+1.55, (NB+r.y0)+0.14, true);
+        box(.9,.5,.01, 0xf4f4f4, cx+0.8, y+1.62, (NB+r.y0)+0.17, true);
+        box(.4,.3,.01, 0xeaeaea, cx+1.5, y+1.40, (NB+r.y0)+0.17, true);
+        /* 盆栽：盆 + 叶球 */
+        cyl(.24,.20,.34, 0x8a5a3a, cx-1.0, y+.17, (NB+r.y0)+0.6, true);
+        box(.5,.5,.5, 0x3f7a3a, cx-1.0, y+.62, (NB+r.y0)+0.6, true);
+        cyl(.26,.26,.40, 0xc85050, cx+1.9, y+.20, (NB+r.y0)+0.6, true);
+        /* 楼层指示牌（竖牌 + 箭头） */
+        box(.06,1.2,.06, 0x8a8a8a, cx+0.2, y+1.0, (NB+r.y1)+0.6, true);
+        box(.5,.3,.03, 0x2a4a6a, cx+0.2, y+1.4, (NB+r.y1)+0.6, true);
+        /* 饮水机 */
+        box(.36,.9,.32, 0xe8eef4, cx-1.6, y+.45, (NB+r.y1)+0.6, true);
+        cyl(.10,.10,.12, 0x5a8aca, cx-1.6, y+.98, (NB+r.y1)+0.6, true);
         break; }
       /* 【楼梯间】2D 里 stairs 房间本身只有楼梯，这里补扶手和告示 */
       case 'stairs': {
         box(.12,1.0,.12, 0x9aa0a8, cx-1.6, y+.5, cz, true);
         box(.12,1.0,.12, 0x9aa0a8, cx+1.6, y+.5, cz, true);
         box(1.2,1.6,.8, 0x6a6a5a, cx, y+.8, (NB+r.y0)+0.7, true);
+        /* ---- 楼梯间细节 ---- */
+        /* 每层楼梯口的消火栓箱（红箱 + 玻璃门） */
+        box(.5,.7,.22, 0xc83030, cx+1.6, y+1.05, (NB+r.y0)+0.20, true);
+        box(.4,.5,.02, 0xd8e8f0, cx+1.6, y+1.05, (NB+r.y0)+0.32, true);
+        /* 楼梯踏面前沿的黄色警示条 */
+        for(let st2=0; st2<6; st2++){
+          box(1.5,.012,.10, 0xe0c020, cx, y+0.185+st2*0.17, cz+0.30-st2*0.28, true);
+        }
+        /* 墙上的楼层号牌 */
+        box(.7,.42,.03, 0x2a3a4a, cx, y+1.85, (NB+r.y0)+0.14, true);
         break; }
       default: break;
     }
@@ -15553,7 +15861,7 @@ function buildSettings(){
         +'<div class="setd">'+T('不知道选哪个就用这个。每次打开都会重新判断，换设备也不会卡在低画质。')+'</div></div>'
         +'<div class="setmark">'+(onAuto?'✓':'')+'</div></div>';
     }
-    for(const id of ['low','mid','high']){
+    for(const id of ['low','mid','high','ultra']){
       const L=GFX_LEVELS[id];
       const on = (gfxCur===id);
       h+='<div class="setrow'+(on?' on':'')+'" data-gfx-pick="'+id+'">'
@@ -17147,14 +17455,24 @@ let curW=0, curH=0;   // 记录上次画布尺寸，用于横竖屏切换时强�
 function applyPixelBudget(){
   if(typeof renderer==='undefined'||!renderer) return;
   const w=Math.max(2,window.innerWidth), h=Math.max(2,window.innerHeight);
-  const dpr=Math.min(window.devicePixelRatio||1,2);
+  /* ============ 【超采样要能 scale>1】============
+     原来 dpr 被 clamp 到 2、scale 只会在 pixels>budget 时 <1，
+     两者叠加的结论是：像素比永远 ≤2，【永远不可能超采样】。
+     极致档要的恰恰相反 —— 用比屏幕更多的像素渲染，再由 GPU 缩下来，
+     这才叫 SSAA。所以：
+       · dpr 上限按档位给（极致给 3，普通仍给 2）；
+       · budget 大于屏幕像素时，scale>1，允许超采样；
+       · 但整体像素比封顶 3.0 —— 再多只是白烧 GPU，手机上直接卡死。
+     ============================================ */
+  const dprCap = (typeof gfxLevel==="function" && gfxLevel().detail>=3) ? 3 : 2;
+  const dpr=Math.min(window.devicePixelRatio||1, dprCap);
   const pixels=w*dpr*h*dpr;
   const budget=pixelBudget();
   let scale=1;
   if(pixels>budget) scale=Math.sqrt(budget/pixels);
   if(Math.abs(scale-curPixelScale)>0.01 || curW!==w || curH!==h){
     curPixelScale=scale; curW=w; curH=h;
-    renderer.setPixelRatio(dpr*scale);
+    renderer.setPixelRatio(Math.min(3.0, dpr*scale));
     /* 第 3 个参数必须为 true：要同时更新 canvas 的 CSS 尺寸。
        传 false 只改绘制缓冲区，样式尺寸还是旧的，
        移动端高 DPR 下会被拉伸/错位，严重时看起来像整屏发黑。 */

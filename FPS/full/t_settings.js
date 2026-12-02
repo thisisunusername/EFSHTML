@@ -204,7 +204,7 @@ function buildSettings(){
         +'<div class="setd">'+T('不知道选哪个就用这个。每次打开都会重新判断，换设备也不会卡在低画质。')+'</div></div>'
         +'<div class="setmark">'+(onAuto?'✓':'')+'</div></div>';
     }
-    for(const id of ['low','mid','high']){
+    for(const id of ['low','mid','high','ultra']){
       const L=GFX_LEVELS[id];
       const on = (gfxCur===id);
       h+='<div class="setrow'+(on?' on':'')+'" data-gfx-pick="'+id+'">'

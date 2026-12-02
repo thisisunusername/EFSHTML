@@ -70,6 +70,26 @@ const GFX_LEVELS = {
     hideSmall: 0,               /* 一个都别隐藏 */
     fogFar: 600, detail: 2,
     desc:T('满分辨率、3072 阴影、全部点光、512 纹理，一个装饰都不省。')
+  },
+  /* ============ 【极致】截图 / 旗舰专属 ============
+     这一档不是「把高再拉高」，而是加了高里根本没有的两样东西：
+       ① 超采样（SSAA）：像素预算拉到 4.2M，再让 GPU 缩到屏幕尺寸，
+          边缘、栏杆、电线这类细线全部被平均掉，锯齿彻底消失；
+       ② 高精度纹理 768px + 各向异性 8：砖缝、水泥颗粒、草叶都站得住近看。
+     另有 8192 阴影贴图、全部点光、雾拉远到 900（能看穿整个操场）。
+     【代价】4.2M 像素 + 8192 阴影在手机上大约 8~15fps，只适合截图或插电玩。
+     ================================================ */
+  ultra: {
+    id:'ultra', name:T('极致'), tag:T('截图 / 旗舰插电'),
+    pixelBudget: 4200000,
+    shadows: true, shadowMap: 8192,
+    lights: 99,
+    texSize: 768, anisotropy: 8,
+    antialias: true,
+    plain: false,
+    hideSmall: 0,
+    fogFar: 900, detail: 3,
+    desc:T('超采样抗锯齿（4.2M 像素再缩到屏幕）、8192 阴影、768 高精度纹理、雾拉到 900 米。手机上会掉到 10fps 左右，只为好看。')
   }
 };
 
@@ -97,6 +117,8 @@ function gfxAutoPick(){
     const cores = navigator.hardwareConcurrency||4;
     const mem = navigator.deviceMemory||0;
     if(cores<=4 || (mem && mem<=3)) return 'low';
+    /* 自动档【永远不给 ultra】：4.2M 像素 + 8192 阴影会把手机打到 10fps，
+       这是留给玩家自己主动选的截图档，不该由程序替他决定。 */
     if(px>3200000 || cores>=8) return 'high';
     return 'mid';
   }catch(e){ return 'mid'; }

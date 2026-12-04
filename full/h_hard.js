@@ -74,7 +74,7 @@ function hShuffle(arr, R){
    一格 = 0.9 米（按玩家身高 1.7 米占两格估算），
    所以 1 米 ≈ 3.1 格。取 HU=3 且 10 米=31 格，手感接近。
    四层加起来 1000+ 格外长，就是需求说的「地图非常长」。 */
-var HU = 2;              /* 需求：1 米 = 2 个格子 */
+var HU = 1;              /* 需求：1 米 = 1 格 */
 function hMeters(m){ return Math.round(m*HU); }
 
 /* ================= 地图生成 ================= */
@@ -101,17 +101,18 @@ function hardBuildWorld(seed){
     /* 一号闸不再 wallr 封死 —— 闸本身是一格护栏，绕开就行 */
     /* 一号闸之后 → 教师大厅 */
     hCarve(g,gate1X,10,gate1X+6,15);
-    hCarve(g,gate1X+7,6,gate1X+56,19);   /* 一直通到二号闸位置 */
+    hCarve(g,gate1X+7,6,gate1X+30,19);   /* 一直通到二号闸位置 */
     /* 老师办公室：从大厅往南接一间，内有钥匙核心 */
-    var offX0 = gate1X+16, offY0 = 21, offX1 = offX0+11, offY1 = 24;
+    var offX0 = gate1X+12, offY0 = 21, offX1 = offX0+11, offY1 = 24;
     hCarve(g,offX0,offY0,offX1,offY1);
     hCarve(g,offX0+5,19,offX0+6,20);
     /* 二号闸 */
-    var gate2X = gate1X+56;
+    var gate2X = gate1X+34;
     /* 二号闸同样不砌满墙：闸本体只占一格，左右绕开就能过。
        原来 hFill 把 12/13 两格全封了，等于一堵横墙封死走廊。 */
-    hCarve(g,gate1X+51,10,gate2X-1,15);
+    hCarve(g,gate1X+31,10,gate2X-1,15);
     /* 二号闸之后：向上楼梯 + 向下楼梯 */
+    hCarve(g,gate2X,10,gate2X,15);
     hCarve(g,gate2X+1,10,gate2X+14,15);
     hCarve(g,gate2X+3,4,gate2X+6,11);
     hCarve(g,gate2X+9,14,gate2X+12,22);
@@ -120,14 +121,14 @@ function hardBuildWorld(seed){
       {name:T('教室'),       x0:2, y0:9,  x1:12, y1:16, safe:'class'},
       {name:T('走廊'),       x0:13,y0:12, x1:dDoor+12, y1:13},
       {name:T('一号闸走廊'), x0:doorX+1, y0:12, x1:doorX+dGate, y1:13},
-      {name:T('教师大厅'),   x0:gate1X+7, y0:6, x1:gate1X+50, y1:19},
+      {name:T('教师大厅'),   x0:gate1X+7, y0:6, x1:gate1X+34, y1:19},
       {name:T('老师办公室'), x0:offX0, y0:offY0, x1:offX1, y1:offY1},
       {name:T('二号闸走廊'), x0:gate1X+51, y0:12, x1:gate2X+14, y1:13}
     ];
     /* 岔路房间：名字固定、位置随机（需求：东西打乱，不随机核心） */
     var side=['杂物间','厕所','空教室','储物间'];
     for(var i=0;i<2;i++){
-      var rx = gate1X+8+Math.floor(eR()*36);
+      var rx = gate1X+8+Math.floor(eR()*20);
       var up = (i%2===0);
       var ry = up ? 1 : 20;
       var rw = 3+Math.floor(eR()*3), rh = 2+Math.floor(eR()*2);
@@ -147,11 +148,11 @@ function hardBuildWorld(seed){
         {t:'hstairs',x:gate2X+10.5,y:12.5, to:'B1', tx:4.5, ty:12.5, label:T('下楼')}
       ],
       npcs:[
-        {kind:'h_teacher', name:T('老师'),   x:gate1X+24.5, y:12.5, sight:5.4, cone:1.30, pocket:75, dir:Math.PI},
-        {kind:'h_eye', name:T('眼线·北'), x:gate1X+24.5, y:6.5,  sight:3.6, cone:Math.PI/2, dir:Math.PI/2},
-        {kind:'h_eye', name:T('眼线·南'), x:gate1X+24.5, y:18.5, sight:3.6, cone:Math.PI/2, dir:-Math.PI/2},
+        {kind:'h_teacher', name:T('老师'),   x:gate1X+18.5, y:12.5, sight:5.4, cone:1.30, pocket:75, dir:Math.PI},
+        {kind:'h_eye', name:T('眼线·北'), x:gate1X+18.5, y:6.5,  sight:3.6, cone:Math.PI/2, dir:Math.PI/2},
+        {kind:'h_eye', name:T('眼线·南'), x:gate1X+18.5, y:18.5, sight:3.6, cone:Math.PI/2, dir:-Math.PI/2},
         {kind:'h_eye', name:T('眼线·西'), x:gate1X+9.5,  y:12.5, sight:3.6, cone:Math.PI/2, dir:0},
-        {kind:'h_eye', name:T('眼线·东'), x:gate1X+44.5, y:12.5, sight:3.6, cone:Math.PI/2, dir:Math.PI}
+        {kind:'h_eye', name:T('眼线·东'), x:gate1X+26.5, y:12.5, sight:3.6, cone:Math.PI/2, dir:Math.PI}
       ]
     };
   })();
@@ -164,7 +165,7 @@ function hardBuildWorld(seed){
     /* 小卖部：进门就在旁边，直通楼梯厅 */
     hCarve(g,8,9,22,16);
     /* 超长走廊（120 格，≈ 39 米） */
-    var corrX0=23, corrX1=corrX0+120;
+    var corrX0=23, corrX1=corrX0+46;
     hCarve(g,corrX0,10,corrX1,13);
     /* 走廊尽头 → 三号闸 */
     var gate3X = corrX1+8;
@@ -186,7 +187,7 @@ function hardBuildWorld(seed){
     /* 走廊上开几个侧边小房（位置随机，名字固定） */
     var s2=['储物室','厕所','工具室','休息室','仓库'];
     for(var i=0;i<2;i++){
-      var rx=corrX0+10+i*20+Math.floor(eR()*6);
+      var rx=corrX0+8+i*16+Math.floor(eR()*4);
       var up=(i%2===0), ry=up?4:15;
       hCarve(g,rx,ry,rx+4,ry+3);
       hCarve(g,rx+2, up?ry+4:14, rx+2, up?10:15);
@@ -402,6 +403,7 @@ function hardStart(diff){
   var seed = HARD.randEach ? (Math.floor(Math.random()*2000000000)+1) : (HARD.seed||12345);
   hardBuildWorld(seed);
   HARD.on=true;
+  HARD.spawn = { "1F":{x:6.5,y:12.5}, "2F":{x:4.5,y:11.5}, "B1":{x:4.5,y:13.5}, "B2":{x:5.5,y:12.5} };
   HARD.seed=seed;
   HARD.money=0;
   HARD.gates=0;
@@ -466,6 +468,16 @@ function hardSpawnNpcs(){
 /* ================= 钩子：门 / 通道 =================
    c_logic 的 isWall() 里会调 window.__hBlocked，
    g_doors 的房门判定也会让位（子页面不用那套门）。 */
+function hardSolidAt(f, ix, iy){
+  if(!f || !f.objs) return false;
+  for(var i=0;i<f.objs.length;i++){
+    var o=f.objs[i];
+    if(o.t!=='clutter') continue; if(!o.solid && ('柜箱架桶').indexOf(o.label||'')<0) continue;
+    if(Math.floor(o.x)===ix && Math.floor(o.y)===iy) return true;
+  }
+  return false;
+}
+
 function hardDoorAt(f, ix, iy){
   if(!f || !f.objs) return null;
   for(var i=0;i<f.objs.length;i++){
@@ -738,6 +750,77 @@ function hardTryMadman(o){
 }
 
 /* ================= 死亡 / 通关 ================= */
+/* ================= 被 NPC 抓到（hard 专属） =================
+   原版 caughtBy() 会 buildWorld() 重建【学校大楼】再把玩家送回 2F 教室，
+   在子页面里就会「突然变成 2D 原版」。所以在 hard 下整个拦掉，
+   改成：扣一条命 + 清空道具 + 送回本层起点。 */
+function hardCheckCatch(dt){
+  if(S.mode!=='play' || !HARD.on) return;
+  dt = dt||0;
+  if(S.safeT>0) S.safeT = Math.max(0, S.safeT-dt);
+  var turnMode = (S.mode2!=='classic');
+  var contactR = turnMode ? 0.95 : 0.62;
+  if(S.stealthT>0) contactR = Math.min(contactR, 0.42);
+  for(var i=0;i<S.npcs.length;i++){
+    var n=S.npcs[i];
+    if(n.floor!==S.floor) continue;
+    var d=Math.sqrt(Math.pow(n.x-S.px,2)+Math.pow(n.y-S.py,2));
+    if(d<contactR){ if(S.safeT>0) continue; hardCaughtBy(n); return; }
+  }
+  if(S.safeT>0){ S.seeT=0; return; }
+  var watcher=null, watchers=0;
+  for(var j=0;j<S.npcs.length;j++){
+    var m=S.npcs[j];
+    if(m.floor!==S.floor) continue;
+    if(npcSees(m)){ watchers++; if(!watcher) watcher=m; }
+  }
+  if(watchers>0){
+    S.seenBy = watcher?watcher.name:'';
+    S.seeT += dt;
+    var lim=(typeof S.seeLimit==='number'? S.seeLimit : 3);
+    if(S.seeT>=lim){ hardCaughtBy(watcher || {name:T('x')}); return; }
+  } else {
+    S.seeT = Math.max(0, S.seeT - dt*2.0);
+    if(S.seeT<=0) S.seenBy='';
+  }
+}
+function hardCaughtBy(n){
+  if(!hIsHard()) return;
+  S.safeT = 0;
+  S.lives = (S.lives||1) - 1;
+  var nm = (n && n.name) ? n.name : T('人');
+  if(S.lives<=0){ hardDeath(T('被 ')+nm+T(' 抓住了')); return; }
+  /* 丢东西，但地图不重建（重建会把 hard 地图冲掉） */
+  S.inv = {};
+  HARD.money = 0;
+  HARD.gates = 0;
+  HARD.theftT = 0; HARD.theftBy = null;
+  HARD.sleep = {};
+  /* 闸 / 门 也复位 */
+  try{
+    for(var fk in W){
+      var F=W[fk]; if(!F||!F.objs) continue;
+      for(var i=0;i<F.objs.length;i++){
+        var o=F.objs[i];
+        if(o.t==='hgate' && o.kind!=='door') o.open=false;
+        if(o.t==='hlever') o.pulled=false;
+      }
+    }
+  }catch(e){}
+  /* 回到本层起点 */
+  var back = HARD.spawn || {};
+  var fk2 = back[S.floor] ;
+  if(!fk2) S.px=6.5, S.py=12.5;
+  else { S.px=fk2.x; S.py=fk2.y; }
+  S.px = Math.floor(S.px)+0.5; S.py = Math.floor(S.py)+0.5;
+  S.safeT = 2.5;                 /* 保护期 */
+  S.stairLock = 0.6;
+  S._noCam = true;
+  S.seeT = 0; S.seenBy = '';
+  S.moving=false;
+  hardRefreshHud(); updateHUD();
+  toast(T('被 ')+nm+T(' 抓住了！丢了所有东西，剩下 ')+S.lives+T(' 条命'));
+}
 function hardDeath(why){
   if(S.mode!=='play') return;
   S.mode='end';
@@ -826,10 +909,24 @@ function hardStairCheck(){
 }
 
 /* ================= 互动总入口（覆写 interact） ================= */
+function hardNearObj(rad){
+  var f=fl(); if(!f) return null;
+  var prio={hgate:0, hlever:0, hcraft:0, hphone:0, hpipe:0, hmadman:0, hshop:0, hstairs:0};
+  var best=null, bKey=1e9;
+  for(var i=0;i<f.objs.length;i++){
+    var o=f.objs[i];
+    var d=Math.sqrt(Math.pow(o.x-S.px,2)+Math.pow(o.y-S.py,2));
+    if(d>rad) continue;
+    var pr=(prio[o.t]!==undefined)?prio[o.t]:5;
+    var key=pr*100+d;
+    if(key<bKey){ bKey=key; best=o; }
+  }
+  return best;
+}
 function hardInteract(){
   if(!hIsHard()) return;
   var f=fl(); if(!f) return;
-  var o=nearObj(1.25);
+  var o=hardNearObj(1.6);
 
   /* ---------- 1) 针管优先：身边有人且手里有药，开面板选 ---------- */
   var victim = hardNearNpc(3.4);
@@ -1132,6 +1229,7 @@ function hardBoot(){
           if(hardDoorAt(f, ix, iy)){
             var d=hardDoorAt(f, ix, iy);
             if(!d.open) return true;   /* 关着的门 = 墙 */
+            if(hardSolidAt(f, ix, iy)) return true;
           }
         }
         return _isWall(f,x,y);
@@ -1177,6 +1275,18 @@ function hardBoot(){
       };
       _cvw.__hardZoom=true;
       computeView=_cvw;
+    }
+  }catch(e){}
+  /* 1d) checkCatch -> hardCheckCatch: 原版 caughtBy 会 buildWorld 重建学校，子页面里会变回 2D 原版 */
+  try{
+    if(typeof checkCatch==="function" && !checkCatch.__hardCatch){
+      var _cc=checkCatch;
+      var _ccw=function(dt){
+        if(hIsHard()){ hardCheckCatch(dt); return; }
+        return _cc.apply(null, arguments);
+      };
+      _ccw.__hardCatch=true;
+      checkCatch=_ccw;
     }
   }catch(e){}
   /* 2) 互动：按键 E → hardInteract（不碰学校模式） */

@@ -32,22 +32,61 @@ OUT=index.html
   printf '</body>\n'
   printf '</html>\n'
 } > "$OUT"
+# ===== 最困难模式：独立子页面 hard.html =====
+# 分块顺序和 index.html 一致，只在 e_render.js 之后追加 h_hard.js。
+# h_hard.js 用「钩子包装」接管 isWall / interact / drawAll，必须排最后。
+OUT2=hard.html
+{
+  cat full/h_hard_head.html
+  printf '(function(){'
+  printf '\n'
+  cat i18n/i18n_core.js; printf '\n'
+  cat full/b_world.js;   printf '\n'
+  cat full/g_doors.js;   printf '\n'
+  cat full/c_logic.js;   printf '\n'
+  cat full/d_actions.js; printf '\n'
+  cat full/f_theme.js;   printf '\n'
+  # 【不打包 _i18n2d.js】hard 子页面不要 English 切换按钮，
+  # 也不要 i18n2dRebuild 把 startScr 的文案改回原版那套。
+  # T() 在 i18n_core.js 里，已经够了。
+  cat full/e_render.js;  printf '\n'
+  cat full/h_hard.js
+  printf '})();\n'
+  printf '</script>'
+  printf '\n'
+  printf '</body>'
+  printf '\n'
+  printf '</html>'
+  printf '\n'
+} > "$OUT2"
+
+# GitHub Pages: thisisunusername.github.io/EFSHTML/HARD
+# 子页面同时落到 HARD/index.html，方便直接以目录形式访问。
+mkdir -p HARD
+cp "$OUT2" HARD/index.html
 
 # 语法自检（需要 node）
-if command -v node >/dev/null 2>&1; then
-  L1=$(grep -n '^<script>$' "$OUT" | head -1 | cut -d: -f1)
-  L2=$(grep -n '^</script>$' "$OUT" | head -1 | cut -d: -f1)
-  if [ -n "$L1" ] && [ -n "$L2" ]; then
-    sed -n "$((L1+1)),$((L2-1))p" "$OUT" > /tmp/efs_check.js
-    if node --check /tmp/efs_check.js; then
-      echo "OK: $OUT ($(wc -c < "$OUT") bytes) 语法通过"
+check_js() {
+  local f="$1"
+  if command -v node >/dev/null 2>&1; then
+    local L1 L2
+    L1=$(grep -n '^<script>$' "$f" | head -1 | cut -d: -f1)
+    L2=$(grep -n '^</script>$' "$f" | tail -1 | cut -d: -f1)
+    if [ -n "$L1" ] && [ -n "$L2" ]; then
+      sed -n "$((L1+1)),$((L2-1))p" "$f" > /tmp/efs_check.js
+      if node --check /tmp/efs_check.js; then
+        echo "OK: $f ($(wc -c < "$f") bytes) syntax ok"
+      else
+        echo "SYNTAX FAIL: $f"
+        return 1
+      fi
     else
-      echo "语法错误！请检查 full/ 里的分块"
-      exit 1
+      echo "OK: $f ($(wc -c < "$f") bytes) no script tag, skipped"
     fi
   else
-    echo "OK: $OUT ($(wc -c < "$OUT") bytes)，未找到 script 标记，跳过语法检查"
+    echo "OK: $f ($(wc -c < "$f") bytes) no node, skipped"
   fi
-else
-  echo "OK: $OUT ($(wc -c < "$OUT") bytes)，未安装 node，跳过语法检查"
-fi
+}
+
+check_js "$OUT"  || exit 1
+check_js "$OUT2" || exit 1

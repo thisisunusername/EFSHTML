@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>最困难 · Escape From the School</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;background:#070c14;overflow:hidden;
+  font-family:-apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;color:#e6efff;
+  touch-action:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas#cv{display:block;position:absolute;inset:0}
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 0;
+  pointer-events:none;z-index:20;display:flex;flex-direction:column;gap:5px}
+.rowline{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.chip{padding:4px 8px;border-radius:9px;background:rgba(20,30,46,.86);border:1px solid rgba(110,160,220,.28);
+  font-size:11px;color:#cfe0f5;font-weight:600;line-height:1.35;white-space:nowrap}
+.chip b{color:#8fd8ff}
+#hardBar{display:none;gap:5px;flex-wrap:wrap}
+.chip.money{border-color:rgba(74,222,128,.42);color:#a7f3c4}
+.chip.money b{color:#4ade80}
+.chip.gates{border-color:rgba(250,204,21,.42);color:#fde68a}
+.chip.gates b{color:#facc15}
+.chip.sleep{border-color:rgba(167,139,250,.45);color:#ddd6fe}
+.hint{font-size:11px;color:#9fb6d0;padding:2px 2px 0;min-height:15px;text-shadow:0 1px 3px #000}
+/* 偷窃进度条 */
+#hardTheftWrap{position:relative;height:16px;border-radius:8px;background:rgba(20,30,46,.85);
+  border:1px solid rgba(250,204,21,.4);overflow:hidden;opacity:0;transition:opacity .18s;}
+#hardTheftWrap.on{opacity:1}
+#hardTheftBar{height:100%;width:0;background:linear-gradient(90deg,#facc15,#f59e0b);transition:width .1s linear}
+#hardTheftTxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:10.5px;font-weight:700;color:#2a1a00}
+/* ---------- 操作区 ---------- */
+#pad{position:absolute;left:0;right:0;bottom:0;z-index:22;display:flex;justify-content:space-between;
+  align-items:flex-end;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px);pointer-events:none}
+#dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;pointer-events:auto}
+.btn{display:flex;align-items:center;justify-content:center;border-radius:11px;
+  background:rgba(28,42,62,.9);border:1px solid rgba(110,160,220,.34);color:#cfe3f8;
+  font-size:16px;font-weight:700;user-select:none;transition:background .1s}
+.btn.on,.btn:active{background:rgba(64,120,190,.95);border-color:rgba(150,220,255,.7)}
+.btn.up{grid-area:1/2}.btn.left{grid-area:2/1}.btn.right{grid-area:2/3}.btn.down{grid-area:3/2}
+#actions{display:flex;flex-direction:column;gap:7px;pointer-events:auto}
+.abtn{width:74px;padding:11px 0;border-radius:13px;background:rgba(28,42,62,.92);
+  border:1px solid rgba(110,160,220,.36);color:#d8eaff;font-size:12.5px;font-weight:700;
+  text-align:center;user-select:none}
+.abtn span{display:block;font-size:15px;margin-bottom:1px}
+.abtn:active,.abtn.on{background:rgba(64,120,190,.95)}
+.abtn.skip{background:rgba(46,32,60,.92);border-color:rgba(170,140,220,.4);color:#e2d5ff}
+/* ---------- toast ---------- */
+#toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 168px);
+  transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:30;
+  background:rgba(10,16,26,.95);border:1px solid rgba(120,170,235,.4);border-radius:11px;
+  padding:8px 14px;font-size:12.5px;max-width:86vw;text-align:center;line-height:1.5;
+  transition:opacity .22s,transform .22s;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ---------- 面板 ---------- */
+#panel{position:absolute;inset:0;z-index:45;background:rgba(4,8,14,.78);display:flex;
+  align-items:center;justify-content:center;padding:18px}
+#panel.hidden{display:none}
+.pbox{width:100%;max-width:330px;max-height:82vh;overflow-y:auto;background:rgba(18,26,40,.99);
+  border:1px solid rgba(120,180,240,.4);border-radius:16px;padding:15px;
+  display:flex;flex-direction:column;gap:9px}
+.pbox h3{margin:0 0 2px;font-size:15px;color:#9fe6ff;text-align:center}
+.pitem{display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:rgba(30,44,66,.8);border:1px solid rgba(120,170,235,.25);border-radius:10px;
+  padding:9px 11px;font-size:12.5px}
+.pitem button{padding:6px 12px;border-radius:8px;border:1px solid rgba(120,200,255,.45);
+  background:rgba(50,110,190,.9);color:#fff;font-size:12px;font-weight:600;flex:0 0 auto}
+.pitem button:disabled{opacity:.38}
+#panelClose{padding:9px;border-radius:10px;border:1px solid rgba(140,170,210,.3);
+  background:rgba(32,44,62,.9);color:#c9d8ea;font-size:13px}
+/* ---------- 覆盖屏 ---------- */
+.overlay{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;padding:22px 16px calc(env(safe-area-inset-bottom,0px) + 20px);
+  overflow-y:auto;background:radial-gradient(circle at 50% 30%,#12203a 0%,#080e18 70%,#04070c 100%)}
+.overlay.hidden{display:none}
+.overlay h1{font-size:clamp(20px,6vw,28px);margin:4px 0 2px;
+  background:linear-gradient(100deg,#ff4d6d,#ffb703,#a855f7);
+  -webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:1px;text-align:center}
+.overlay .sub{font-size:12px;color:#93a8c2;margin:2px 0 10px;text-align:center}
+.card{width:100%;max-width:380px;background:rgba(20,30,46,.92);border:1px solid rgba(110,160,220,.28);
+  border-radius:14px;padding:12px 13px;font-size:11.5px;line-height:1.82;color:#c3d6ea;margin-bottom:10px}
+.card b{color:#8fd8ff;font-weight:700}
+.card .warn{color:#ff8095;font-weight:700}
+.bigbtn{width:100%;max-width:380px;padding:14px;border-radius:14px;border:1px solid rgba(255,110,140,.55);
+  background:linear-gradient(100deg,rgba(190,36,60,.95),rgba(120,20,90,.95));color:#fff;
+  font-size:16px;font-weight:800;letter-spacing:2px;margin-top:4px}
+.bigbtn:active{transform:scale(.985)}
+.ghostbtn{width:100%;max-width:380px;padding:11px;border-radius:12px;
+  border:1px solid rgba(140,170,210,.3);background:rgba(26,38,54,.9);color:#c9d8ea;
+  font-size:13px;font-weight:600;margin-top:8px}
+.rowchk{display:flex;align-items:center;gap:8px;max-width:380px;width:100%;
+  font-size:12px;color:#a8bfd6;margin:2px 0 6px}
+.rowchk input{width:17px;height:17px;accent-color:#ff4d6d}
+.credits{margin-top:16px;font-size:10.5px;line-height:1.85;color:#5f7288;text-align:center;max-width:380px}
+.credits a{color:#5fa8d8;text-decoration:none}
+#endScr #endTitle{font-size:22px;font-weight:800;text-align:center;margin:auto 0 8px}
+#endScr #endDesc{font-size:13px;line-height:1.8;color:#c3d6ea;text-align:center;max-width:380px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <div id="hud">
+    <div class="rowline">
+      <div class="chip" id="floorName">一楼</div>
+      <div class="chip" id="lifeChip">❤ <b id="lifeN">1</b></div>
+      <div class="chip" id="modeChip">回合</div>
+      <div class="chip" id="achChip" style="display:none"></div>
+    </div>
+    <div class="rowline" id="hardBar">
+      <div class="chip money">💵 <b id="hardMoney">0</b> 元</div>
+      <div class="chip gates">⚡ 闸 <b id="hardGates">0/3</b></div>
+      <div class="chip sleep" style="display:none">💤 <b id="hardSleep">0</b></div>
+    </div>
+    <div id="hardTheftWrap"><div id="hardTheftBar"></div><span id="hardTheftTxt"></span></div>
+    <div class="hint" id="hintText">WASD / 方向键移动</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <div id="pad">
+    <div id="dpad">
+      <div class="btn up" data-dir="up">▲</div>
+      <div class="btn left" data-dir="left">◀</div>
+      <div class="btn right" data-dir="right">▶</div>
+      <div class="btn down" data-dir="down">▼</div>
+    </div>
+    <div id="actions">
+      <div class="abtn" id="btnE"><span>✋</span>行动</div>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="pbox">
+      <h3 id="panelTitle">面板</h3>
+      <div id="panelBody"></div>
+      <button id="panelClose">关闭</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="startScr">
+    <h1>最 困 难</h1>
+    <p class="sub">Escape From the School · Hardest Difficulty</p>
+    <div class="card">
+      <b>地图</b>：四层，很长。每次进入都会重新随机生成（布局、名字、岔路）。<br>
+      <b>移动</b>：摇杆 / 方向键连续移动，一屏约看 10 格。<br>
+      <b>一楼</b>：开局在教室 → 10 米到门口 → 门口 10 米是一号闸 → 老师（不动）带 4 个东南西北眼线 → 办公室里有钥匙核心 → 老师身上可偷 75 元 → 二号闸 → 上下楼梯。<br>
+      <b>二楼</b>：一进门就是小卖部（有监控）→ 非常长的走廊，有个老保安（视野大，但要几秒才反应）→ 走廊尽头三号闸 → 主任（范围更大，带钥匙图纸）→ 旁边的梯子。<br>
+      <b>-1 楼</b>：入口 20 米有保安 + 2 个眼线，眼线范围内有工作台；工作台 10 米后是三个门（撬棍 / 拉完 3 个闸 / 钥匙）；另侧 30 米是疯子（200 元，25% 会死），再 15 米是工具房（撬棍）。<br>
+      <b>底下</b>：可以上去；下水管道（<span class="warn">50% 会死</span>）与电话机（拨一个 <b>#</b> 就行）。<br>
+      <b>工作台配方</b>：小刀 + 大刀 + 木头 + 钥匙核心 + 钥匙图纸 = 钥匙。<br>
+      <b>安眠药</b>：0 元，是针管，30 秒内让一个 NPC 睡着。
+    </div>
+    <label class="rowchk"><input type="checkbox" id="hRandChk" checked> 每次进入都重新随机地图</label>
+    <button class="bigbtn" id="hStartBtn">开 始</button>
+    <button class="ghostbtn" id="hBackBtn">← 回主菜单</button>
+    <div class="credits">
+      Copyleft ZYNGame🄯 2023-2026<br>
+      No rights Reserved.<br>
+      This is Escape Form The School HTML Version's ZYN Mainline,not by 77
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="endScr">
+    <div id="endTitle">结局</div>
+    <div id="endDesc"></div>
+    <button class="bigbtn" id="againBtn">再来一次</button>
+    <button class="ghostbtn" id="backMenuBtn">回子页面菜单</button>
+  </div>
+</div>
+<script>

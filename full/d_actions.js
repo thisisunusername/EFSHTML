@@ -508,11 +508,13 @@ function bindInput(){
   bE.addEventListener('click',function(){ interact(); });
 
   var bV=document.getElementById('btnV');
-  bV.addEventListener('touchstart',function(e){ e.preventDefault(); bV.classList.add('on'); skipTurn(); },{passive:false});
-  bV.addEventListener('touchend',function(e){ e.preventDefault(); bV.classList.remove('on'); },{passive:false});
-  bV.addEventListener('click',function(){ skipTurn(); });
+  if(bV){
+    bV.addEventListener('touchstart',function(e){ e.preventDefault(); bV.classList.add('on'); skipTurn(); },{passive:false});
+    bV.addEventListener('touchend',function(e){ e.preventDefault(); bV.classList.remove('on'); },{passive:false});
+    bV.addEventListener('click',function(){ skipTurn(); });
+  }
 
-  document.getElementById('panelClose').addEventListener('click',hidePanel);
+  var _pc0=document.getElementById('panelClose'); if(_pc0) _pc0.addEventListener('click',hidePanel);
 
   /* 难度选择 */
   var ds=document.querySelectorAll('.dbtn[data-diff]');
@@ -553,10 +555,14 @@ function bindInput(){
       });
     })(ms[q]);
   }
-  document.getElementById('startBtn').addEventListener('click',function(){ startGame(S.diff); });
+  var _sb0=document.getElementById('startBtn');
+  if(_sb0) _sb0.addEventListener('click',function(){ startGame(S.diff); });
   /* FPS 搜打撤：跳到独立 three.js 页面 */
   var fb=document.getElementById('fpsModeBtn');
   if(fb) fb.addEventListener('click',function(){ location.href='FPS/index.html'; });
+  /* 最困难：独立子页面（四层超长地图，不走同页 mode2 切换）*/
+  var hb=document.getElementById('hardModeBtn');
+  if(hb) hb.addEventListener('click',function(){ location.href='HARD/index.html'; });
   var bb=document.getElementById('boardBtn');
   if(bb) bb.addEventListener('click',function(){ openBoard(); });
   var ab=document.getElementById('achBtn');

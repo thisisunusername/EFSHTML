@@ -7145,7 +7145,10 @@ function hardDressRooms(seed){
         var x=r.x0+Math.floor(R()*(r.x1-r.x0+1));
         var y=r.y0+Math.floor(R()*(r.y1-r.y0+1));
         if(!F.g[y] || F.g[y][x]===1) continue;
-        F.objs.push({t:'clutter', x:x+0.5, y:y+0.5, label:hPick(kinds,R)});
+        var _lb=hPick(kinds,R);
+        /* 柜/箱/架/桶 是实体障碍（会挡人）；桌椅纸盆只是装饰 */
+        var _solid=('柜箱架桶').indexOf(_lb)>=0;
+        F.objs.push({t:'clutter', x:x+0.5, y:y+0.5, label:_lb, solid:_solid});
       }
     }
   }

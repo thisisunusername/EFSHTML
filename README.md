@@ -304,6 +304,7 @@ bash build_single.sh   # 内联 three -> index_single.html（单文件版）
 
 ## License
 
-**Copyleft ZYNGame🄯 2023-2026**
+**ZYNGame 🄯 2023-2026**
 
-No rights Reserved.
+Licensed under GPL-3.0-or-later — free software, all modifications must stay free.
+
